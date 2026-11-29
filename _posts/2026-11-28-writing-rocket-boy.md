@@ -6,6 +6,7 @@ description: Writing a sci-fi novel by hand on transit and in cafes, using the s
 tags:
 categories: [reflections]
 related_posts: false
+og_image: https://i.ytimg.com/vi/VyQc8tnWrFU/maxresdefault.jpg
 published: true
 ---
 
