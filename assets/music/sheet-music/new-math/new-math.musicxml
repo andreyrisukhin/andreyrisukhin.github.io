@@ -64,7 +64,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>Hoo</text>
@@ -80,7 +79,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>ray</text>
@@ -96,7 +94,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>for</text>
@@ -116,7 +113,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -128,7 +124,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>new</text>
@@ -145,7 +140,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>math,</text>
@@ -157,7 +151,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="3">
@@ -199,7 +192,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>New</text>
@@ -216,7 +208,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>middle</syllabic>
           <text>hoo</text>
@@ -232,7 +223,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>hoo</text>
@@ -280,7 +270,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -291,7 +280,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>It</text>
@@ -316,7 +304,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>won't</text>
@@ -332,7 +319,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>do</text>
@@ -348,7 +334,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>you</text>
@@ -364,7 +349,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>a</text>
@@ -396,7 +380,6 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">forward hook</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>bit</text>
@@ -412,7 +395,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>of</text>
@@ -466,7 +448,6 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>to</text>
@@ -482,7 +463,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>re</text>
@@ -513,7 +493,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>view</text>
@@ -564,7 +543,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>It's</text>
@@ -580,7 +558,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>so</text>
@@ -604,7 +581,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>sim</text>
@@ -620,7 +596,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>ple,</text>
@@ -634,7 +609,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -646,7 +620,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>so</text>
@@ -663,7 +636,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>ver</text>
@@ -679,7 +651,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>y</text>
@@ -704,7 +675,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>sim</text>
@@ -720,7 +690,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>ple,</text>
@@ -734,7 +703,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -746,7 +714,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>that</text>
@@ -770,7 +737,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>begin</syllabic>
           <text>on</text>
@@ -785,7 +751,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>end</syllabic>
           <text>ly</text>
@@ -800,7 +765,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>a</text>
@@ -818,7 +782,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>child</text>
@@ -833,7 +796,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>can</text>
@@ -866,7 +828,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>do</text>
@@ -881,7 +842,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
         <lyric number="1">
           <syllabic>single</syllabic>
           <text>it!</text>
@@ -893,7 +853,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="16">
@@ -903,7 +862,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -911,7 +869,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <barline location="right">
         <bar-style>light-heavy</bar-style>
@@ -945,7 +902,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -960,7 +916,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <rest />
@@ -968,7 +923,6 @@
         <type>quarter</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -983,7 +937,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -995,7 +948,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
     </measure>
     <measure number="1">
@@ -1005,7 +957,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1016,7 +967,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1030,7 +980,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1038,7 +987,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1053,7 +1001,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1066,7 +1013,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1082,7 +1028,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -1093,7 +1038,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1107,7 +1051,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1115,7 +1058,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1130,7 +1072,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1143,7 +1084,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="2">
@@ -1153,7 +1093,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1167,7 +1106,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1182,7 +1120,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1193,7 +1130,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1208,7 +1144,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1221,7 +1156,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1229,7 +1163,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1240,7 +1173,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -1254,7 +1186,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1262,7 +1193,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1277,7 +1207,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1290,7 +1219,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="3">
@@ -1304,7 +1232,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1316,7 +1243,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1332,7 +1258,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1345,7 +1270,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1358,7 +1282,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1373,7 +1296,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1385,7 +1307,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1397,7 +1318,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1413,7 +1333,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1527,7 +1446,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1535,7 +1453,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1550,7 +1467,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1561,7 +1477,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1577,7 +1492,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
     </measure>
     <measure number="5">
@@ -1592,7 +1506,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1604,7 +1517,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1618,7 +1530,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1626,7 +1537,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1641,7 +1551,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1654,7 +1563,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1666,7 +1574,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1678,7 +1585,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1692,7 +1598,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -1700,7 +1605,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1715,7 +1619,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1728,7 +1631,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="6">
@@ -1741,7 +1643,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1757,7 +1658,6 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">forward hook</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1769,7 +1669,6 @@
         <type>16th</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1781,7 +1680,6 @@
         <type>16th</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1793,7 +1691,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <backup>
         <duration>1</duration>
@@ -1804,7 +1701,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>1</duration>
@@ -1865,7 +1761,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1927,7 +1822,6 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">end</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -1939,7 +1833,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
       <note>
         <chord />
@@ -1951,7 +1844,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1966,7 +1858,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
     </measure>
     <measure number="7">
@@ -1980,7 +1871,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -1995,7 +1885,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2008,7 +1897,6 @@
         <dot />
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -2023,7 +1911,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -2036,7 +1923,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -2179,7 +2065,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -2191,7 +2076,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2206,7 +2090,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <note>
         <pitch>
@@ -2218,7 +2101,6 @@
         <voice>1</voice>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2234,7 +2116,6 @@
         <voice>5</voice>
         <staff>2</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
     </measure>
     <measure number="9">
@@ -2245,7 +2126,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2259,7 +2139,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2274,7 +2153,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2282,7 +2160,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2297,7 +2174,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2310,7 +2186,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2326,7 +2201,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -2337,7 +2211,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2351,7 +2224,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2359,7 +2231,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2374,7 +2245,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2387,7 +2257,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="10">
@@ -2397,7 +2266,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2408,7 +2276,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2422,7 +2289,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2430,7 +2296,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2445,7 +2310,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2458,7 +2322,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2474,7 +2337,6 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2482,7 +2344,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2499,7 +2360,6 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">continue</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2513,7 +2373,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2521,7 +2380,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2536,7 +2394,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2549,7 +2406,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2565,7 +2421,6 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
     </measure>
     <measure number="11">
@@ -2575,7 +2430,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2590,7 +2444,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2606,7 +2459,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2614,7 +2466,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2630,7 +2481,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2644,7 +2494,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2660,7 +2509,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -2671,7 +2519,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2686,7 +2533,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2694,7 +2540,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2710,7 +2555,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2724,7 +2568,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="12">
@@ -2734,7 +2577,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2745,7 +2587,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -2760,7 +2601,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2768,7 +2608,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2784,7 +2623,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2798,7 +2636,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2806,7 +2643,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2821,7 +2657,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2837,7 +2672,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2848,7 +2682,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2863,7 +2696,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2877,7 +2709,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2891,7 +2722,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="13">
@@ -2902,7 +2732,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2916,7 +2745,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2932,7 +2760,6 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
-        <notations />
       </note>
       <note>
         <rest />
@@ -2940,7 +2767,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2955,7 +2781,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -2968,7 +2793,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -2995,7 +2819,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3009,7 +2832,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3036,7 +2858,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3052,7 +2873,6 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">end</beam>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3067,7 +2887,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -3080,7 +2899,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="14">
@@ -3090,7 +2908,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3104,7 +2921,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3120,7 +2936,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -3131,7 +2946,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3146,7 +2960,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -3159,7 +2972,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -3167,7 +2979,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3181,7 +2992,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -3189,7 +2999,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3204,7 +3013,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -3217,7 +3025,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3232,7 +3039,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
     </measure>
     <measure number="15">
@@ -3247,7 +3053,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -3261,7 +3066,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3276,7 +3080,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3291,7 +3094,6 @@
         <dot />
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -3306,7 +3108,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <chord />
@@ -3319,7 +3120,6 @@
         <voice>2</voice>
         <stem>down</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -3334,7 +3134,6 @@
         <voice>1</voice>
         <stem>up</stem>
         <staff>1</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -3342,7 +3141,6 @@
         <type>eighth</type>
         <voice>2</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3353,7 +3151,6 @@
         <type>eighth</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>2</duration>
@@ -3381,7 +3178,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -3407,7 +3203,6 @@
         <type>eighth</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <note>
         <rest />
@@ -3415,7 +3210,6 @@
         <type>quarter</type>
         <voice>1</voice>
         <staff>1</staff>
-        <notations />
       </note>
       <backup>
         <duration>4</duration>
@@ -3426,7 +3220,6 @@
         <type>quarter</type>
         <voice>5</voice>
         <staff>2</staff>
-        <notations />
       </note>
       <barline location="right">
         <bar-style>light-heavy</bar-style>
