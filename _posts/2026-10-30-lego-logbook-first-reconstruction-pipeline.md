@@ -7,6 +7,7 @@ description: An end-to-end pipeline, a start-token bug, and invalid training ass
 tags: [lego, machine-learning]
 categories: [lego]
 related_posts: false
+thumbnail: assets/img/posts/lego-first-pipeline/two-piece-input-views.png
 published: true
 series: lego
 experiment_date: "2026-03-28"

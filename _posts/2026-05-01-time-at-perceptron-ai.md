@@ -11,6 +11,7 @@ description: A year at Perceptron, then south to Factory.
 tags:
 categories: [reflections]
 related_posts: false
+thumbnail: assets/img/posts/2026-perceptron/goldengate.jpg
 published: true
 ---
 

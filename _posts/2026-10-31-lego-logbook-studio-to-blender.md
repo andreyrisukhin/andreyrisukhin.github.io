@@ -7,6 +7,7 @@ description: Real stud geometry, washed-out colors, a mirrored model, and the sa
 tags: [lego, machine-learning]
 categories: [lego]
 related_posts: false
+thumbnail: assets/img/posts/2026-lego-rendering/boxes-and-studs.png
 published: true
 series: lego
 experiment_date: "2026-03-31"
