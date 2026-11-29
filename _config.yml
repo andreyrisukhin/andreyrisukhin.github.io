@@ -81,8 +81,8 @@ google_analytics: # your Google Analytics measurement ID (format: G-XXXXXXXXXX)
 cronitor_analytics: # cronitor RUM analytics site ID (format: XXXXXXXXX)
 pirsch_analytics: # your Pirsch analytics site ID (length 32 characters)
 openpanel_analytics: # your Openpanel analytics client ID (format: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)
-umami_website_id: # your Umami Cloud website ID (UUID from cloud.umami.is)
-umami_script_url: https://cloud.umami.is/script.js # override if self-hosting
+umami_website_id: f5e600a9-3993-467d-a2b5-ede14dc633f7 # self-hosted Umami website ID
+umami_script_url: https://stats.risukh.in/script.js # self-hosted on Piglab via Cloudflare Tunnel
 umami_domains: andrey.risukh.in # restricts tracking to production domain(s)
 
 # For Google Search Console, see https://support.google.com/webmasters/answer/9008080?hl=en#meta_tag_verification&zippy=%2Chtml-tag
@@ -409,7 +409,7 @@ enable_google_analytics: false # enables google analytics
 enable_cronitor_analytics: false # enables cronitor RUM analytics
 enable_pirsch_analytics: false # enables Pirsch analytics (https://pirsch.io/)
 enable_openpanel_analytics: false # enables Openpanel analytics (https://openpanel.dev/)
-enable_umami_analytics: false # enables cookieless Umami analytics (https://umami.is/)
+enable_umami_analytics: true # enables cookieless Umami analytics (https://stats.risukh.in/)
 enable_google_verification: false # enables google site verification
 enable_bing_verification: false # enables bing site verification
 enable_masonry: true # enables automatic project cards arrangement
