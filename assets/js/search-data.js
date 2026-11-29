@@ -86,7 +86,18 @@ ninja.data = [{
               handler: () => {
                 window.location.href = "/kata/";
               },
-            },{id: "post-lego-logbook-from-boxes-to-blender",
+            },{id: "post-writing-rocket-boy",
+        
+          title: "Writing Rocket Boy",
+        
+        description: "Writing a sci-fi novel by hand on transit and in cafes, using the snowflake method and a photo-to-Droid ingest loop, and hitting the wall between a one-page and three-page summary.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/writing-rocket-boy/";
+          
+        },
+      },{id: "post-lego-logbook-from-boxes-to-blender",
         
           title: "LEGO logbook: from boxes to Blender",
         
