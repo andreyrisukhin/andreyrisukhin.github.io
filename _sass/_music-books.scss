@@ -199,6 +199,30 @@
     --foil: #dec38d;
     background: repeating-linear-gradient(90deg, transparent 0 13px, #8eb0b215 13px 15px), var(--cover);
   }
+  .score-book--chalkboard {
+    --cover: #2c4c3e;
+    --cover-dark: #182e24;
+    --cover-light: #5c7f6f;
+    --letter: #f4ebd6;
+    --foil: #d4c18d;
+    background: repeating-linear-gradient(0deg, transparent 0 13px, #f4ebd60a 13px 14px), var(--cover);
+  }
+  .score-book--ragtime {
+    --cover: #6d2431;
+    --cover-dark: #40141c;
+    --cover-light: #a35664;
+    --letter: #f9ead2;
+    --foil: #dfc07b;
+    background: repeating-linear-gradient(90deg, transparent 0 15px, #dfc07b10 15px 17px), var(--cover);
+  }
+  .score-book--atom {
+    --cover: #33384a;
+    --cover-dark: #1c1f2b;
+    --cover-light: #646b82;
+    --letter: #f6e7c3;
+    --foil: #d9b66c;
+    background: repeating-linear-gradient(0deg, transparent 0 16px, #d9b66c0d 16px 17px), var(--cover);
+  }
   .score-stack__shelf {
     position: relative;
     height: 9px;

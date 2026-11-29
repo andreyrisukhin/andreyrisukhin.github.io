@@ -35,6 +35,9 @@ const routes = [
   "sheet/reclaiming-entropy/",
   "sheet/reconstructing-more-science/",
   "sheet/senorita/",
+  "sheet/new-math/",
+  "sheet/the-vatican-rag/",
+  "sheet/we-will-all-go-together/",
 ];
 let links = 0;
 for (const route of routes) {
@@ -151,6 +154,9 @@ for (const route of [
   "music/sheet/cogwork-dancers",
   "music/sheet/reconstructing-more-science",
   "music/sheet/senorita",
+  "music/sheet/new-math",
+  "music/sheet/the-vatican-rag",
+  "music/sheet/we-will-all-go-together",
 ]) {
   const page = fs.readFileSync(path.join(site, route, "index.html"), "utf8");
   assert.ok(/<script[^>]*\ssrc="\/assets\/js\/tactus\/audio\.js/.test(page), route + " loads the shared audio engine");
@@ -273,7 +279,16 @@ assert.ok(
   correctedChord.every((note) => !note.includes("<accidental>")),
   "Key-signature accidentals are not forced on the corrected chord"
 );
-for (const name of ["senorita", "reconstructing-more-science", "cogwork-dancers", "reclaiming-entropy", "into-the-unknown"]) {
+for (const name of [
+  "senorita",
+  "reconstructing-more-science",
+  "cogwork-dancers",
+  "reclaiming-entropy",
+  "into-the-unknown",
+  "new-math",
+  "the-vatican-rag",
+  "we-will-all-go-together",
+]) {
   const content = fs.readFileSync(path.join(site, "music/sheet", name, "index.html"), "utf8");
   assert.ok(content.includes("sheet-reader"), name + " uses the common reader shell");
   assert.ok(!content.includes("/sheet-music/corrections.js") && !content.includes('id="sheet-correction-dialog"'), name + " stays read-only");

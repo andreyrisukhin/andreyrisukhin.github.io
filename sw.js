@@ -45,6 +45,9 @@ const PRECACHE_URLS = [
   '/music/sheet/reclaiming-entropy/',
   '/music/sheet/reconstructing-more-science/',
   '/music/sheet/senorita/',
+  '/music/sheet/new-math/',
+  '/music/sheet/the-vatican-rag/',
+  '/music/sheet/we-will-all-go-together/',
 
   '/manifest.webmanifest',
   '/assets/img/pwa/icon-192.png',

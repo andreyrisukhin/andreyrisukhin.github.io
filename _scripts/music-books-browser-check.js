@@ -8,13 +8,13 @@
   const library = document.querySelector(".score-library");
   const books = [...library.querySelectorAll(".score-book:not(.score-book--blank)")];
   const blankBook = library.querySelector(".score-book--blank");
-  assert(books.length === 6, "All six books appear");
+  assert(books.length === 9, "All nine books appear");
   assert(
     [...library.querySelectorAll(".score-stack:not(.score-stack--blank)")].map((stack) => stack.getAttribute("aria-label")).join(",") ===
-      "Games,Pop,Autumn,Studies",
-    "Scores are grouped into four stacks"
+      "Games,Pop,Autumn,Studies,Tom Lehrer",
+    "Scores are grouped into five stacks"
   );
-  assert(new Set(books.map((book) => book.pathname)).size === 6, "Every book appears once");
+  assert(new Set(books.map((book) => book.pathname)).size === 9, "Every book appears once");
   assert(
     books.some((book) => book.pathname === "/music/sheet/hidden-truth/"),
     "Hidden Truth has one book for all four variants"
