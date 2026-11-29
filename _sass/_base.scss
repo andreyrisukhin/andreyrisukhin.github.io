@@ -812,6 +812,49 @@ footer.sticky-bottom {
     mjx-container[jax="CHTML"][display="true"] {
       display: unset;
     }
+
+    .post-list-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .post-list-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .post-list-thumb {
+      flex: 0 0 156px;
+      width: 156px;
+      aspect-ratio: 3 / 2;
+      display: block;
+      outline: 1px solid var(--global-divider-color);
+      outline-offset: -1px;
+      overflow: hidden;
+      background-color: var(--global-card-bg-color);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 0;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .post-list-row {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .post-list-thumb {
+        flex: none;
+        width: 168px;
+      }
+    }
   }
 }
 

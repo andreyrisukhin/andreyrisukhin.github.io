@@ -129,8 +129,8 @@ pagination:
 
 {% if post.thumbnail %}
 
-<div class="row">
-          <div class="col-sm-9">
+<div class="post-list-row">
+  <div class="post-list-body">
 {% endif %}
         <h3>
         {% if post.redirect == blank %}
@@ -160,11 +160,10 @@ pagination:
 
 {% if post.thumbnail %}
 
-</div>
-
-  <div class="col-sm-3">
-    <img class="card-img" src="{{ post.thumbnail | relative_url }}" style="object-fit: cover; height: 90%" alt="">
   </div>
+  <a class="post-list-thumb" href="{{ post.url | relative_url }}" aria-hidden="true" tabindex="-1">
+    <img src="{{ post.thumbnail | relative_url }}" alt="" loading="lazy">
+  </a>
 </div>
 {% endif %}
     </li>
