@@ -14,14 +14,14 @@ I am writing a novel called _Rocket Boy_, grown out of the stories my brother an
 <figure class="figure-spaced">
   <div style="position: relative; width: 100%; aspect-ratio: 16 / 9;">
     <iframe
-      src="https://www.youtube.com/embed/VyQc8tnWrFU?cc_load_policy=1"
+      src="https://www.youtube.com/embed/VyQc8tnWrFU"
       title="Rocket Boy LEGO animation"
       style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowfullscreen
     ></iframe>
   </div>
-  <figcaption class="caption">The original LEGO animation of Rocket Boy, posted August 10, 2018. Keep captions on — we wrote them by hand.</figcaption>
+  <figcaption class="caption">The original LEGO animation of Rocket Boy, posted August 10, 2018.</figcaption>
 </figure>
 
 The book follows Theo and his older sister Steph as they leave a depleted water-mining meteoroid, stow away on an empire ship bound for the capital, and try to earn a ship of their own. In that animation, the kids are playing — I don't think we decided how "real" Rocket Boy is, so I am treating this short story as a "yes, this is real" Brandon Sanderson-style book.
