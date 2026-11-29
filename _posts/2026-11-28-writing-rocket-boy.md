@@ -17,11 +17,13 @@ The book follows Theo and his older sister Steph as they leave a dying water-min
 
 I write by hand in a pocket notebook with a pen. Carrying it everywhere lets me draft on transit, in cafes, or in any spare ten minutes without opening a laptop. [BLANK: mention your specific notebook/pen if you like, or a favorite spot/routine where pages actually happen.]
 
-To keep the book from sprawling into loose scenes, I started using the [snowflake method](https://www.advancedfictionwriting.com/articles/snowflake-method/): expand the story from one sentence, to one paragraph, to one page, to three pages, before committing to chapter cards and full scenes.
+To keep the book from sprawling into loose scenes, I started using Randy Ingermanson's [snowflake method](https://www.advancedfictionwriting.com/articles/snowflake-method/). The method borrows its shape from the [Koch snowflake](https://en.wikipedia.org/wiki/Koch_snowflake) fractal: start with a triangle, then split every edge to add a smaller triangle on each pass until the rough outline resolves into a detailed snowflake. Designing a novel works the same way. Begin with a one-sentence hook (the triangle), expand it into a one-paragraph summary of the setup, major turning points, and ending, then expand each sentence into a paragraph (one page), each paragraph into a page (three to four pages), and finally into a scene list and first draft. Fixing structural holes at the triangle stage beats rewriting a 400-page manuscript.
 
-{% include figure.liquid path="assets/img/posts/2026-rocket-boy/journal-snowflake.jpg" class="img-fluid rounded z-depth-1" figure_class="figure-spaced" alt="A lined pocket notebook page with handwritten one-sentence and one-paragraph snowflake method summaries for Rocket Boy." caption="The one-sentence and one-paragraph passes before expanding to a full page." %}
+{% include figure.liquid path="assets/img/posts/2026-rocket-boy/koch-snowflake.svg" class="img-fluid rounded z-depth-1" figure_class="figure-spaced" alt="Four iterations of a Koch snowflake fractal, progressing from an equilateral triangle labeled 1 sentence to increasingly detailed snowflakes labeled 1 paragraph, 1 page, and 3 to 4 pages." caption="The Koch snowflake progression mapped to the first four design passes." %}
 
 Getting handwritten pages into text used to be the friction point. Now I photograph the notebook pages, drop them into my private Discord server, and let Droid ingest them: it downloads the photos, reads the handwriting directly, separates draft prose from planning notes, appends the reviewed text to my project files, and updates the word count.
+
+{% include figure.liquid path="assets/img/posts/2026-rocket-boy/journal-snowflake.jpg" class="img-fluid rounded z-depth-1" figure_class="figure-spaced" alt="A lined pocket notebook page with handwritten one-sentence and one-paragraph snowflake method summaries for Rocket Boy." caption="The one-sentence and one-paragraph passes before expanding to a full page." %}
 
 ## Where I am stuck
 
