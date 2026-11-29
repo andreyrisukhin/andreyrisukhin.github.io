@@ -9,13 +9,26 @@ related_posts: false
 published: false
 ---
 
-I am writing a novel called _Rocket Boy_, built out of the stories my brother and I made up [BLANK: when / how we used to invent them, e.g. growing up, on drives, etc.].
+I am writing a novel called _Rocket Boy_, grown out of the stories my brother and I made up as kids. We'd sit together on rides or walk home from school and brainstorm. It was one of our first stories we animated in LEGO!
 
-The book follows Theo and his older sister Steph as they leave a dying water-mining meteoroid, stow away on an empire ship bound for the capital, and try to earn a ship of their own. [BLANK: one concrete detail or memory from the original stories with your brother that survived into Rocket Boy.]
+<figure class="figure-spaced">
+  <div style="position: relative; width: 100%; aspect-ratio: 16 / 9;">
+    <iframe
+      src="https://www.youtube.com/embed/VyQc8tnWrFU"
+      title="Rocket Boy LEGO animation"
+      style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  </div>
+  <figcaption class="caption">The original LEGO animation of Rocket Boy.</figcaption>
+</figure>
+
+The book follows Theo and his older sister Steph as they leave a depleted water-mining meteoroid, stow away on an empire ship bound for the capital, and try to earn a ship of their own. In that animation, the kids are playing — I don't think we decided how "real" Rocket Boy is, so I am treating this short story as a "yes, this is real" Brandon Sanderson-style book.
 
 ## How I write
 
-I write by hand in a pocket notebook with a pen. Carrying it everywhere lets me draft on transit, in cafes, or in any spare ten minutes without opening a laptop. [BLANK: mention your specific notebook/pen if you like, or a favorite spot/routine where pages actually happen.]
+I write by hand in a pocket notebook with a pen. Carrying it everywhere lets me draft on transit, in cafes, or in any spare ten minutes without opening a laptop. Writing by hand leaves more room for creativity, and I like that the notebook comes with an attached pen!
 
 To keep the book from sprawling into loose scenes, I started using Randy Ingermanson's [snowflake method](https://www.advancedfictionwriting.com/articles/snowflake-method/). The method borrows its shape from the [Koch snowflake](https://en.wikipedia.org/wiki/Koch_snowflake) fractal: start with a triangle, then split every edge to add a smaller triangle on each pass until the rough outline resolves into a detailed snowflake. Designing a novel works the same way. Begin with a one-sentence hook (the triangle), expand it into a one-paragraph summary of the setup, major turning points, and ending, then expand each sentence into a paragraph (one page), each paragraph into a page (three to four pages), and finally into a scene list and first draft. Fixing structural holes at the triangle stage beats rewriting a 400-page manuscript.
 
@@ -29,8 +42,6 @@ Getting handwritten pages into text used to be the friction point. Now I photogr
 
 So far I have 1,139 words of draft scenes plus worldbuilding notes and a finished one-page summary.
 
-The wall is the next step: expanding the one-page summary into three pages. I know who Theo and Steph are, where they start, and where they end up. What I do not have yet is the plot between those points.
+The next step is hard. I need to expand the one-page summary into roughly three pages to determine what chapters I have. I know who Theo and Steph are, where they start, and where they end up. But I am missing the plot between those points, and it's hard to decide what to focus on.
 
-In a chat with [BLANK: friend's name / "a friend"] earlier today, the diagnosis was simple: a one-page summary can coast on premise and character arcs, while a three-page summary forces actual story structure and plot. [BLANK: any specific takeaway or question from that conversation that clicked.]
-
-I am looking for inspiration on story structure before I push through the three-page pass. [BLANK: what you've tried or read so far, e.g. Brandon Sanderson's lectures, and what kind of recs you want — books, craft essays, or favorite structural breakdowns.]
+In a chat with a friend earlier today, another Andrey actually, he suggested I look more at established story outlines. I'll do that. If you have favorite story structure breakdowns, I would love to read / watch them!
