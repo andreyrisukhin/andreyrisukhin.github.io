@@ -21,7 +21,7 @@ I am writing a novel called _Rocket Boy_, grown out of the stories my brother an
       allowfullscreen
     ></iframe>
   </div>
-  <figcaption class="caption">The original LEGO animation of Rocket Boy.</figcaption>
+  <figcaption class="caption">The original LEGO animation of Rocket Boy, posted August 10, 2018.</figcaption>
 </figure>
 
 The book follows Theo and his older sister Steph as they leave a depleted water-mining meteoroid, stow away on an empire ship bound for the capital, and try to earn a ship of their own. In that animation, the kids are playing — I don't think we decided how "real" Rocket Boy is, so I am treating this short story as a "yes, this is real" Brandon Sanderson-style book.
