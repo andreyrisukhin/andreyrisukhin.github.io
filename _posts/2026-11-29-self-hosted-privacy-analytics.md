@@ -6,12 +6,15 @@ description: Running cookieless Umami analytics on a home Linux box behind a Clo
 tags:
 categories: [engineering]
 related_posts: false
+thumbnail: assets/img/posts/2026-privacy-analytics/architecture.svg
 published: false
 ---
 
 I delayed adding analytics to this site to avoid premature optimization and third-party trackers. Now that I have shared ~10 posts and tools on Twitter, it is worth seeing what people read and use — without cookies or a cloud vendor in the middle. The [GitHub repo](https://github.com/andreyrisukhin/andreyrisukhin.github.io) is the live source of truth if the code changes later.
 
 ## Self-hosted Umami behind a locked-down tunnel
+
+{% include figure.liquid path="assets/img/posts/2026-privacy-analytics/architecture.svg" class="img-fluid rounded z-depth-1" figure_class="figure-spaced" alt="Architecture diagram showing a reader's browser sending only /script.js, /api/send, and /api/heartbeat through a Cloudflare Tunnel at stats.risukh.in to Umami and PostgreSQL on a home Linux box, with /login and /dashboard returning 404 from the public internet and the author accessing the dashboard only over SSH." caption="Only the three collector paths cross the public tunnel; the admin UI is unreachable from the internet." %}
 
 People should own their own data and services. I wanted free analytics without handing visitor traffic to Google Analytics or routing every page load through a SaaS cloud. Even [Umami](https://umami.is/)'s hosted free tier still loads JavaScript from `cloud.umami.is` and expires history after six months.
 

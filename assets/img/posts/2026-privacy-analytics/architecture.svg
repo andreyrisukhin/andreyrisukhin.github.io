@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="title desc">
+  <title id="title">Self-hosted Umami analytics architecture and trust boundary</title>
+  <desc id="desc">Diagram showing a reader's browser loading andrey.risukh.in from GitHub Pages and sending only /script.js, /api/send, and /api/heartbeat through a Cloudflare Tunnel at stats.risukh.in to Umami and PostgreSQL on a home Linux box. Requests to /login or /dashboard return 404 at the tunnel; the author accesses the Umami dashboard only over SSH.</desc>
+
+  <!-- Paper canvas -->
+  <rect x="0.5" y="0.5" width="959" height="359" fill="#fffcf7" stroke="#e1d8cb" stroke-width="1" />
+
+  <!-- Column 1: Reader's Browser -->
+  <rect x="32" y="44" width="212" height="128" fill="#80533f" fill-opacity="0.06" stroke="#80533f" stroke-width="1.5" />
+  <text x="138" y="76" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#29251f">Reader's Browser</text>
+  <text x="138" y="99" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#72665c">andrey.risukh.in</text>
+  <text x="138" y="118" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#72665c">Static HTML via GitHub Pages</text>
+  <text x="138" y="148" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#80533f">0 cookies · honors DNT</text>
+
+  <!-- Arrow: Browser -> Cloudflare Tunnel -->
+  <path d="M 244 108 L 366 108 M 359 102 L 366 108 L 359 114" fill="none" stroke="#80533f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="305" y="92" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#29251f">HTTPS (defer)</text>
+  <text x="305" y="128" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#72665c">/script.js · /api/send</text>
+  <text x="305" y="143" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#72665c">/api/heartbeat</text>
+
+  <!-- Column 2: Cloudflare Tunnel -->
+  <rect x="372" y="44" width="220" height="128" fill="#fffcf7" stroke="#29251f" stroke-width="1.5" />
+  <text x="482" y="76" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#29251f">Cloudflare Tunnel</text>
+  <text x="482" y="99" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#72665c">stats.risukh.in</text>
+  <text x="482" y="118" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#72665c">Allowlist: 3 collector paths</text>
+  <text x="482" y="148" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#72665c">No open router ports · IP hidden</text>
+
+  <!-- Blocked path below Cloudflare Tunnel -->
+  <path d="M 482 172 L 482 232 M 476 225 L 482 232 L 488 225" fill="none" stroke="#a6594c" stroke-width="1.4" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="494" y="206" text-anchor="start" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#a6594c">/login, /dashboard, *</text>
+  <rect x="372" y="238" width="220" height="72" fill="#a6594c" fill-opacity="0.07" stroke="#a6594c" stroke-width="1.4" />
+  <text x="482" y="268" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#8f3f33">404 Not Found</text>
+  <text x="482" y="289" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#72665c">Admin UI blocked from internet</text>
+
+  <!-- Arrow: Cloudflare Tunnel -> Home Linux Box -->
+  <path d="M 592 108 L 700 108 M 693 102 L 700 108 L 693 114" fill="none" stroke="#29251f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="646" y="92" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#29251f">QUIC tunnel</text>
+  <text x="646" y="128" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#72665c">localhost only</text>
+
+  <!-- Column 3: Home Linux Box -->
+  <rect x="706" y="44" width="222" height="128" fill="#80533f" fill-opacity="0.06" stroke="#80533f" stroke-width="1.5" />
+  <text x="817" y="76" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#29251f">Home Linux Box</text>
+  <text x="817" y="99" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#72665c">Umami + PostgreSQL (Docker)</text>
+  <text x="817" y="118" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#72665c">Daily backups · 5m SLA probe</text>
+  <text x="817" y="148" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#80533f">restart: unless-stopped</text>
+
+  <!-- SSH-only Author Box below Home Linux Box -->
+  <path d="M 817 238 L 817 178 M 811 185 L 817 178 L 823 185" fill="none" stroke="#80533f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="829" y="212" text-anchor="start" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#80533f">SSH port forward</text>
+  <rect x="706" y="238" width="222" height="72" fill="#fffcf7" stroke="#c0b2a2" stroke-width="1.4" />
+  <text x="817" y="268" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#29251f">Author (Private UI)</text>
+  <text x="817" y="289" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#72665c">Dashboard &amp; direct SQL access</text>
+
+  <!-- Bottom-left note on decoupling -->
+  <rect x="32" y="238" width="212" height="72" fill="#fffcf7" stroke="#e1d8cb" stroke-width="1.2" />
+  <text x="138" y="268" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#29251f">Decoupled Uptime</text>
+  <text x="138" y="288" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#72665c">Blog stays online even if</text>
+  <text x="138" y="303" text-anchor="middle" font-family="'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#72665c">the home box loses power</text>
+</svg>
