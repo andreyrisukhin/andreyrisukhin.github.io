@@ -783,3 +783,54 @@ html[data-theme="dark"] .sheet-transport {
     color: var(--color-text);
   }
 }
+
+.sheet-spoken-lyrics {
+  max-width: 44rem;
+  margin-top: 2.5rem;
+
+  .sheet-spoken-note {
+    color: var(--music-muted);
+    margin-bottom: 1.75rem;
+  }
+
+  .sheet-spoken-verse {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    align-items: start;
+    margin-top: 2rem;
+
+    @media (max-width: 575px) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  .sheet-math-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--music-rule);
+    font-family: var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    justify-self: start;
+
+    .sheet-math-box__result {
+      width: 100%;
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--music-ink);
+      text-align: right;
+    }
+  }
+
+  .sheet-spoken-stanzas p {
+    margin: 0 0 1.25rem;
+  }
+
+  .sheet-spoken-cue {
+    color: var(--music-muted);
+  }
+}

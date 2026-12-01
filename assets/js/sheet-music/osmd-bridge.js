@@ -26,6 +26,35 @@
       return api.container ? api.container.querySelector("svg") : null;
     },
 
+    pitchedElementIds() {
+      const ids = new Set();
+      const graphic = api.osmd && (api.osmd.GraphicSheet || api.osmd.graphic);
+      for (const page of (graphic && graphic.MusicPages) || []) {
+        for (const system of page.MusicSystems || []) {
+          for (const line of system.StaffLines || []) {
+            for (const measure of line.Measures || []) {
+              for (const sentry of measure.staffEntries || []) {
+                for (const gve of sentry.graphicalVoiceEntries || []) {
+                  for (const gn of gve.notes || []) {
+                    const sn = gn.sourceNote || gn.SourceNote;
+                    const isRest = !!(sn && (sn.isRestFlag === true || (typeof sn.isRest === "function" && sn.isRest())));
+                    if (isRest) continue;
+                    const vf = Array.isArray(gn.vfnote) ? gn.vfnote[0] : gn.vfnote;
+                    const id = vf && vf.attrs && vf.attrs.id;
+                    if (id) {
+                      ids.add(id);
+                      ids.add("vf-" + id);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      return ids;
+    },
+
     /**
      * Resolve a page coordinate to a {note, chord, measure, staff, pitches,
      * svgPoint, osmdPoint} bundle, or null when the click is far from any note.
@@ -54,7 +83,21 @@
         const voiceEntry = gn.parentVoiceEntry || gn.ParentVoiceEntry || null;
         const staffEntry = voiceEntry ? voiceEntry.parentStaffEntry : null;
         const measure = staffEntry ? staffEntry.parentMeasure : null;
-        const measureNumber = (measure && (measure.MeasureNumber || measure.measureNumber)) || null;
+        const rawMeasureNumber =
+          measure &&
+          (typeof measure.MeasureNumber === "number"
+            ? measure.MeasureNumber
+            : typeof measure.measureNumber === "number"
+              ? measure.measureNumber
+              : null);
+        const measureNumber = typeof rawMeasureNumber === "number" ? rawMeasureNumber : null;
+        const rawIndex =
+          measure &&
+          measure.parentSourceMeasure &&
+          (typeof measure.parentSourceMeasure.measureListIndex === "number"
+            ? measure.parentSourceMeasure.measureListIndex
+            : measure.parentSourceMeasure.MeasureListIndex);
+        const measureIndex = typeof rawIndex === "number" ? rawIndex + 1 : measureNumber;
         const staffIndex =
           measure && typeof measure.ParentStaff !== "undefined" && measure.ParentStaff && typeof measure.ParentStaff.idInMusicSheet !== "undefined"
             ? measure.ParentStaff.idInMusicSheet
@@ -108,6 +151,7 @@
           isRest,
           isTied,
           measureNumber,
+          measureIndex,
           staffIndex,
           svgPoint,
           osmdPoint,

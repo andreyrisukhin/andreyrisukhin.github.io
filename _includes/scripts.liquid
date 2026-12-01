@@ -280,9 +280,7 @@
     {% endif %}
     data-do-not-track="true"
   ></script>
-  {% if page.layout == 'post' %}
-    <script defer src="{{ '/assets/js/umami-reading-depth.js' | relative_url | bust_file_cache }}"></script>
-  {% endif %}
+  <script defer src="{{ '/assets/js/umami-reading-depth.js' | relative_url | bust_file_cache }}"></script>
 {% endif %}
 
 {% if site.enable_progressbar %}

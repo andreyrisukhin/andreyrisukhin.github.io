@@ -275,8 +275,9 @@ window.SheetTransport = (function () {
       (event) => {
         if (!clickSeek.checked || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
         const hit = bridge.resolveNoteAt(event.pageX, event.pageY, 180, event.target);
-        if (!hit?.measureNumber) return;
-        seek(hit.measureNumber);
+        const target = hit?.measureIndex ?? hit?.measureNumber;
+        if (!target) return;
+        seek(target);
         event.preventDefault();
         event.stopPropagation();
       },

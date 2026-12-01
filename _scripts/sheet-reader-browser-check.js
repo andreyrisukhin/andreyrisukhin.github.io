@@ -16,7 +16,8 @@
   assert(document.querySelector(".sheet-downloads"), "Common files and credits disclosure");
   assert(document.querySelector("#sheet-inspector"), "Common note inspector");
   assert(document.documentElement.scrollWidth <= innerWidth, "Page stays within the viewport");
-  assert(document.querySelector(".vf-notehead").getBoundingClientRect().height >= 8, "Notes stay readable");
+  const firstNotehead = () => document.querySelector('.vf-stavenote[tabindex="0"] .vf-notehead') || document.querySelector(".vf-notehead");
+  assert(firstNotehead().getBoundingClientRect().height >= 8, "Notes stay readable");
   if (playable) {
     assert(state().state === "paused", "No autoplay");
     assert(document.querySelectorAll("[data-sheet-playback]").length === 1, "One shared playback transport");
@@ -31,7 +32,7 @@
     player.restart();
     player.setTranspose(0);
     const firstPitch = () => {
-      const head = document.querySelector(".vf-notehead");
+      const head = firstNotehead();
       const rect = head.getBoundingClientRect();
       return __sheetMusic.resolveNoteAt(rect.left + rect.width / 2 + scrollX, rect.top + rect.height / 2 + scrollY, 80, head).clickedPitch;
     };
@@ -44,7 +45,7 @@
     assert(state().transpose === 0 && firstPitch() === pitch, "Reset restores the written pitches");
     const clickSeek = document.querySelector("[data-pb-click-seek]");
     if (!clickSeek.checked) clickSeek.click();
-    const head = document.querySelector(".vf-notehead");
+    const head = firstNotehead();
     const headRect = head.getBoundingClientRect();
     head.dispatchEvent(
       new MouseEvent("click", { bubbles: true, clientX: headRect.left + headRect.width / 2, clientY: headRect.top + headRect.height / 2 })

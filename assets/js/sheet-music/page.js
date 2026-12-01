@@ -119,7 +119,7 @@
       // and chord symbols in regular weight.
       if (t.getAttribute("font-weight") === "bold") continue;
       const wrap = t.closest("g.vf-text") || t;
-      if (wrap.hasAttribute("data-test-injected")) continue;
+      if (wrap.classList.contains("lyrics") || wrap.hasAttribute("data-test-injected")) continue;
       wrap.setAttribute("data-hidden-chord-text", s);
       wrap.style.display = "none";
     }

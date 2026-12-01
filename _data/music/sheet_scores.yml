@@ -37,3 +37,15 @@ senorita:
   instrument: accordion
   key_mode: minor
   stradella: true
+new-math:
+  url: /assets/music/sheet-music/new-math/new-math.musicxml
+  instrument: acoustic_grand_piano
+  key_mode: major
+the-vatican-rag:
+  url: /assets/music/sheet-music/the-vatican-rag/the-vatican-rag.musicxml
+  instrument: acoustic_grand_piano
+  key_mode: major
+we-will-all-go-together:
+  url: /assets/music/sheet-music/we-will-all-go-together/we-will-all-go-together.musicxml
+  instrument: acoustic_grand_piano
+  key_mode: major

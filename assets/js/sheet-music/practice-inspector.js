@@ -44,13 +44,15 @@
   action("left").addEventListener("click", () => {
     if (recipe) hear(recipe.midis);
   });
+  const selectionMeasure = () => selection.measureIndex ?? selection.measureNumber;
   action("seek").addEventListener("click", () => {
-    window.SheetReader?.player?.seek(selection.measureNumber);
+    window.SheetReader?.player?.seek(selectionMeasure());
     dialog.close();
   });
   action("loop").addEventListener("click", () => {
-    window.SheetReader?.player?.setLoop(selection.measureNumber, selection.measureNumber, true);
-    window.SheetReader?.player?.seek(selection.measureNumber);
+    const m = selectionMeasure();
+    window.SheetReader?.player?.setLoop(m, m, true);
+    window.SheetReader?.player?.seek(m);
     dialog.close();
     page.querySelector(".practice-settings").open = true;
     page.dispatchEvent(new CustomEvent("sheet-settings-change"));
@@ -174,8 +176,9 @@
   function bindScore() {
     const selectedIndex = notes.indexOf(selectedElement);
     bridge.container.querySelectorAll(".vf-stavenote").forEach((note) => note.setAttribute("tabindex", "-1"));
+    const pitchedIds = page.dataset.correctionMode === "true" || !bridge.pitchedElementIds ? null : bridge.pitchedElementIds();
     notes = [...bridge.container.querySelectorAll(".vf-stavenote")].filter(
-      (note) => page.dataset.correctionMode === "true" || note.querySelector(".vf-notehead")
+      (note) => page.dataset.correctionMode === "true" || (note.querySelector(".vf-notehead") && (!pitchedIds || pitchedIds.has(note.id)))
     );
     notes.forEach((note, index) => {
       note.setAttribute("tabindex", index === 0 ? "0" : "-1");
