@@ -7,7 +7,7 @@ tags:
 categories: [engineering]
 related_posts: false
 thumbnail: assets/img/posts/2026-privacy-analytics/architecture.svg
-published: false
+published: true
 ---
 
 I put off adding analytics to this site for a long time. Early on, it felt like premature optimization, and I didn't want third-party trackers on my pages. Now that I've shared around ten posts and tools on Twitter, I'm curious what people actually read and use, without cookies or an ad-tech company sitting in the middle. (If I change any of this later, the [GitHub repo](https://github.com/andreyrisukhin/andreyrisukhin.github.io) is the live source of truth.)
