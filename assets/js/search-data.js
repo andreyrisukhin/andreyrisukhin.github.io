@@ -86,7 +86,18 @@ ninja.data = [{
               handler: () => {
                 window.location.href = "/kata/";
               },
-            },{id: "post-writing-rocket-boy",
+            },{id: "post-self-hosted-privacy-respecting-analytics-for-a-static-blog",
+        
+          title: "Self-Hosted, Privacy-Respecting Analytics for a Static Blog",
+        
+        description: "Running cookieless Umami analytics on a home Linux box behind a Cloudflare Tunnel, with reading depth, active time, outbound clicks, daily backups, and uptime tracking.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/self-hosted-privacy-analytics/";
+          
+        },
+      },{id: "post-writing-rocket-boy",
         
           title: "Writing Rocket Boy",
         

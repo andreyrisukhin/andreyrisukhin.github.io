@@ -22,6 +22,7 @@ Canonical site: https://andrey.risukh.in/
 
 ## Writing
 
+- [Self-Hosted, Privacy-Respecting Analytics for a Static Blog](https://andrey.risukh.in/blog/2026/self-hosted-privacy-analytics/) (2026-11-29) — Running cookieless Umami analytics on a home Linux box behind a Cloudflare Tunnel, with reading depth, active time, outbound clicks, daily backups, and uptime tracking.
 - [Writing Rocket Boy](https://andrey.risukh.in/blog/2026/writing-rocket-boy/) (2026-11-28) — Writing a sci-fi novel by hand on transit and in cafes, using the snowflake method and a photo-to-Droid ingest loop, and hitting the wall between a one-page and three-page summary.
 - [LEGO logbook: from boxes to Blender](https://andrey.risukh.in/blog/2026/lego-logbook-studio-to-blender/) (2026-10-31) — Real stud geometry, washed-out colors, a mirrored model, and the same two-brick test.
 - [LEGO logbook: the first reconstruction pipeline](https://andrey.risukh.in/blog/2026/lego-logbook-first-reconstruction-pipeline/) (2026-10-30) — An end-to-end pipeline, a start-token bug, and invalid training assemblies.
