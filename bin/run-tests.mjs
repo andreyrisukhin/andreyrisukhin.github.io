@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Parallel runner for _scripts/*-test.js suites, split into unit (no _site/) and site (reads _site/) phases.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,12 +11,14 @@ const scriptsDir = path.join(root, "_scripts");
 
 let phase = "all";
 let jobs = Math.max(1, os.availableParallelism());
+let changedFrom = null;
 const skips = new Set();
 
 for (const arg of process.argv.slice(2)) {
   if (arg.startsWith("--phase=")) phase = arg.slice("--phase=".length);
   else if (arg.startsWith("--jobs=")) jobs = Math.max(1, Number(arg.slice("--jobs=".length)) || jobs);
   else if (arg.startsWith("--skip=")) skips.add(arg.slice("--skip=".length));
+  else if (arg.startsWith("--changed-from=")) changedFrom = arg.slice("--changed-from=".length);
   else {
     console.error(`Unknown argument: ${arg}`);
     process.exit(2);
@@ -27,6 +29,31 @@ if (!["all", "unit", "site"].includes(phase)) {
   console.error(`Invalid --phase=${phase}; expected all, unit, or site`);
   process.exit(2);
 }
+
+// Run the full ~25s fireplace physics soak when fireplace/ditherer/runner files changed (or when forced/unknown);
+// otherwise run the ~2s fireplace smoke subset while still running every other test suite in full.
+const FIREPLACE_TRIGGER = /^(assets\/js\/(fireplace|ditherer)\/|_scripts\/fireplace-test\.js|bin\/run-tests\.mjs|.*fireplace.*)/;
+function shouldSmokeFireplace() {
+  if (process.env.RUN_ALL_TESTS === "1" || !changedFrom) return false;
+  if (/^0+$/.test(changedFrom)) return false;
+  try {
+    const out = execFileSync("git", ["diff", "--name-only", `${changedFrom}..HEAD`], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    const changed = out
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (changed.length === 0) return false;
+    return !changed.some((file) => FIREPLACE_TRIGGER.test(file));
+  } catch {
+    return false;
+  }
+}
+
+const fireplaceSmoke = shouldSmokeFireplace();
 
 const allTests = readdirSync(scriptsDir)
   .filter((name) => name.endsWith("-test.js"))
@@ -50,18 +77,19 @@ if (selected.length === 0) process.exit(0);
 
 // Schedule heaviest suites first so they overlap with the quick suites.
 const WEIGHT = new Map([
-  ["_scripts/fireplace-test.js", 100],
+  ["_scripts/fireplace-test.js", fireplaceSmoke ? 10 : 100],
   ["_scripts/chess-endgames-test.js", 20],
+  ["_scripts/progression-prototype-test.js", 10],
 ]);
 selected.sort((a, b) => (WEIGHT.get(b) || 1) - (WEIGHT.get(a) || 1) || a.localeCompare(b));
 
 const hasFireplace = selected.includes("_scripts/fireplace-test.js");
 const others = selected.filter((t) => t !== "_scripts/fireplace-test.js");
 
-function runOne(rel, extraEnv = {}) {
+function runOne(rel, extraEnv = {}, extraArgs = []) {
   return new Promise((resolve) => {
     const t0 = performance.now();
-    const child = spawn(process.execPath, [path.join(root, rel)], {
+    const child = spawn(process.execPath, [path.join(root, rel), ...extraArgs], {
       cwd: root,
       env: { ...process.env, ...extraEnv },
       stdio: ["ignore", "pipe", "pipe"],
@@ -76,14 +104,15 @@ function runOne(rel, extraEnv = {}) {
     child.on("close", (code, signal) => {
       const ms = Math.round(performance.now() - t0);
       const ok = code === 0;
+      const label = extraArgs.length > 0 ? `${rel} ${extraArgs.join(" ")}` : rel;
       if (ok) {
-        console.log(`  ok   ${rel} (${ms}ms)`);
+        console.log(`  ok   ${label} (${ms}ms)`);
       } else {
-        console.log(`  FAIL ${rel} (${ms}ms, exit=${code ?? signal})`);
+        console.log(`  FAIL ${label} (${ms}ms, exit=${code ?? signal})`);
         const lines = output.trimEnd().split("\n").slice(-20);
         for (const line of lines) console.log(`       ${line}`);
       }
-      resolve({ rel, ok, ms });
+      resolve({ rel: label, ok, ms });
     });
   });
 }
@@ -92,16 +121,24 @@ const failures = [];
 const tasks = [];
 
 if (hasFireplace) {
-  // Leave a core or two for the quick tests so everything finishes while fireplace-test runs.
-  const fpWorkers = others.length > 0 && jobs > 2 ? jobs - 1 : jobs;
-  tasks.push(
-    runOne("_scripts/fireplace-test.js", { TEST_WORKERS: String(fpWorkers) }).then((r) => {
-      if (!r.ok) failures.push(r.rel);
-    })
-  );
+  if (fireplaceSmoke) {
+    tasks.push(
+      runOne("_scripts/fireplace-test.js", {}, ["--smoke"]).then((r) => {
+        if (!r.ok) failures.push(r.rel);
+      })
+    );
+  } else {
+    // Leave a core or two for the quick tests so everything finishes while fireplace-test runs.
+    const fpWorkers = others.length > 0 && jobs > 2 ? jobs - 1 : jobs;
+    tasks.push(
+      runOne("_scripts/fireplace-test.js", { TEST_WORKERS: String(fpWorkers) }).then((r) => {
+        if (!r.ok) failures.push(r.rel);
+      })
+    );
+  }
 }
 
-const otherConcurrency = Math.max(1, hasFireplace && jobs > 2 ? Math.min(2, others.length) : Math.min(jobs, others.length));
+const otherConcurrency = Math.max(1, hasFireplace && !fireplaceSmoke && jobs > 2 ? Math.min(2, others.length) : Math.min(jobs, others.length));
 let next = 0;
 for (let w = 0; w < otherConcurrency; w++) {
   tasks.push(

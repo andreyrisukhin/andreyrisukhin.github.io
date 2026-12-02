@@ -38,23 +38,34 @@ runs:
           File.write(path, updated)
         '
 
-    - name: Ensure ImageMagick is available
+    - name: Ensure ImageMagick is available (only on WebP cache miss)
       shell: bash
       run: |
-        if ! command -v convert >/dev/null 2>&1; then
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+        if ! ruby bin/webp-cache-ready.rb; then
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          fi
         fi
 
     - name: Build site and run unit tests in parallel
       shell: bash
+      env:
+        GITHUB_EVENT_BEFORE: ${{ github.event.before }}
       run: |
         set -euo pipefail
         BUILD_LOG="$(mktemp /tmp/jekyll-build.XXXXXX)"
         (JEKYLL_ENV=production bundle exec jekyll build >"$BUILD_LOG" 2>&1) &
         BUILD_PID=$!
 
+        CHANGED_ARG=""
+        if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ -n "${GITHUB_EVENT_BEFORE:-}" ] && git cat-file -e "${GITHUB_EVENT_BEFORE}^{commit}" 2>/dev/null; then
+          CHANGED_ARG="--changed-from=${GITHUB_EVENT_BEFORE}"
+        elif [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ] && git cat-file -e "origin/${GITHUB_BASE_REF}^{commit}" 2>/dev/null; then
+          CHANGED_ARG="--changed-from=origin/${GITHUB_BASE_REF}"
+        fi
+
         unit_status=0
-        node bin/run-tests.mjs --phase=unit --skip=_scripts/sheet-practice-test.js || unit_status=$?
+        node bin/run-tests.mjs --phase=unit --skip=_scripts/sheet-practice-test.js $CHANGED_ARG || unit_status=$?
 
         build_status=0
         wait "$BUILD_PID" || build_status=$?

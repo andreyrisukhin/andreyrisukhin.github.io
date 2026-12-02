@@ -737,6 +737,14 @@ async function runGroup(group) {
 }
 
 async function main() {
+  const smoke = process.argv.includes("--smoke") || process.env.FIREPLACE_TEST_SMOKE === "1";
+  if (smoke) {
+    await runGroup("ui-misc");
+    console.log(
+      "Fireplace smoke: determinism, blending, matches, wood drag, outdoor fire, options, ditherer, shelf, candle, toss, secrets, and UI passed."
+    );
+    return;
+  }
   const groups = ["room", "hearthRug", "coals", "teepee", "lone", "study", "barked", "fast", "shape-wet", "brew", "ui-misc"];
   const concurrency = Math.max(1, Math.min(groups.length, Number(process.env.TEST_WORKERS) || os.availableParallelism()));
   const results = {};

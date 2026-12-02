@@ -44,8 +44,10 @@ jobs:
           '
       - name: Install and Build 🔧
         run: |
-          if ! command -v convert >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          if ! ruby bin/webp-cache-ready.rb; then
+            if ! command -v convert >/dev/null 2>&1; then
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+            fi
           fi
           export JEKYLL_ENV=production
           bundle exec jekyll build

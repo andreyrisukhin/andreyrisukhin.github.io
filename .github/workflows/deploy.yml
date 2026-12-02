@@ -92,6 +92,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Build and verify
         uses: ./.github/actions/build-and-verify
       - name: Configure Pages
@@ -110,5 +112,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Build and verify
         uses: ./.github/actions/build-and-verify
