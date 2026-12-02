@@ -190,7 +190,7 @@ A caption that just restates what the photo shows is noise. Caption only when th
 - Blog posts (`layout: post`) use a reading scale instead of the body role above, defined in `_sass/_post-reading.scss`:
   - Column: `42.5rem` / `680px`, about 70 characters per line. Long lines are the main cause of reading fatigue.
   - Body: the site face at `1.1875rem` / `19px`, line-height `1.6`, weight 400, near-black text. `1.125rem` on phones.
-  - Title, H2/H3, and captions use the same face: bold headings with generous space above, italic muted captions at the small size.
+  - Title, H2 through H6, and captions use the same face. Inside `#markdown-content`, headings step down proportionally from the reading body (`h2` `1.35em` bold, `h3` `1.15em` bold, `h4` `1em` bold, `h5` `1em` bold muted, `h6` `0.875em` weight 600 italic muted; any stray body `h1` clamps to `h2`), with decreasing top margins and tightened spacing on stacked headings. Captions stay italic and muted at the small size.
   - In local previews, `?font=<name>` on a post URL tries other faces (`assets/js/post-font-preview.js`).
   - Posts sit on a Flexoki paper sheet by default (`post_style: paper` in `_config.yml`), matching the sheet music pages. This is the one allowed exception to keeping paper treatment off writing pages. A post can opt out with `post_style: reading` in its front matter.
 - Page descriptions should not look like second-class body copy. If a description is the lead sentence for a page, render it at body size, not metadata size.
