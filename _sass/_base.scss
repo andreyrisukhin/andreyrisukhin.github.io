@@ -50,6 +50,22 @@ h3 {
   line-height: 1.35;
 }
 
+// Keep deeper headings monotonic sitewide instead of falling back to
+// Bootstrap's larger h4/h5 (1.5rem/1.25rem) and MDB's light weight (300).
+// h5/h6 stay weight 400 so CV metadata lines remain unbolded unless classed.
+h4 {
+  font-size: $type-size-body;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+h5,
+h6 {
+  font-size: $type-size-small;
+  font-weight: 400;
+  line-height: $type-line-small;
+}
+
 hr {
   border-top: 1px solid var(--global-divider-color);
 }

@@ -37,17 +37,62 @@ $reading-font: var(--post-font, #{$site-font});
       font-weight: 700;
     }
 
+    // Proportional heading scale relative to the post body size (19px desktop,
+    // 18px mobile) so every Markdown level (`#` through `######`) steps down
+    // monotonically without inheriting Bootstrap sizes or MDB's weight 300.
+    h1,
     h2,
-    h3 {
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: $reading-font;
       font-weight: 700;
     }
 
+    // Clamp an accidental Markdown `#` in post body to `h2` so `.post-title`
+    // stays the only page-title heading.
+    h1,
     h2 {
+      font-size: 1.35em;
+      line-height: 1.3;
       margin: 2.5rem 0 0.75rem;
     }
 
     h3 {
+      font-size: 1.15em;
+      line-height: 1.35;
       margin: 2rem 0 0.5rem;
+    }
+
+    h4 {
+      font-size: 1em;
+      line-height: 1.4;
+      margin: 1.5rem 0 0.4rem;
+    }
+
+    h5 {
+      font-size: 1em;
+      line-height: 1.4;
+      margin: 1.25rem 0 0.35rem;
+    }
+
+    h6 {
+      font-size: 0.875em;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.45;
+      margin: 1rem 0 0.25rem;
+    }
+
+    // Keep stacked parent/child headings grouped and drop top space on a
+    // leading heading immediately after `.post-meta`.
+    :is(h1, h2, h3, h4, h5) + :is(h2, h3, h4, h5, h6) {
+      margin-top: 0.75rem;
+    }
+
+    > :is(h1, h2, h3, h4, h5, h6):first-child {
+      margin-top: 0;
     }
 
     blockquote {
@@ -106,6 +151,13 @@ $reading-font: var(--post-font, #{$site-font});
       font-size: 1.125rem;
     }
   }
+}
+
+// Low-specificity muted ink for deeper post headings so callout blockquotes
+// (`.block-tip`, `.block-warning`, `.block-danger`) keep their own title colors.
+:where(.post-reading #markdown-content) h5,
+:where(.post-reading #markdown-content) h6 {
+  color: var(--global-text-color-light);
 }
 
 html:not([data-theme="dark"]) .post-reading {
