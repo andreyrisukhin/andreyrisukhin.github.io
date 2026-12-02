@@ -8,7 +8,9 @@ on:
     paths:
       - "assets/**"
       - "_data/**"
+      - "_plugins/**"
       - "_sass/**"
+      - "bin/**"
       - "**.bib"
       - "**.html"
       - "**.js"
@@ -18,6 +20,8 @@ on:
       - "**.yml"
       - "Gemfile"
       - "Gemfile.lock"
+      - "package.json"
+      - "package-lock.json"
       - "llms.txt"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
@@ -39,7 +43,9 @@ on:
     paths:
       - "assets/**"
       - "_data/**"
+      - "_plugins/**"
       - "_sass/**"
+      - "bin/**"
       - "**.bib"
       - "**.html"
       - "**.js"
@@ -49,6 +55,8 @@ on:
       - "**.yml"
       - "Gemfile"
       - "Gemfile.lock"
+      - "package.json"
+      - "package-lock.json"
       - "llms.txt"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
@@ -66,75 +74,41 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    # available images: https://github.com/actions/runner-images#available-images
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and verify
+        uses: ./.github/actions/build-and-verify
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 🛎️
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Ruby 💎
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-      - name: Setup Python 🐍
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: "pip" # caching pip dependencies
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          propertyPath: "giscus.repo"
-          value: ${{ github.repository }}
-      - name: Install and Build 🔧
-        run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade nbconvert
-          export JEKYLL_ENV=production
-          bundle exec jekyll build
-      - name: Verify build, JSON-LD, and unit tests ✅
-        run: |
-          test -s _site/llms.txt
-          python3 - <<'PY'
-          import json, pathlib, re, sys
-          blocks = 0
-          errors = []
-          for html in sorted(pathlib.Path("_site").rglob("*.html")):
-              text = html.read_text(encoding="utf-8", errors="ignore")
-              for m in re.finditer(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', text, re.S | re.I):
-                  blocks += 1
-                  try:
-                      json.loads(m.group(1))
-                  except Exception as exc:
-                      errors.append(f"{html}: {exc}")
-          print(f"Validated {blocks} JSON-LD blocks")
-          if blocks == 0 or errors:
-              for e in errors:
-                  print(e, file=sys.stderr)
-              sys.exit(1)
-          PY
-          for t in _scripts/*-test.js; do
-            case "$t" in
-              _scripts/sheet-practice-test.js)
-                echo "Skipping $t (slow browser-coupled suite)"
-                continue
-                ;;
-            esac
-            echo "Running $t"
-            node "$t"
-          done
-      - name: Purge unused CSS 🧹
-        run: |
-          npm install -g purgecss
-          purgecss -c purgecss.config.js
-      - name: Deploy 🚀
-        if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          folder: _site
+      - name: Build and verify
+        uses: ./.github/actions/build-and-verify

@@ -250,6 +250,8 @@ export function createFire(overrides = {}) {
   let steps = 0;
   let pending = 0;
   let output = 0;
+  let lightDirty = false;
+  let stepsSinceLight = 0;
 
   // Items become obstacles in the gas, and burning ones release heat from their upper surfaces.
   function feed(fluid, isInner, exposure, time) {
@@ -486,9 +488,8 @@ export function createFire(overrides = {}) {
       world.burst(point.x, screenY(point.y, (item.a.z + item.b.z) / 2) - item.r, 1, 0.5);
       if (item.kind === "log" && inHearth(item) && random() < 0.04) world.pop(point.x, screenY(point.y, (item.a.z + item.b.z) / 2) - item.r);
     }
-    lightBefore.set(lightAfter);
-    const solids = [...world.items, ...world.fixtures, ...world.statics];
-    output = updateLight(lightAfter, solids, rasterSolids(solids), time);
+    lightDirty = true;
+    stepsSinceLight++;
   }
 
   // Each solid's nearest surface in every 2×2 cell it covers. Returns how many cells were touched.
@@ -537,9 +538,24 @@ export function createFire(overrides = {}) {
   for (let i = 0; i < 60; i++) advance(true);
   for (let i = 0; i < 24; i++) advance();
 
+  function ensureLight() {
+    if (!lightDirty) return;
+    const time = steps * STEP;
+    const solids = [...world.items, ...world.fixtures, ...world.statics];
+    const count = rasterSolids(solids);
+    const passes = Math.min(stepsSinceLight, 8);
+    for (let k = 0; k < passes; k++) {
+      lightBefore.set(lightAfter);
+      output = updateLight(lightAfter, solids, count, time);
+    }
+    lightDirty = false;
+    stepsSinceLight = 0;
+  }
+
   // highlight: id of an item to outline, such as the one under the pointer.
   // blend: how far the frame falls between the previous step (0) and the latest (1).
   function render(highlight = 0, blend = 1) {
+    ensureLight();
     blend = clamp(blend, 0, 1);
     const time = (steps - 1 + blend) * STEP;
     const solids = [...world.items.map((item) => between(item, blend)), ...world.fixtures, ...world.statics];
@@ -741,18 +757,25 @@ export function createFire(overrides = {}) {
     render,
     // Where the next frame falls between the last two steps, for render's blend.
     blend: () => pending / STEP,
-    stats: () => ({
-      output,
-      items: world.items.length,
-      burning: world.items.filter((item) => item.burning).length + world.fixtures.filter((item) => item.burning).length,
-      floor: world.boardsBurning(),
-      heldBurning: !!world.grab?.item.burning,
-      barkBurning: world.items.some((item) => item.kind === "log" && item.burning && item.bark.some((bark, k) => bark > 0.1 && item.fire[k] > 0)),
-      embers: world.embers.reduce((sum, value) => sum + value, 0) / EMBER_COLUMNS,
-      coals: world.items.filter((item) => item.coals > 0.02).length,
-      sparks: world.sparks.length,
-      outside: outer.active > 0,
-    }),
+    stats: () => {
+      if (lightDirty) {
+        let sum = 0;
+        for (const l of findLights(inner, HEARTH.depth / 2)) sum += l.power;
+        output = sum;
+      }
+      return {
+        output,
+        items: world.items.length,
+        burning: world.items.filter((item) => item.burning).length + world.fixtures.filter((item) => item.burning).length,
+        floor: world.boardsBurning(),
+        heldBurning: !!world.grab?.item.burning,
+        barkBurning: world.items.some((item) => item.kind === "log" && item.burning && item.bark.some((bark, k) => bark > 0.1 && item.fire[k] > 0)),
+        embers: world.embers.reduce((sum, value) => sum + value, 0) / EMBER_COLUMNS,
+        coals: world.items.filter((item) => item.coals > 0.02).length,
+        sparks: world.sparks.length,
+        outside: outer.active > 0,
+      };
+    },
     items: () => world.items.map(snapshot),
     books: () => world.fixtures.map(snapshot),
     boards: () => ({

@@ -19,26 +19,38 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          commitChange: false
-          valueFile: "_config.yml"
-          changes: |
-            {
-              "giscus.repo": "${{ github.repository }}",
-              "baseurl": ""
-            }
+          node-version: "22"
+          cache: "npm"
+      - name: Cache responsive WebP images
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/andreyrisukhin-webp
+          key: webp-${{ runner.os }}-${{ hashFiles('assets/img/**') }}
+          restore-keys: |
+            webp-${{ runner.os }}-
+      - name: Install Node dev tools
+        run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Update _config.yml ⚙️
+        run: |
+          ruby -e '
+            path = "_config.yml"
+            text = File.read(path)
+            text = text.sub(/^(\s*repo:\s*).*$/, "\\1#{ENV.fetch("GITHUB_REPOSITORY")}")
+            text = text.sub(/^baseurl:.*$/, "baseurl: \"\"")
+            File.write(path, text)
+          '
       - name: Install and Build 🔧
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade jupyter
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          fi
           export JEKYLL_ENV=production
           bundle exec jekyll build
       - name: Purge unused CSS 🧹
-        run: |
-          npm install -g purgecss
-          purgecss -c purgecss.config.js
+        run: ./node_modules/.bin/purgecss -c purgecss.config.js
       - name: Link Checker 🔗
         uses: lycheeverse/lychee-action@v1.9.0
         with:
