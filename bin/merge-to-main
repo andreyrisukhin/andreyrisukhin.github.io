@@ -118,7 +118,7 @@ if [ "$BUILD" -eq 1 ]; then
   BUILD_PID=$!
 
   unit_status=0
-  node bin/run-tests.mjs --phase=unit --changed-from="$UPSTREAM" || unit_status=$?
+  node bin/run-tests.mjs --phase=unit || unit_status=$?
 
   build_status=0
   wait "$BUILD_PID" || build_status=$?
@@ -132,7 +132,7 @@ if [ "$BUILD" -eq 1 ]; then
   node bin/run-tests.mjs --phase=site || die "site test suite(s) failed"
 else
   say "running unit Node test suites (--skip-build)"
-  node bin/run-tests.mjs --phase=unit --changed-from="$UPSTREAM" || die "unit test suite(s) failed"
+  node bin/run-tests.mjs --phase=unit || die "unit test suite(s) failed"
 fi
 
 if [ "${#changed[@]}" -gt 0 ]; then

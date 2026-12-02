@@ -83,9 +83,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Trusted pushes to main/master and manual dispatch run on the Piglab self-hosted runner
+  # with persistent local caches (Ruby gems, lockfile-hashed node_modules, WebP cache, git repo).
   deploy:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, x64, piglab]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -93,9 +95,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 1
       - name: Build and verify
         uses: ./.github/actions/build-and-verify
+        with:
+          self-hosted: "true"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -106,6 +110,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+  # Pull requests (potentially from forks on a public repo) ALWAYS stay on ephemeral GitHub-hosted runners.
   verify:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -113,6 +118,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 1
       - name: Build and verify
         uses: ./.github/actions/build-and-verify
+        with:
+          self-hosted: "false"
