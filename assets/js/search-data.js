@@ -86,7 +86,18 @@ ninja.data = [{
               handler: () => {
                 window.location.href = "/kata/";
               },
-            },{id: "post-self-hosted-privacy-respecting-analytics-for-a-static-blog",
+            },{id: "post-advent-of-writing-day-1-write-to-think",
+        
+          title: "Advent of Writing, Day 1: Write to Think",
+        
+        description: "Joining Advent of Writing to practice concise thinking and daily clarity, starting with Day 1’s prompt and raw draft.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/advent-of-writing-day-1/";
+          
+        },
+      },{id: "post-self-hosted-privacy-respecting-analytics-for-a-static-blog",
         
           title: "Self-Hosted, Privacy-Respecting Analytics for a Static Blog",
         
