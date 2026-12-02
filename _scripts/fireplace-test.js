@@ -9,15 +9,22 @@ const { Worker, isMainThread, parentPort, workerData } = require("node:worker_th
 const root = path.resolve(__dirname, "..");
 const load = (file) => import(pathToFileURL(path.join(root, "assets/js", file)));
 
-async function runGroup(group) {
-  const shared = await load("ditherer/texture.mjs");
-  const pixelFire = await load("fireplace/pixel-fire.mjs");
-  const scene = await load("fireplace/scene.mjs");
-  const light = await load("fireplace/light.mjs");
-  const achievementsModule = await load("fireplace/achievements.mjs");
-  const soundModule = await load("fireplace/sound.mjs");
-  const { createFire, fireOptions, heatIndex, FIRE_COLORS, STEP, SUPPLIES } = pixelFire;
-  const { HEARTH, screenY } = scene;
+async function loadModules() {
+  const [shared, pixelFire, scene, light, achievementsModule, soundModule] = await Promise.all([
+    load("ditherer/texture.mjs"),
+    load("fireplace/pixel-fire.mjs"),
+    load("fireplace/scene.mjs"),
+    load("fireplace/light.mjs"),
+    load("fireplace/achievements.mjs"),
+    load("fireplace/sound.mjs"),
+  ]);
+  return { shared, pixelFire, scene, light, achievementsModule, soundModule };
+}
+
+function makeHelpers(mods) {
+  const { shared, pixelFire, scene, light, achievementsModule, soundModule } = mods;
+  const { STEP } = pixelFire;
+  const { screenY } = scene;
   const run = (fire, seconds) => {
     for (let i = 0; i < Math.round(seconds / STEP); i++) fire.step(STEP);
   };
@@ -31,7 +38,6 @@ async function runGroup(group) {
     for (let n = 1; n < layers.flames.length; n += 3) row = Math.min(row, layers.flames[n] * 2);
     return row;
   };
-
   function mount({ reduced = false, supported = true, search = "", saved = null, sound = null } = {}) {
     class Element {
       constructor() {
@@ -128,36 +134,20 @@ async function runGroup(group) {
       },
     };
   }
+  return { run, logs, upright, top, middle, mean, highestFlame, mount };
+}
+
+async function runGroup(group, state = null) {
+  const mods = await loadModules();
+  const { shared, pixelFire, scene, light, achievementsModule } = mods;
+  const { createFire, fireOptions, heatIndex, FIRE_COLORS, STEP, SUPPLIES } = pixelFire;
+  const { screenY } = scene;
+  const { run, logs, upright, middle, mean, mount } = makeHelpers(mods);
 
   switch (group) {
-    case "teepee": {
-      // Three logs lean together in a teepee and hold until they burn thin.
-      const fire = createFire();
-      assert.equal(logs(fire).length, 3);
-      assert.ok(logs(fire).every(upright), "the teepee logs start upright");
-      run(fire, 4);
-      assert.ok(logs(fire).every(upright), "the teepee stands on its own");
-      const paper = fire.items().filter((item) => item.kind === "paper");
-      assert.ok(paper.length === 2 && paper.every((item) => item.burning), "the fire starts from lit paper");
-      run(fire, 26);
-      assert.ok(
-        logs(fire).every((item) => item.burning),
-        "flames spread from paper to kindling to logs"
-      );
-      // Light settles over a few frames.
-      for (let i = 0; i < 4; i++) fire.render();
-      const layers = fire.render();
-      const apex = Math.min(...logs(fire).map(top));
-      const crest = highestFlame(layers);
-      assert.ok(crest < apex - 10, "flames rise clearly above the logs");
-      assert.ok(crest > scene.archTopAt(HEARTH.center), "flames stay inside the firebox");
-      assert.ok(new Set(layers.flames.filter((value) => typeof value === "string")).size >= 6, "flames use distinct color bands");
-      assert.ok(layers.light.length === light.LIGHT_W * light.LIGHT_H);
-      const floor = light.lightAt(layers.light, HEARTH.center, 280);
-      const corner = light.lightAt(layers.light, 20, 300);
-      assert.ok(floor > corner * 1.8, "the fire lights the floor in front of it");
-      assert.ok(fire.stats().output > 0.2);
-      run(fire, 90);
+    case "teepeeTail": {
+      const fire = createFire({}, state);
+      run(fire, 60);
       return { minTeepeeFire: Math.min(...logs(fire).map(mean)) };
     }
 
@@ -172,8 +162,7 @@ async function runGroup(group) {
 
     case "room": {
       // Two burning logs on the floorboards light them. The floor fire spreads a few boards, then dies, leaving char.
-      const room = createFire();
-      run(room, 50);
+      const room = createFire({}, state);
       for (const [n, chosen] of logs(room)
         .filter((item) => item.burning)
         .slice(0, 2)
@@ -214,8 +203,7 @@ async function runGroup(group) {
 
     case "hearthRug": {
       // Embers popping out of the grate singe the rug in front without setting it alight.
-      const hearthRug = createFire();
-      run(hearthRug, 60);
+      const hearthRug = createFire({}, state);
       const rugIndex = [...hearthRug.boards().rug.keys()].filter((i) => hearthRug.boards().rug[i]);
       assert.ok(rugIndex.length > 50, "a rug lies in front of the hearth");
       assert.ok(
@@ -276,8 +264,7 @@ async function runGroup(group) {
 
     case "study": {
       // A burning stick held against the books lights them, and fire climbs the stack.
-      const study = createFire();
-      run(study, 20);
+      const study = createFire({}, state);
       assert.ok(study.grab(SUPPLIES.stick.x + 22, SUPPLIES.stick.y + 17));
       for (const [x, y] of [
         [150, 200],
@@ -311,32 +298,6 @@ async function runGroup(group) {
       return {};
     }
 
-    case "barked": {
-      // Bark is slow to catch, and burns off to show the inner wood.
-      const barked = createFire();
-      run(barked, 5);
-      assert.ok(
-        barked.items().some((item) => item.kind === "stick" && item.burning),
-        "kindling catches first"
-      );
-      assert.ok(!logs(barked).some((item) => item.burning), "bark keeps the logs from catching right away");
-      run(barked, 55);
-      const meanBark = (item) => item.bark.reduce((sum, value) => sum + value, 0) / item.bark.length;
-      const teepee = logs(barked).filter((item) => item.inHearth);
-      assert.ok(
-        teepee.every((item) => meanBark(item) < 0.5),
-        "burning logs lose their bark"
-      );
-      assert.ok(
-        barked
-          .items()
-          .filter((item) => item.kind === "log" && !item.inHearth)
-          .every((item) => meanBark(item) === 1),
-        "spare logs keep theirs"
-      );
-      return {};
-    }
-
     case "fast": {
       // Quick burning: logs char, thin, and the teepee falls in, kicking up embers.
       const fast = createFire({ burnScale: 0.08 });
@@ -361,19 +322,9 @@ async function runGroup(group) {
       return {};
     }
 
-    case "shape-wet": {
-      // Fire creeps along a log from where it caught, rather than lighting all of it at once.
-      const creeping = createFire();
-      let partial = false;
-      for (let i = 0; i < 30 && !partial; i++) {
-        run(creeping, 0.5);
-        partial = logs(creeping).some((item) => item.fire.some((value) => value > 0) && item.fire.some((value) => value === 0));
-      }
-      assert.ok(partial, "a log burns in places before it burns all over");
-
+    case "shape": {
       // Flames stay attached to the fire: any pocket that breaks away sits just above a tongue.
-      const shape = createFire();
-      run(shape, 20);
+      const shape = createFire({}, state);
       for (let frame = 0; frame < 12; frame++) {
         run(shape, 0.25);
         const { flames, back, front, bed } = shape.render();
@@ -401,10 +352,12 @@ async function runGroup(group) {
           assert.ok(near, "no flame floats free above the fire");
         }
       }
+      return {};
+    }
 
+    case "wet": {
       // A mug of water puts out a fire and sends up steam.
-      const wet = createFire();
-      run(wet, 30);
+      const wet = createFire({}, state);
       const flame = () => wet.items().reduce((sum, item) => sum + item.fire.reduce((a, b) => a + b, 0), 0);
       const flameBefore = flame();
       assert.ok(flameBefore > 10);
@@ -436,27 +389,6 @@ async function runGroup(group) {
     }
 
     case "ui-misc": {
-      // The same seed and steps give the same fire.
-      const a = createFire();
-      const b = createFire();
-      run(a, 3);
-      run(b, 3);
-      assert.deepEqual(a.items(), b.items());
-      assert.deepEqual(a.heat(), b.heat());
-      const items = a.items();
-      a.render();
-      assert.deepEqual(a.items(), items, "rendering does not move anything");
-
-      // Frames between steps are drawn part way along, so motion does not jump a whole step at a time.
-      const smooth = createFire();
-      run(smooth, 10);
-      smooth.step(STEP / 2);
-      assert.ok(smooth.blend() > 0 && smooth.blend() < 1, "the fire knows where a frame falls between steps");
-      const flameCells = (layers) => layers.flames.filter((value) => typeof value !== "string").join();
-      const resting = smooth.items();
-      assert.notEqual(flameCells(smooth.render(0, 0)), flameCells(smooth.render(0, 1)), "flames move between steps");
-      assert.deepEqual(smooth.items(), resting, "blending does not move anything");
-
       // Lighting and moving things by hand.
       const cold = createFire({ lit: 0 });
       run(cold, 5);
@@ -568,17 +500,6 @@ async function runGroup(group) {
       run(shelf, 2);
       assert.ok(shelf.stats().heldBurning, "paper held in the candle flame catches");
       assert.ok(shelf.events().some((event) => event.type === "ignite" && event.source === "candle"));
-
-      // Throwing something on fire is noticed.
-      const toss = createFire();
-      run(toss, 3);
-      const thrown = toss.items().find((item) => item.kind === "paper" && item.burning);
-      const hand = middle(thrown);
-      assert.ok(toss.grab(hand.x, hand.y));
-      toss.drag(hand.x + 120, hand.y - 60);
-      run(toss, STEP);
-      toss.release();
-      assert.ok(toss.events().some((event) => event.type === "fling"));
 
       // Secrets unlock once and are remembered.
       const { ACHIEVEMENTS, STORAGE_KEY, createAchievements } = achievementsModule;
@@ -736,40 +657,197 @@ async function runGroup(group) {
   }
 }
 
+function spawnWorker(group, state = null) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(__filename, { workerData: { group, state } });
+    let value;
+    w.on("message", (msg) => {
+      value = msg;
+    });
+    w.on("error", reject);
+    w.on("exit", (code) => {
+      if (code !== 0) reject(new Error(`fireplace-test worker "${group}" exited with code ${code}`));
+      else resolve(value);
+    });
+  });
+}
+
 async function main() {
-  const smoke = process.argv.includes("--smoke") || process.env.FIREPLACE_TEST_SMOKE === "1";
-  if (smoke) {
-    await runGroup("ui-misc");
-    console.log(
-      "Fireplace smoke: determinism, blending, matches, wood drag, outdoor fire, options, ditherer, shelf, candle, toss, secrets, and UI passed."
-    );
-    return;
-  }
-  const groups = ["room", "hearthRug", "coals", "teepee", "lone", "study", "barked", "fast", "shape-wet", "brew", "ui-misc"];
-  const concurrency = Math.max(1, Math.min(groups.length, Number(process.env.TEST_WORKERS) || os.availableParallelism()));
+  const maxWorkers = Math.max(1, Number(process.env.TEST_WORKERS) || os.availableParallelism());
+  let running = 0;
+  const queue = [];
   const results = {};
-  let next = 0;
+  const allPromises = [];
 
-  async function workerLoop() {
-    while (next < groups.length) {
-      const group = groups[next++];
-      results[group] = await new Promise((resolve, reject) => {
-        const w = new Worker(__filename, { workerData: { group } });
-        let value;
-        w.on("message", (msg) => {
-          value = msg;
-        });
-        w.on("error", reject);
-        w.on("exit", (code) => {
-          if (code !== 0) reject(new Error(`fireplace-test worker "${group}" exited with code ${code}`));
-          else resolve(value);
-        });
-      });
-    }
+  const PRIORITY = {
+    hearthRug: 100,
+    room: 95,
+    brew: 70,
+    lone: 65,
+    study: 60,
+    teepeeTail: 55,
+    fast: 45,
+    "ui-misc": 40,
+    coals: 30,
+    wet: 20,
+    shape: 15,
+  };
+  function schedule(group, state = null, { immediate = false } = {}) {
+    const p = new Promise((resolve, reject) => {
+      const start = () => {
+        running++;
+        spawnWorker(group, state)
+          .then((res) => {
+            results[group] = res;
+            resolve(res);
+          }, reject)
+          .finally(() => {
+            running--;
+            if (queue.length > 0) queue.shift().start();
+          });
+      };
+      if (immediate || running < maxWorkers) {
+        start();
+      } else {
+        queue.push({ priority: PRIORITY[group] || 0, start });
+        queue.sort((a, b) => b.priority - a.priority);
+      }
+    });
+    allPromises.push(p);
+    return p;
   }
 
-  await Promise.all(Array.from({ length: concurrency }, workerLoop));
-  assert.ok(results.teepee.minTeepeeFire > results.lone.loneFire, "a teepee burns stronger than a lone log");
+  // Only start brew + lone before snap60 so the main thread reaches t=60s at full turbo speed
+  // and launches room + hearthRug (the two longest critical-path scenarios) as early as possible.
+  const preSlots = Math.min(2, Math.max(1, maxWorkers - 2));
+  const independent = ["brew", "lone", "fast", "ui-misc", "coals"];
+  for (const name of independent.slice(0, preSlots)) schedule(name);
+
+  const mods = await loadModules();
+  const { pixelFire, scene, light } = mods;
+  const { createFire, STEP } = pixelFire;
+  const { HEARTH } = scene;
+  const { run, logs, upright, top, middle, highestFlame } = makeHelpers(mods);
+
+  // Advance one default-seed fire once and snapshot at t = 3, 10, 20, 30, 50, 60s so dependent
+  // scenarios fork from bit-exact snapshots instead of re-simulating t = 0..60s from scratch.
+  const base = createFire();
+  assert.equal(logs(base).length, 3);
+  assert.ok(logs(base).every(upright), "the teepee logs start upright");
+  const paper = base.items().filter((item) => item.kind === "paper");
+  assert.ok(paper.length === 2 && paper.every((item) => item.burning), "the fire starts from lit paper");
+
+  let partial = false;
+  const checkPartial = () => {
+    if (!partial) {
+      partial = logs(base).some((item) => item.fire.some((value) => value > 0) && item.fire.some((value) => value === 0));
+    }
+  };
+  const stepCheck = (seconds) => {
+    for (let i = 0; i < Math.round(seconds / 0.5); i++) {
+      run(base, 0.5);
+      checkPartial();
+    }
+  };
+
+  // t = 0 -> 3s: verify determinism, render immutability, snapshot roundtrip, and fling event.
+  stepCheck(3);
+  const b = createFire();
+  run(b, 3);
+  assert.deepEqual(base.items(), b.items());
+  assert.deepEqual(base.heat(), b.heat());
+  const itemsAt3 = base.items();
+  const snap3 = base.saveState();
+  const cloned3 = createFire({}, snap3);
+  cloned3.render();
+  assert.deepEqual(cloned3.items(), itemsAt3, "rendering does not move anything");
+  // Throwing something on fire is noticed.
+  const thrown = cloned3.items().find((item) => item.kind === "paper" && item.burning);
+  const hand = middle(thrown);
+  assert.ok(cloned3.grab(hand.x, hand.y));
+  cloned3.drag(hand.x + 120, hand.y - 60);
+  run(cloned3, STEP);
+  cloned3.release();
+  assert.ok(cloned3.events().some((event) => event.type === "fling"));
+
+  // t = 3 -> 4s: teepee stands on its own.
+  stepCheck(1);
+  assert.ok(logs(base).every(upright), "the teepee stands on its own");
+
+  // t = 4 -> 5s: kindling catches first; bark keeps logs from catching right away.
+  stepCheck(1);
+  assert.ok(
+    base.items().some((item) => item.kind === "stick" && item.burning),
+    "kindling catches first"
+  );
+  assert.ok(!logs(base).some((item) => item.burning), "bark keeps the logs from catching right away");
+
+  // t = 5 -> 10s: frame blending between steps (tested on a clone so base stays on integer steps).
+  stepCheck(5);
+  const smooth = createFire({}, base.saveState());
+  smooth.step(STEP / 2);
+  assert.ok(smooth.blend() > 0 && smooth.blend() < 1, "the fire knows where a frame falls between steps");
+  const flameCells = (layers) => layers.flames.filter((value) => typeof value !== "string").join();
+  const resting = smooth.items();
+  assert.notEqual(flameCells(smooth.render(0, 0)), flameCells(smooth.render(0, 1)), "flames move between steps");
+  assert.deepEqual(smooth.items(), resting, "blending does not move anything");
+
+  // t = 10 -> 15s: creeping check completes; t = 15 -> 20s: fork study & shape workers.
+  stepCheck(5);
+  assert.ok(partial, "a log burns in places before it burns all over");
+  run(base, 5);
+  const snap20 = base.saveState();
+
+  // t = 20 -> 30s: flames spread, rise above logs, light the floor.
+  run(base, 10);
+  assert.ok(
+    logs(base).every((item) => item.burning),
+    "flames spread from paper to kindling to logs"
+  );
+  const snap30 = base.saveState();
+  const view30 = createFire({}, snap30);
+  for (let i = 0; i < 4; i++) view30.render();
+  const layers = view30.render();
+  const apex = Math.min(...logs(view30).map(top));
+  const crest = highestFlame(layers);
+  assert.ok(crest < apex - 10, "flames rise clearly above the logs");
+  assert.ok(crest > scene.archTopAt(HEARTH.center), "flames stay inside the firebox");
+  assert.ok(new Set(layers.flames.filter((value) => typeof value === "string")).size >= 6, "flames use distinct color bands");
+  assert.ok(layers.light.length === light.LIGHT_W * light.LIGHT_H);
+  const floor = light.lightAt(layers.light, HEARTH.center, 280);
+  const corner = light.lightAt(layers.light, 20, 300);
+  assert.ok(floor > corner * 1.8, "the fire lights the floor in front of it");
+  assert.ok(view30.stats().output > 0.2);
+
+  // t = 30 -> 50s: fork room (floorboards fire) worker immediately (LPT critical path).
+  run(base, 20);
+  schedule("room", base.saveState(), { immediate: true });
+
+  // t = 50 -> 60s: verify bark burn-off, then fork hearthRug & teepeeTail (60 -> 120s).
+  run(base, 10);
+  const meanBark = (item) => item.bark.reduce((sum, value) => sum + value, 0) / item.bark.length;
+  const teepee = logs(base).filter((item) => item.inHearth);
+  assert.ok(
+    teepee.every((item) => meanBark(item) < 0.5),
+    "burning logs lose their bark"
+  );
+  assert.ok(
+    base
+      .items()
+      .filter((item) => item.kind === "log" && !item.inHearth)
+      .every((item) => meanBark(item) === 1),
+    "spare logs keep theirs"
+  );
+  const snap60 = base.saveState();
+  schedule("hearthRug", snap60, { immediate: true });
+  schedule("study", snap20);
+  schedule("teepeeTail", snap60);
+  for (const name of independent.slice(preSlots)) schedule(name);
+  schedule("wet", snap30);
+  schedule("shape", snap20);
+
+  await Promise.all(allPromises);
+  assert.ok(results.teepeeTail.minTeepeeFire > results.lone.loneFire, "a teepee burns stronger than a lone log");
   console.log(
     "Fireplace: teepee physics, fire spread, flames and light, collapse and embers, matches, carrying wood, bark, outdoor fires, hover highlights, the matchbox, books, shelf, candle, floorboards, the rug, water, tea, secrets, pause, reduced motion, and canvas fallback passed."
   );
@@ -781,7 +859,7 @@ if (isMainThread) {
     process.exitCode = 1;
   });
 } else {
-  runGroup(workerData.group)
+  runGroup(workerData.group, workerData.state)
     .then((result) => parentPort.postMessage(result))
     .catch((error) => {
       console.error(`[${workerData.group}]`, error);

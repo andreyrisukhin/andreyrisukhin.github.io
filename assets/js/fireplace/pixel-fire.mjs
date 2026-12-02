@@ -190,13 +190,15 @@ function itemColor(item, s, v, along, len, light, time, gx, gy) {
   return (item.kind === "stick" ? TWIG : BARK)[index];
 }
 
-export function createFire(overrides = {}) {
+export function createFire(overrides = {}, savedState = null) {
   const options = fireOptions(overrides);
   const random = generator(options.seed);
   const world = new World(options, random);
-  world.buildTeepee({ logs: options.logs, lit: options.lit > 0 });
-  world.spawnSpare();
-  world.spawnSpare();
+  if (!savedState) {
+    world.buildTeepee({ logs: options.logs, lit: options.lit > 0 });
+    world.spawnSpare();
+    world.spawnSpare();
+  }
   const inner = new Fluid({
     x: HEARTH.left,
     y: 100,
@@ -535,8 +537,120 @@ export function createFire(overrides = {}) {
     return view;
   }
 
-  for (let i = 0; i < 60; i++) advance(true);
-  for (let i = 0; i < 24; i++) advance();
+  const cloneItem = (item) => ({
+    ...item,
+    a: { ...item.a },
+    b: { ...item.b },
+    heat: Float32Array.from(item.heat),
+    fire: Float32Array.from(item.fire),
+    chars: Float32Array.from(item.chars),
+    bark: Float32Array.from(item.bark),
+    coal: Float32Array.from(item.coal),
+    wet: Float32Array.from(item.wet),
+  });
+
+  function saveState() {
+    const startById = new Map();
+    for (const [item, pair] of startOfStep) startById.set(item.id, [{ ...pair[0] }, { ...pair[1] }]);
+    return {
+      randomState: random.getState(),
+      world: {
+        items: world.items.map(cloneItem),
+        fixtures: world.fixtures.map(cloneItem),
+        sparks: world.sparks.map((s) => ({ ...s })),
+        impacts: world.impacts.map((imp) => ({ ...imp })),
+        contacts: world.contacts.map((c) => [c[0], c[1]]),
+        embers: Float32Array.from(world.embers),
+        ash: Float32Array.from(world.ash),
+        grab: world.grab ? { ...world.grab, itemId: world.grab.item.id } : null,
+        match: world.match ? { ...world.match } : null,
+        ids: world.ids,
+        spareTimer: world.spareTimer,
+        drops: world.drops.map((d) => ({ ...d })),
+        steam: world.steam.map((s) => ({ ...s })),
+        events: world.events.map((e) => ({ ...e })),
+        pourCarry: world.pourCarry,
+        sparkBudget: world.sparkBudget,
+        ticks: world.ticks,
+        knocks: new Map(world.knocks),
+        boards: {
+          heat: Float32Array.from(world.boards.heat),
+          fire: Float32Array.from(world.boards.fire),
+          fuel: Float32Array.from(world.boards.fuel),
+          char: Float32Array.from(world.boards.char),
+          vigor: Float32Array.from(world.boards.vigor),
+          contact: Float32Array.from(world.boards.contact),
+          wet: Float32Array.from(world.boards.wet),
+          rug: Uint8Array.from(world.boards.rug),
+        },
+      },
+      inner: { u: Float32Array.from(inner.u), v: Float32Array.from(inner.v), t: Float32Array.from(inner.t), active: inner.active },
+      outer: { u: Float32Array.from(outer.u), v: Float32Array.from(outer.v), t: Float32Array.from(outer.t), active: outer.active },
+      flames: flames.map((f) => ({ ...f })),
+      lightBefore: Float32Array.from(lightBefore),
+      lightAfter: Float32Array.from(lightAfter),
+      shownInner: Uint8Array.from(shown.get(innerGrid)),
+      shownOuter: Uint8Array.from(shown.get(outerGrid)),
+      startById,
+      steps,
+      pending,
+      output,
+      lightDirty,
+      stepsSinceLight,
+    };
+  }
+
+  if (savedState) {
+    random.setState(savedState.randomState);
+    world.items = savedState.world.items.map(cloneItem);
+    world.fixtures = savedState.world.fixtures.map(cloneItem);
+    world.sparks = savedState.world.sparks.map((s) => ({ ...s }));
+    world.impacts = savedState.world.impacts.map((imp) => ({ ...imp }));
+    world.contacts = savedState.world.contacts.map((c) => [c[0], c[1]]);
+    world.embers.set(savedState.world.embers);
+    world.ash.set(savedState.world.ash);
+    world.grab = savedState.world.grab
+      ? { ...savedState.world.grab, item: world.items.find((it) => it.id === savedState.world.grab.itemId) || null }
+      : null;
+    world.match = savedState.world.match ? { ...savedState.world.match } : null;
+    world.ids = savedState.world.ids;
+    world.spareTimer = savedState.world.spareTimer;
+    world.drops = savedState.world.drops.map((d) => ({ ...d }));
+    world.steam = savedState.world.steam.map((s) => ({ ...s }));
+    world.events = savedState.world.events.map((e) => ({ ...e }));
+    world.pourCarry = savedState.world.pourCarry;
+    world.sparkBudget = savedState.world.sparkBudget;
+    world.ticks = savedState.world.ticks;
+    world.knocks = new Map(savedState.world.knocks);
+    for (const key of ["heat", "fire", "fuel", "char", "vigor", "contact", "wet", "rug"]) {
+      world.boards[key].set(savedState.world.boards[key]);
+    }
+    inner.u.set(savedState.inner.u);
+    inner.v.set(savedState.inner.v);
+    inner.t.set(savedState.inner.t);
+    inner.active = savedState.inner.active;
+    outer.u.set(savedState.outer.u);
+    outer.v.set(savedState.outer.v);
+    outer.t.set(savedState.outer.t);
+    outer.active = savedState.outer.active;
+    flames.push(...savedState.flames.map((f) => ({ ...f })));
+    lightBefore.set(savedState.lightBefore);
+    lightAfter.set(savedState.lightAfter);
+    shown.get(innerGrid).set(savedState.shownInner);
+    shown.get(outerGrid).set(savedState.shownOuter);
+    for (const item of world.items) {
+      const pair = savedState.startById.get(item.id);
+      if (pair) startOfStep.set(item, [{ ...pair[0] }, { ...pair[1] }]);
+    }
+    steps = savedState.steps;
+    pending = savedState.pending;
+    output = savedState.output;
+    lightDirty = savedState.lightDirty;
+    stepsSinceLight = savedState.stepsSinceLight;
+  } else {
+    for (let i = 0; i < 60; i++) advance(true);
+    for (let i = 0; i < 24; i++) advance();
+  }
 
   function ensureLight() {
     if (!lightDirty) return;
@@ -747,6 +861,7 @@ export function createFire(overrides = {}) {
 
   return {
     options,
+    saveState,
     step(dt) {
       pending = Math.min(pending + Math.max(0, dt), STEP * 4);
       while (pending >= STEP) {

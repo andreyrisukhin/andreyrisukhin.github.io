@@ -1,22 +1,32 @@
 name: Build and verify site
-description: Build production Jekyll site (with cached WebP + esbuild JS minify), run parallel unit/site tests, validate JSON-LD, and purge unused CSS.
+description: Build production Jekyll site (with cached WebP + esbuild JS minify), run 100% of unit/site tests in parallel, validate JSON-LD, and purge unused CSS.
+
+inputs:
+  self-hosted:
+    description: "True when running on the persistent Piglab self-hosted runner (skips hosted tool/cache setup)."
+    required: false
+    default: "false"
 
 runs:
   using: composite
   steps:
+    # Hosted runner setup (pull_request sandbox on ubuntu-latest)
     - name: Setup Ruby
+      if: inputs.self-hosted != 'true'
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: "3.3"
         bundler-cache: true
 
     - name: Setup Node
+      if: inputs.self-hosted != 'true'
       uses: actions/setup-node@v4
       with:
         node-version: "22"
         cache: "npm"
 
     - name: Cache responsive WebP images
+      if: inputs.self-hosted != 'true'
       uses: actions/cache@v4
       with:
         path: ~/.cache/andreyrisukhin-webp
@@ -24,9 +34,37 @@ runs:
         restore-keys: |
           webp-${{ runner.os }}-
 
-    - name: Install Node dev tools
+    - name: Install Node dev tools (hosted)
+      if: inputs.self-hosted != 'true'
       shell: bash
       run: npm ci --no-audit --no-fund --loglevel=error
+
+    - name: Ensure ImageMagick is available (hosted, only on WebP cache miss)
+      if: inputs.self-hosted != 'true'
+      shell: bash
+      run: |
+        if ! ruby bin/webp-cache-ready.rb; then
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          fi
+        fi
+
+    # Self-hosted runner setup (Piglab persistent NVMe caches: gems, node_modules by lockfile hash, WebP)
+    - name: Link persistent caches (self-hosted)
+      if: inputs.self-hosted == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        bundle check >/dev/null 2>&1 || bundle install --jobs "$(nproc)"
+        LOCK_HASH="$(sha256sum package-lock.json | cut -d' ' -f1)"
+        NM_CACHE="$HOME/.cache/andreyrisukhin-runner-node-modules/$LOCK_HASH"
+        if [ ! -d "$NM_CACHE/node_modules" ]; then
+          mkdir -p "$NM_CACHE"
+          cp package.json package-lock.json "$NM_CACHE/"
+          (cd "$NM_CACHE" && npm ci --no-audit --no-fund --loglevel=error)
+        fi
+        rm -rf node_modules
+        ln -s "$NM_CACHE/node_modules" node_modules
 
     - name: Configure giscus repo
       shell: bash
@@ -38,34 +76,16 @@ runs:
           File.write(path, updated)
         '
 
-    - name: Ensure ImageMagick is available (only on WebP cache miss)
+    - name: Build site and run 100% of unit tests in parallel
       shell: bash
-      run: |
-        if ! ruby bin/webp-cache-ready.rb; then
-          if ! command -v convert >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
-          fi
-        fi
-
-    - name: Build site and run unit tests in parallel
-      shell: bash
-      env:
-        GITHUB_EVENT_BEFORE: ${{ github.event.before }}
       run: |
         set -euo pipefail
         BUILD_LOG="$(mktemp /tmp/jekyll-build.XXXXXX)"
         (JEKYLL_ENV=production bundle exec jekyll build >"$BUILD_LOG" 2>&1) &
         BUILD_PID=$!
 
-        CHANGED_ARG=""
-        if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ -n "${GITHUB_EVENT_BEFORE:-}" ] && git cat-file -e "${GITHUB_EVENT_BEFORE}^{commit}" 2>/dev/null; then
-          CHANGED_ARG="--changed-from=${GITHUB_EVENT_BEFORE}"
-        elif [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ] && git cat-file -e "origin/${GITHUB_BASE_REF}^{commit}" 2>/dev/null; then
-          CHANGED_ARG="--changed-from=origin/${GITHUB_BASE_REF}"
-        fi
-
         unit_status=0
-        node bin/run-tests.mjs --phase=unit --skip=_scripts/sheet-practice-test.js $CHANGED_ARG || unit_status=$?
+        node bin/run-tests.mjs --phase=unit || unit_status=$?
 
         build_status=0
         wait "$BUILD_PID" || build_status=$?
