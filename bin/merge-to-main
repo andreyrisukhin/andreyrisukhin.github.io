@@ -93,6 +93,14 @@ if [ "$behind" -gt 0 ]; then
     || die "merge conflicts: resolve them, commit the merge, and rerun bin/merge-to-main"
 fi
 
+mapfile -t changed < <(git diff --name-only --diff-filter=ACMR "$UPSTREAM...HEAD")
+
+# Ensure checkout-local Node dev tools (esbuild for JS minify, prettier for changed files).
+if [ ! -x node_modules/.bin/esbuild ] || { [ "${#changed[@]}" -gt 0 ] && [ ! -x node_modules/.bin/prettier ]; }; then
+  say "installing Node dev tools for this checkout (npm ci)"
+  npm ci --no-audit --no-fund --loglevel=error || die "npm ci failed in $REPO_ROOT"
+fi
+
 if [ "$BUILD" -eq 1 ]; then
   # Worktrees have no vendor/bundle of their own; reuse the main checkout's gems.
   if [ -z "${BUNDLE_PATH:-}" ] && [ ! -f .bundle/config ]; then
@@ -103,38 +111,31 @@ if [ "$BUILD" -eq 1 ]; then
       export BUNDLE_FROZEN=true
     fi
   fi
-  say "building the production site"
-  JEKYLL_ENV=production bundle exec jekyll build --quiet \
-    || die "Jekyll build failed"
+  say "building the production site in parallel with unit tests"
+  BUILD_LOG="$(mktemp /tmp/merge-to-main-build.XXXXXX)"
+  trap 'rm -f "$BUILD_LOG"' EXIT
+  (JEKYLL_ENV=production bundle exec jekyll build --quiet >"$BUILD_LOG" 2>&1) &
+  BUILD_PID=$!
+
+  unit_status=0
+  node bin/run-tests.mjs --phase=unit || unit_status=$?
+
+  build_status=0
+  wait "$BUILD_PID" || build_status=$?
+  if [ "$build_status" -ne 0 ]; then
+    cat "$BUILD_LOG" >&2
+    die "Jekyll build failed"
+  fi
+  [ "$unit_status" -eq 0 ] || die "unit test suite(s) failed"
+
+  say "running site-dependent Node test suites"
+  node bin/run-tests.mjs --phase=site || die "site test suite(s) failed"
+else
+  say "running unit Node test suites (--skip-build)"
+  node bin/run-tests.mjs --phase=unit || die "unit test suite(s) failed"
 fi
 
-say "running Node test suites"
-failed=()
-shopt -s nullglob
-for test in _scripts/*-test.js; do
-  if [ "$BUILD" -eq 0 ] && [ "$test" = "_scripts/music-build-test.js" ]; then
-    say "  skip $test (needs a fresh _site/)"
-    continue
-  fi
-  if node "$test" >/tmp/merge-to-main-test.$$ 2>&1; then
-    say "  ok   $test"
-  else
-    say "  FAIL $test"
-    sed 's/^/       /' /tmp/merge-to-main-test.$$ | tail -n 20
-    failed+=("$test")
-  fi
-done
-rm -f /tmp/merge-to-main-test.$$
-[ "${#failed[@]}" -eq 0 ] || die "${#failed[@]} test suite(s) failed"
-
-mapfile -t changed < <(git diff --name-only --diff-filter=ACMR "$UPSTREAM...HEAD")
 if [ "${#changed[@]}" -gt 0 ]; then
-  # Use this checkout's own Prettier. The main checkout's copy is not a substitute: run on
-  # worktree paths it either cannot load the Liquid plugin or skips the files as ignored.
-  if [ ! -x node_modules/.bin/prettier ]; then
-    say "installing Prettier for this checkout (npm ci)"
-    npm ci --no-audit --no-fund --loglevel=error || die "npm ci failed in $REPO_ROOT"
-  fi
   say "checking Prettier on ${#changed[@]} changed file(s)"
   node_modules/.bin/prettier --check --ignore-unknown --log-level warn "${changed[@]}" \
     || die "Prettier found unformatted files; run node_modules/.bin/prettier --write on them and commit"
