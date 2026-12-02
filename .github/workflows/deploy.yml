@@ -83,29 +83,106 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Trusted pushes to main/master and manual dispatch run on the Piglab self-hosted runner
-  # with persistent local caches (Ruby gems, lockfile-hashed node_modules, WebP cache, git repo).
-  deploy:
+  # Job 1 (push/dispatch): Build site + verify _site/JSON-LD + PurgeCSS + upload 116 MB artifact
+  # on GitHub's Azure 10 Gbps network (~5s upload vs ~33s over residential uplink).
+  build:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, linux, x64, piglab]
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Build and verify
-        uses: ./.github/actions/build-and-verify
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
         with:
-          self-hosted: "true"
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Cache responsive WebP images
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/andreyrisukhin-webp
+          key: webp-${{ runner.os }}-${{ hashFiles('assets/img/**') }}
+          restore-keys: |
+            webp-${{ runner.os }}-
+      - name: Install Node dev tools
+        run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Ensure ImageMagick is available (only on WebP cache miss)
+        run: |
+          if ! ruby bin/webp-cache-ready.rb; then
+            if ! command -v convert >/dev/null 2>&1; then
+              sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+            fi
+          fi
+      - name: Configure giscus repo
+        run: |
+          ruby -e '
+            path = "_config.yml"
+            text = File.read(path)
+            updated = text.sub(/^(\s*repo:\s*).*$/, "\\1#{ENV.fetch("GITHUB_REPOSITORY")}")
+            File.write(path, updated)
+          '
+      - name: Build production site
+        run: JEKYLL_ENV=production bundle exec jekyll build
+      - name: Verify _site, JSON-LD, site tests, and purge unused CSS
+        run: |
+          set -euo pipefail
+          test -s _site/llms.txt
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          blocks = 0
+          errors = []
+          for html in sorted(pathlib.Path("_site").rglob("*.html")):
+              text = html.read_text(encoding="utf-8", errors="ignore")
+              for m in re.finditer(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', text, re.S | re.I):
+                  blocks += 1
+                  try:
+                      json.loads(m.group(1))
+                  except Exception as exc:
+                      errors.append(f"{html}: {exc}")
+          print(f"Validated {blocks} JSON-LD blocks")
+          if blocks == 0 or errors:
+              for e in errors:
+                  print(e, file=sys.stderr)
+              sys.exit(1)
+          PY
+          node bin/run-tests.mjs --phase=site
+          ./node_modules/.bin/purgecss -c purgecss.config.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  # Job 2 (push/dispatch, parallel with build): Run 100% of unit tests on Piglab's 8-core
+  # self-hosted runner with persistent local git mirror and zero setup overhead.
+  test:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, x64, piglab]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Run 100% of unit test suites
+        run: node bin/run-tests.mjs --phase=unit
+
+  # Job 3 (push/dispatch): Deploy artifact to GitHub Pages once BOTH build and 100% of tests pass.
+  # Runs on Piglab for instant startup (no checkout needed; only posts artifact metadata + OIDC token).
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [build, test]
+    runs-on: [self-hosted, linux, x64, piglab]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
