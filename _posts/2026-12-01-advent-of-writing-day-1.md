@@ -15,7 +15,7 @@ published: true
 It's the advent of writing! Tereza invited me, and the first prompt is perfect:
 
 <blockquote class="post-callout">
-  <p class="post-callout-title">Day 1 Prompt</p>
+  <p class="post-callout-title"><a href="https://www.topicsapp.net/advent-of-writing">Advent of Writing</a> · Day 1 Prompt</p>
   <p>Why am I joining Advent of Writing?</p>
 </blockquote>
 
