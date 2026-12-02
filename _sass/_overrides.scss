@@ -64,7 +64,7 @@ figure.figure-spaced:not(.highlight):not(.cover) + figure.figure-spaced:not(.hig
   z-index: 1100;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--global-divider-color);
-  border-radius: 0.25rem;
+  border-radius: 0;
   background: var(--global-bg-color);
   color: var(--global-text-color);
   font-size: $type-size-small;
@@ -120,7 +120,7 @@ footer a:not([class]) {
   kbd {
     padding: 0 0.3rem;
     border: 1px solid var(--global-divider-color);
-    border-radius: 0.25rem;
+    border-radius: 0;
     background: transparent;
     box-shadow: none;
     color: var(--global-text-color-light);
@@ -193,7 +193,7 @@ footer a:not([class]) {
     width: 100%;
     height: auto;
     border: 1px solid var(--global-divider-color);
-    border-radius: 0.25rem;
+    border-radius: 0;
   }
 
   .caption {
@@ -207,7 +207,7 @@ footer a:not([class]) {
 .figure-plot img {
   padding: 0.5rem;
   border: 1px solid var(--global-divider-color);
-  border-radius: 0.25rem;
+  border-radius: 0;
   background: #fff;
 }
 

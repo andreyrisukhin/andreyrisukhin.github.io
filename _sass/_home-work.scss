@@ -71,8 +71,7 @@
   overflow: visible;
 }
 
-.dot-rule,
-.post-reading #markdown-content hr {
+.dot-rule {
   @include dot-rule;
 }
 
