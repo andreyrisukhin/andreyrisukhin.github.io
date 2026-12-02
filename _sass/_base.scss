@@ -1149,7 +1149,7 @@ figure.highlight {
 pre {
   color: var(--global-theme-color);
   background-color: var(--global-code-bg-color);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 6px 12px;
 
   pre,
@@ -1164,7 +1164,7 @@ pre {
 code {
   color: var(--global-theme-color);
   background-color: var(--global-code-bg-color);
-  border-radius: 3px;
+  border-radius: 0;
   padding: 3px 3px;
 }
 
@@ -1273,7 +1273,7 @@ progress::-moz-progress-bar {
   .copy {
     background: var(--global-card-bg-color);
     border-color: var(--global-bg-color);
-    border-radius: 0.3rem;
+    border-radius: 0;
     border-style: none;
     color: var(--global-text-color);
     font-size: $type-size-body;
@@ -1510,8 +1510,8 @@ ninja-keys::part(ninja-input-wrapper) {
   align-items: center;
   flex-direction: row;
   padding: 9px 17px;
-  box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 2px;
-  border-radius: 6px;
+  box-shadow: none;
+  border-radius: 0;
   text-align: center;
   font-style: normal;
   font-weight: 500;
@@ -1531,8 +1531,8 @@ ninja-keys::part(ninja-input-wrapper) {
   align-items: center;
   flex-direction: row;
   padding: 9px 17px;
-  box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 2px;
-  border-radius: 6px;
+  box-shadow: none;
+  border-radius: 0;
   text-align: center;
   font-style: normal;
   font-weight: 500;
