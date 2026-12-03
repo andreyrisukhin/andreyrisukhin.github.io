@@ -13,6 +13,7 @@ const destinations = [
   "/ditherer/",
   "/fireplace/",
   "/kata/",
+  "/street-cleaning/",
   "/projects/lego/",
 ];
 

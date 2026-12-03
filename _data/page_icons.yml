@@ -9,3 +9,5 @@
   icon: /assets/img/favicons/kata.svg
 - prefix: /projects/lego/
   icon: /assets/img/favicons/lego.svg
+- prefix: /street-cleaning/
+  icon: /assets/img/navigation/street-cleaning.svg

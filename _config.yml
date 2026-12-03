@@ -173,7 +173,7 @@ kramdown:
       start_line: 1
 
 # Includes & excludes
-include: ["_pages", "_scripts/search.liquid.js"]
+include: ["_pages", "_scripts/search.liquid.js", ".well-known"]
 exclude:
   - _pages/books.md
   - _pages/cv.md

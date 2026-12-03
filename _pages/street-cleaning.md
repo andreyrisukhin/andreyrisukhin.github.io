@@ -5,10 +5,7 @@ permalink: /street-cleaning/
 description: >-
   Street sweeping days and times across Hayes Valley, Lower Haight, Civic Center, and Duboce Triangle in San Francisco.
 nav: false
-sitemap: false
 ---
-
-<meta name="robots" content="noindex, nofollow">
 
 <noscript>
   <p>This page displays an interactive street cleaning map and requires JavaScript.</p>

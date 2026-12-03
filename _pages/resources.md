@@ -24,4 +24,7 @@ children:
   - title: kata
     permalink: /kata/
     thumbnail: /assets/img/navigation/kata.webp
+  - title: street cleaning
+    permalink: /street-cleaning/
+    thumbnail: /assets/img/navigation/street-cleaning.svg
 ---
