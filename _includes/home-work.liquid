@@ -14,6 +14,13 @@
         <span class="home-work__title">{{ item.title }}</span>
         <span class="home-work__blurb">{{ item.blurb }}</span>
       </a>
+      {% if item.links %}
+        <div class="home-work__quick">
+          {% for q in item.links %}
+            <a class="home-work__quick-link" href="{{ q.url | relative_url }}">{{ q.label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
     </li>
   {% endfor %}
 </ul>

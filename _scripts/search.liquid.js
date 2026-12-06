@@ -52,6 +52,37 @@ ninja.data = [
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
+  {
+    id: "music-quick-chord",
+    title: "Play a chord",
+    description: "Type a chord or notes and see how to play it on bayan",
+    section: "Music",
+    handler: () => {
+      window.location.href = "{{ '/music/#chord' | relative_url }}";
+    },
+  },
+  {
+    id: "music-sheets-index",
+    title: "Sheet music",
+    description: "Scores with playback, Stradella hints, and local MusicXML reader",
+    section: "Music",
+    handler: () => {
+      window.location.href = "{{ '/music/sheet/' | relative_url }}";
+    },
+  },
+  {%- for section in site.data.music.navigation -%}
+    {%- for item in section.items -%}
+      {
+        id: "music-{{ item.url | slugify }}",
+        title: "{{ item.title | escape | strip }}",
+        description: "{{ item.description | default: section.title | strip_html | strip_newlines | escape | strip }}",
+        section: "Music · {{ section.title | escape }}",
+        handler: () => {
+          window.location.href = "{{ item.url | relative_url }}";
+        },
+      },
+    {%- endfor -%}
+  {%- endfor -%}
   {%- if site.posts_in_search -%}
     {%- for post in site.posts -%}
       {

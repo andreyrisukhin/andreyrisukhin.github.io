@@ -1,0 +1,64 @@
+<section class="music-quick-chord" id="chord" aria-labelledby="quick-chord-title">
+  <div class="music-quick-chord__head">
+    <h2 id="quick-chord-title">Play a chord</h2>
+    <a id="quick-chord-workbench" class="music-quick-chord__link" href="{{ '/music/workbench/' | relative_url }}">Open in workbench</a>
+  </div>
+  <div class="music-quick-chord__bar">
+    <label for="quick-chord-input" class="sr-only">Chord name or notes</label>
+    <input
+      type="text"
+      id="quick-chord-input"
+      class="music-quick-chord__input"
+      placeholder="Am7, Dm/F, or C E G"
+      value="Am7"
+      maxlength="80"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    >
+    <button type="button" id="quick-chord-hear" class="music-quick-chord__hear">Hear</button>
+  </div>
+  <div class="music-quick-chord__chips" role="group" aria-label="Example chords">
+    <button type="button" class="music-quick-chord__chip" data-chord="Am7">Am7</button>
+    <button type="button" class="music-quick-chord__chip" data-chord="Cmaj7">Cmaj7</button>
+    <button type="button" class="music-quick-chord__chip" data-chord="G7">G7</button>
+    <button type="button" class="music-quick-chord__chip" data-chord="Dm/F">Dm/F</button>
+    <button type="button" class="music-quick-chord__chip" data-chord="F#m7b5">F♯m7♭5</button>
+    <button type="button" class="music-quick-chord__chip" data-chord="C E G">C E G</button>
+  </div>
+  <div id="quick-chord-result" class="music-quick-chord__result" aria-live="polite">
+    <div class="music-quick-chord__summary">
+      <strong id="quick-chord-name" class="music-quick-chord__name">Am7</strong>
+      <span id="quick-chord-desc" class="music-quick-chord__desc">A minor seventh · A, C, E, G</span>
+    </div>
+    <div class="music-quick-chord__hands">
+      <div class="music-quick-chord__pane">
+        <p class="music-quick-chord__label">Left hand (Stradella)</p>
+        <div id="quick-chord-buttons" class="music-quick-chord__buttons"></div>
+        <p id="quick-chord-recipe" class="music-quick-chord__recipe" hidden>A bass + C major</p>
+        <p id="quick-chord-note" class="music-quick-chord__note">All chord tones, no extra notes.</p>
+      </div>
+      <div class="music-quick-chord__pane">
+        <p class="music-quick-chord__label">Right hand (B-system)</p>
+        <div id="quick-chord-keyboard" class="music-quick-chord__keyboard"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  window.StradellaButtons = {
+    {% for btn in site.data.music.stradella_buttons.buttons %}
+    {{ btn.id | jsonify }}: {{ btn.offsets | jsonify }}{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  };
+</script>
+<script defer src="{{ '/assets/js/vendor/tonal.min.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/music/chord-name.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/music/stradella-data.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/tactus/audio.js?v=1' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/workbench/classify.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/workbench/model.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/music/bayan-keyboard.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/workbench/player.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/music/quick-chord.js' | relative_url }}"></script>

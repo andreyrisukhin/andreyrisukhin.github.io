@@ -5,7 +5,7 @@ nav_title: music
 nav: true
 nav_order: 4
 permalink: /music/
-description: Tools, sheets, and references for bayan and harmony.
+description: Play a chord, open sheet music, or practice bayan.
 keywords: bayan, accordion, stradella bass, music theory
 ---
 

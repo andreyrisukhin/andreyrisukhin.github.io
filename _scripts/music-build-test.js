@@ -58,9 +58,9 @@ const hub = fs.readFileSync(path.join(site, "music/index.html"), "utf8");
 const legacyRoutes = ["build/", "stradella/", "chord-recognizer/"];
 const variantRoutes = ["sheet/hidden-truth-faithful/", "sheet/hidden-truth-lean/", "sheet/hidden-truth-full/"];
 const sections = [
+  ["sheets", "Sheets", routes.filter((route) => route.startsWith("sheet/") && !variantRoutes.includes(route))],
   ["tools", "Harmony", ["workbench/", "songs/"]],
   ["practice", "Practice", ["exercises/", "bass-patterns/", "blues/", "bayan-simulator/"]],
-  ["sheets", "Sheets", routes.filter((route) => route.startsWith("sheet/") && !variantRoutes.includes(route))],
   ["field-notes", "References", ["scales/", "chords/", "intervals/"]],
 ];
 const hubRoutes = [];

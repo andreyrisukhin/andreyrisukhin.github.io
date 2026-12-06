@@ -1,6 +1,6 @@
 ---
 layout: page
-title: workshop
+title: tools
 sitemap: false
 nav: true
 nav_order: 9

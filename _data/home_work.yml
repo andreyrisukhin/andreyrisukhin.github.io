@@ -3,7 +3,14 @@
 - title: Bayan notebook
   url: /music/
   image: /assets/img/home/music.webp
-  blurb: Tools, sheets, and references for bayan and harmony.
+  blurb: Look up bayan chords, read sheet music, and practice.
+  links:
+    - label: Play a chord
+      url: /music/#chord
+    - label: Sheet music
+      url: /music/sheet/
+    - label: Workbench
+      url: /music/workbench/
 - title: LEGO
   url: /projects/lego/
   image: /assets/img/home/lego.webp
@@ -15,7 +22,7 @@
 - title: Fireplace
   url: /fireplace/
   image: /assets/img/home/fireplace.webp
-  blurb: A pixel fire to sit beside.
+  blurb: An interactive pixel fire to sit beside.
 - title: Kata
   url: /kata/
   image: /assets/img/home/kata.webp

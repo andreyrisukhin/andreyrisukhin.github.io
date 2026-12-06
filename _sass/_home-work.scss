@@ -63,6 +63,25 @@
   color: var(--global-text-color-light);
 }
 
+.home-work__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.home-work__quick-link {
+  font-size: $type-size-small;
+  font-weight: 600;
+  color: var(--global-theme-color);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
 .navbar-brand .dot-mark {
   margin-right: 0.45rem;
   color: var(--global-theme-color);

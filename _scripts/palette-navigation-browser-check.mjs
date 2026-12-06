@@ -23,7 +23,7 @@ const goBack = (route = "/") => {
   ready();
 };
 const openPaletteMenu = () => {
-  browser("click", "#navbarDropdown-workshop");
+  browser("click", "#navbarDropdown-tools");
   browser("click", 'a.dropdown-item[href="/color/palette/"]');
   wait('!!document.getElementById("palette-apply")');
   ready();

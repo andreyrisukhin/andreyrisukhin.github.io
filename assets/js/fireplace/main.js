@@ -47,27 +47,44 @@ if (!output || !ctx) {
   // The room is drawn once as plain surface brightness. Each frame multiplies it
   // by the light from the fire and prints it in a small, warm ink palette.
   const palette = [
-    [10, 9, 9],
-    [16, 14, 13],
-    [24, 20, 17],
-    [34, 27, 21],
-    [47, 35, 25],
-    [64, 44, 29],
-    [84, 54, 32],
-    [108, 65, 35],
-    [137, 77, 37],
-    [169, 89, 39],
-    [199, 108, 44],
-    [221, 135, 56],
-    [237, 166, 76],
-    [247, 196, 111],
-    [252, 220, 156],
-    [255, 237, 199],
+    [32, 27, 23],
+    [44, 36, 30],
+    [58, 46, 37],
+    [74, 57, 44],
+    [93, 69, 50],
+    [115, 83, 55],
+    [139, 97, 59],
+    [165, 112, 63],
+    [190, 129, 68],
+    [212, 148, 76],
+    [229, 170, 89],
+    [241, 192, 109],
+    [249, 212, 135],
+    [253, 227, 166],
+    [255, 240, 198],
+    [255, 248, 224],
   ];
-  const GAIN = 1.9;
+  const GAIN = 2.35;
+  const CUE_COLOR = "#c8a062";
   // Matches live in a box on the mantel. The mug of water sits on the floor to the right.
   const MATCHBOX = { x: 171, y: 71, width: 16, height: 8 };
   const MUG = { x: 370, y: 244, width: 30, height: 23 };
+  const LOG_PILE = { x: 14, y: 268, width: 88, height: 26 };
+  const SPOTS = {
+    logs: { box: LOG_PILE, label: "Spare logs · drag into hearth", hint: "Spare logs on the left: drag one into the hearth." },
+    stick: { box: SUPPLIES.stick, label: "Kindling · drag into hearth", hint: "Kindling basket on the left: drag sticks into the fire." },
+    matches: {
+      box: MATCHBOX,
+      label: "Matches · click to take",
+      hint: "Matchbox on the mantel beside the candle: click to take a match, then click anywhere to strike it.",
+    },
+    mug: { box: MUG, label: "Mug of water · click to pick up", hint: "Mug of water on the right: click to pick it up, then press and hold to pour." },
+    paper: {
+      box: SUPPLIES.paper,
+      label: "Newspaper · drag into hearth",
+      hint: "Newspaper stack at bottom right: drag a sheet into the hearth for tinder.",
+    },
+  };
   // Seconds of pouring in a full mug.
   const POUR_SECONDS = 2.5;
   // Held in the hot air over the fire, a full mug boils in several seconds; away from it, it cools slowly.
@@ -98,11 +115,11 @@ if (!output || !ctx) {
   }
 
   function drawRoom(withMug) {
-    rect(0, 0, W, H, 36);
-    rect(0, 269, W, 51, 70);
+    rect(0, 0, W, H, 62);
+    rect(0, 269, W, 51, 98);
     for (let y = 277; y < H; y += 13) {
-      rect(0, y, W, 1, 96);
-      for (let x = (y % 3) * 67; x < W; x += 121) rect(x, y, 1, 13, 44);
+      rect(0, y, W, 1, 124);
+      for (let x = (y % 3) * 67; x < W; x += 121) rect(x, y, 1, 13, 68);
     }
 
     // A woven rug in front of the hearth, with a border, a row of diamonds, and fringed ends.
@@ -212,20 +229,20 @@ if (!output || !ctx) {
     // A stack of old newspaper: drag a sheet out and crumple it into tinder.
     const paper = SUPPLIES.paper;
     for (let k = 0; k < 4; k++) {
-      rect(paper.x + 2 + (k % 2) * 2, paper.y + 12 - k * 3, paper.width - 6, 3, 175 + k * 15);
-      rect(paper.x + 6 + (k % 2) * 2, paper.y + 13 - k * 3, paper.width - 16, 1, 120);
+      rect(paper.x + 2 + (k % 2) * 2, paper.y + 12 - k * 3, paper.width - 6, 3, 200 + k * 14);
+      rect(paper.x + 6 + (k % 2) * 2, paper.y + 13 - k * 3, paper.width - 16, 1, 138);
     }
 
     // A matchbox beside the candle.
-    rect(MATCHBOX.x, MATCHBOX.y + 2, MATCHBOX.width, MATCHBOX.height - 2, 120);
-    rect(MATCHBOX.x, MATCHBOX.y + 2, MATCHBOX.width, 1, 190);
-    rect(MATCHBOX.x + 2, MATCHBOX.y + 4, MATCHBOX.width - 4, 2, 60);
-    rect(MATCHBOX.x + 10, MATCHBOX.y, 5, 2, 150);
+    rect(MATCHBOX.x, MATCHBOX.y + 2, MATCHBOX.width, MATCHBOX.height - 2, 175);
+    rect(MATCHBOX.x, MATCHBOX.y + 2, MATCHBOX.width, 1, 235);
+    rect(MATCHBOX.x + 2, MATCHBOX.y + 4, MATCHBOX.width - 4, 2, 92);
+    rect(MATCHBOX.x + 10, MATCHBOX.y, 5, 2, 215);
 
     if (!withMug) return;
     // A mug of water.
-    rect(370, 264, 29, 2, 100);
-    ctx.strokeStyle = gray(200);
+    rect(370, 264, 29, 2, 135);
+    ctx.strokeStyle = gray(225);
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(394, 253, 5, -Math.PI / 2, Math.PI / 2);
@@ -237,9 +254,9 @@ if (!output || !ctx) {
         [390, 261],
         [377, 261],
       ],
-      205
+      232
     );
-    rect(376, 245, 14, 2, 50);
+    rect(376, 245, 14, 2, 72);
   }
 
   // The room with the mug in its place, and without it while it is in hand.
@@ -346,7 +363,8 @@ if (!output || !ctx) {
       const row = (y >> 1) * CW;
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
-        const color = palette[paletteIndex(albedo[i] * cellLight[row + (x >> 1)], palette.length, ign(x, y))];
+        const lit = Math.pow(Math.min(1, albedo[i] * cellLight[row + (x >> 1)]), 0.76);
+        const color = palette[paletteIndex(lit, palette.length, ign(x, y))];
         data[i * 4] = color[0];
         data[i * 4 + 1] = color[1];
         data[i * 4 + 2] = color[2];
@@ -365,21 +383,28 @@ if (!output || !ctx) {
     cells(layers.sparks, false);
     cells(layers.water, false);
     cells(layers.steam, false);
-    // Supplies, the matchbox, and the mug show corner marks when the pointer is over them.
-    const box = hovered?.type === "supply" ? SUPPLIES[hovered.kind] : hovered?.type === "matches" ? MATCHBOX : hovered?.type === "mug" ? MUG : null;
-    if (box) {
+    const drawCorners = (target, size, color) => {
       for (const [cx, cy, dx, dy] of [
-        [box.x - 2, box.y - 2, 1, 1],
-        [box.x + box.width + 1, box.y - 2, -1, 1],
-        [box.x - 2, box.y + box.height + 1, 1, -1],
-        [box.x + box.width + 1, box.y + box.height + 1, -1, -1],
+        [target.x - 2, target.y - 2, 1, 1],
+        [target.x + target.width + 1, target.y - 2, -1, 1],
+        [target.x - 2, target.y + target.height + 1, 1, -1],
+        [target.x + target.width + 1, target.y + target.height + 1, -1, -1],
       ]) {
-        for (let k = 0; k < 4; k++) {
-          pixel(cx + k * dx, cy, HIGHLIGHT);
-          pixel(cx, cy + k * dy, HIGHLIGHT);
+        for (let k = 0; k < size; k++) {
+          pixel(cx + k * dx, cy, color);
+          pixel(cx, cy + k * dy, color);
         }
       }
+    };
+    // Subtle resting cues so interactive stations stay discoverable in a bright room.
+    for (const target of [LOG_PILE, SUPPLIES.stick, SUPPLIES.paper, MATCHBOX, ...(holdingMug ? [] : [MUG])]) {
+      drawCorners(target, 2, CUE_COLOR);
     }
+    // Supplies, the matchbox, the mug, and spotlighted guide items show crisp gold brackets.
+    const spotBox = spotlight && SPOTS[spotlight] ? SPOTS[spotlight].box : null;
+    const box =
+      hovered?.type === "supply" ? SUPPLIES[hovered.kind] : hovered?.type === "matches" ? MATCHBOX : hovered?.type === "mug" ? MUG : spotBox;
+    if (box) drawCorners(box, 5, HIGHLIGHT);
     // An unstruck match follows the pointer while it is in hand.
     if (holdingMatch && pointer) {
       const x = Math.round(pointer.x);
@@ -455,8 +480,23 @@ if (!output || !ctx) {
   let dragging = null;
   let pointer = null;
   let hovered = null;
+  let spotlight = null;
+  const labelBox = document.getElementById("hearth-label");
   const say = (message) => {
     status.textContent = message;
+  };
+  const updateLabel = () => {
+    if (!labelBox) return;
+    let text = "";
+    if (holdingMatch) text = "Holding match · click anywhere to strike (Esc to put back)";
+    else if (holdingMug) text = pouring ? "Pouring water" : "Holding mug · press and hold to pour (Esc to set down)";
+    else if (hovered?.type === "matches") text = SPOTS.matches.label;
+    else if (hovered?.type === "mug") text = SPOTS.mug.label;
+    else if (hovered?.type === "supply" && SPOTS[hovered.kind]) text = SPOTS[hovered.kind].label;
+    else if (hovered?.type === "item") text = "Wood · drag into or out of the fire";
+    else if (spotlight && SPOTS[spotlight]) text = SPOTS[spotlight].label;
+    labelBox.textContent = text;
+    labelBox.hidden = !text;
   };
   let storage = null;
   try {
@@ -546,6 +586,25 @@ if (!output || !ctx) {
     else hovered = holdingMatch ? null : fire.hover(point.x, point.y);
     const tool = hovered?.type === "matches" || hovered?.type === "mug";
     canvas.style.cursor = holdingMatch || holdingMug ? "none" : hovered ? (tool ? "pointer" : "grab") : "";
+    updateLabel();
+  }
+  const guideButtons = typeof document.querySelectorAll === "function" ? [...document.querySelectorAll("[data-hearth-spot]")] : [];
+  for (const btn of guideButtons) {
+    const key = btn.dataset.hearthSpot;
+    const setSpot = (active) => {
+      spotlight = active ? key : spotlight === key ? null : spotlight;
+      guideButtons.forEach((b) => b.classList.toggle("is-active", b.dataset.hearthSpot === spotlight));
+      updateLabel();
+      refresh();
+    };
+    btn.addEventListener("pointerenter", () => setSpot(true));
+    btn.addEventListener("pointerleave", () => setSpot(false));
+    btn.addEventListener("focus", () => setSpot(true));
+    btn.addEventListener("blur", () => setSpot(false));
+    btn.addEventListener("click", () => {
+      setSpot(true);
+      if (SPOTS[key]) say(SPOTS[key].hint);
+    });
   }
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
