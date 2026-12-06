@@ -1,88 +1,69 @@
-{% assign row0_midis = '61,64,67,70,73,76,79,82' | split: ',' %}
-{% assign row0_labels = 'C♯,E,G,B♭,C♯,E,G,B♭' | split: ',' %}
-{% assign row0_octs = '4,4,4,4,5,5,5,5' | split: ',' %}
-{% assign row0_kinds = 'acc,nat,nat,acc,acc,nat,nat,acc' | split: ',' %}
+{% assign row0_midis = '61,64,67,70,73' | split: ',' %}
+{% assign row0_notes = 'C♯4,E4,G4,B♭4,C♯5' | split: ',' %}
+{% assign row0_kinds = 'acc,nat,nat,acc,acc' | split: ',' %}
 
-{% assign row1_midis = '60,63,66,69,72,75,78,81' | split: ',' %}
-{% assign row1_labels = 'C,E♭,F♯,A,C,E♭,F♯,A' | split: ',' %}
-{% assign row1_octs = '4,4,4,4,5,5,5,5' | split: ',' %}
-{% assign row1_kinds = 'nat,acc,acc,nat,nat,acc,acc,nat' | split: ',' %}
+{% assign row1_midis = '60,63,66,69,72' | split: ',' %}
+{% assign row1_notes = 'C4,E♭4,F♯4,A4,C5' | split: ',' %}
+{% assign row1_kinds = 'nat,acc,acc,nat,nat' | split: ',' %}
 
-{% assign row2_midis = '59,62,65,68,71,74,77,80' | split: ',' %}
-{% assign row2_labels = 'B,D,F,A♭,B,D,F,A♭' | split: ',' %}
-{% assign row2_octs = '3,4,4,4,4,5,5,5' | split: ',' %}
-{% assign row2_kinds = 'nat,nat,nat,acc,nat,nat,nat,acc' | split: ',' %}
+{% assign row2_midis = '59,62,65,68,71' | split: ',' %}
+{% assign row2_notes = 'B3,D4,F4,A♭4,B4' | split: ',' %}
+{% assign row2_kinds = 'nat,nat,nat,acc,nat' | split: ',' %}
 
 <div class="home-bayan" data-home-bayan>
-  <div class="home-bayan__head">
-    <span class="home-bayan__title">B-system bayan</span>
-    <span class="home-bayan__readout" data-bayan-readout aria-live="polite">Click a button or chord</span>
-    <a class="home-bayan__sim-link" href="{{ '/music/bayan/' | relative_url }}">Simulator &rarr;</a>
-  </div>
-
-  <div class="home-bayan__board" role="group" aria-label="Playable B-system bayan right-hand buttons">
+  <div class="home-bayan__board" role="group" aria-label="Playable B-system bayan buttons">
     <div class="home-bayan__row home-bayan__row--top">
       {% for midi in row0_midis %}
         {% assign idx = forloop.index0 %}
-        {% assign note = row0_labels[idx] %}
-        {% assign oct = row0_octs[idx] %}
+        {% assign note = row0_notes[idx] %}
         {% assign kind = row0_kinds[idx] %}
         <button
           type="button"
           class="home-bayan__key home-bayan__key--{{ kind }}"
           data-midi="{{ midi }}"
-          data-note="{{ note }}{{ oct }}"
-          aria-label="Play {{ note }}{{ oct }}"
-        >
-          {{- note -}}
-        </button>
+          data-note="{{ note }}"
+          title="{{ note }}"
+          aria-label="Play {{ note }}"
+        ></button>
       {% endfor %}
     </div>
 
     <div class="home-bayan__row home-bayan__row--mid">
       {% for midi in row1_midis %}
         {% assign idx = forloop.index0 %}
-        {% assign note = row1_labels[idx] %}
-        {% assign oct = row1_octs[idx] %}
+        {% assign note = row1_notes[idx] %}
         {% assign kind = row1_kinds[idx] %}
         <button
           type="button"
-          class="home-bayan__key home-bayan__key--{{ kind }}{% if note == 'C' %} is-anchor{% endif %}"
+          class="home-bayan__key home-bayan__key--{{ kind }}{% if midi == '60' or midi == '72' %} is-anchor{% endif %}"
           data-midi="{{ midi }}"
-          data-note="{{ note }}{{ oct }}"
-          aria-label="Play {{ note }}{{ oct }}"
-        >
-          {{- note -}}
-        </button>
+          data-note="{{ note }}"
+          title="{{ note }}"
+          aria-label="Play {{ note }}"
+        ></button>
       {% endfor %}
     </div>
 
     <div class="home-bayan__row home-bayan__row--bot">
       {% for midi in row2_midis %}
         {% assign idx = forloop.index0 %}
-        {% assign note = row2_labels[idx] %}
-        {% assign oct = row2_octs[idx] %}
+        {% assign note = row2_notes[idx] %}
         {% assign kind = row2_kinds[idx] %}
         <button
           type="button"
           class="home-bayan__key home-bayan__key--{{ kind }}"
           data-midi="{{ midi }}"
-          data-note="{{ note }}{{ oct }}"
-          aria-label="Play {{ note }}{{ oct }}"
-        >
-          {{- note -}}
-        </button>
+          data-note="{{ note }}"
+          title="{{ note }}"
+          aria-label="Play {{ note }}"
+        ></button>
       {% endfor %}
     </div>
   </div>
 
-  <div class="home-bayan__foot">
-    <div class="home-bayan__chords" role="group" aria-label="Sample B-system chords">
-      <button type="button" class="home-bayan__chord" data-chord="Am" data-notes="69,72,76" data-root="69" aria-pressed="false">Am</button>
-      <button type="button" class="home-bayan__chord" data-chord="Dm" data-notes="62,65,69" data-root="62" aria-pressed="false">Dm</button>
-      <button type="button" class="home-bayan__chord" data-chord="E7" data-notes="64,68,71,74" data-root="64" aria-pressed="false">E7</button>
-      <button type="button" class="home-bayan__chord" data-chord="C" data-notes="60,64,67" data-root="60" aria-pressed="false">C</button>
-    </div>
-    <a class="home-bayan__chord-link" href="{{ '/music/#chord' | relative_url }}">Play any chord &rarr;</a>
-  </div>
+  <p class="home-bayan__caption">
+    <span data-bayan-readout aria-live="polite">B-system bayan · click to play</span>
+    <span aria-hidden="true">·</span>
+    <a class="home-bayan__sim-link" href="{{ '/music/bayan/' | relative_url }}">Simulator &rarr;</a>
+  </p>
 </div>

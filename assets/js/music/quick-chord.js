@@ -26,6 +26,38 @@
   let current = null;
   let currentVoices = [];
 
+  // DNT-safe Umami instrumentation: one bayan-play on first sound, one bayan-session on exit.
+  const playTracker = (function () {
+    let started = false;
+    let flushed = false;
+    let notes = 0;
+    let chords = 0;
+    const isDnt = () => navigator.doNotTrack === "1" || window.doNotTrack === "1";
+    const send = (name, payload) => {
+      if (window.umami && typeof window.umami.track === "function") window.umami.track(name, payload);
+    };
+    const flush = () => {
+      if (flushed || (!notes && !chords) || isDnt()) return;
+      flushed = true;
+      send("bayan-session", { source: "music-hub", notes, chords });
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
+    return {
+      record(kind, value) {
+        if (isDnt()) return;
+        if (kind === "chord") chords += 1;
+        else notes += 1;
+        if (!started) {
+          started = true;
+          send("bayan-play", { source: "music-hub", kind, first: String(value || "") });
+        }
+      },
+    };
+  })();
+
   function parseInput(raw) {
     const str = (raw || "").trim();
     if (!str) return null;
@@ -92,7 +124,10 @@
         b.className = "music-quick-chord__pill";
         b.textContent = label;
         b.setAttribute("aria-label", "Hear " + label);
-        b.addEventListener("click", () => Player.play([midis], { roll: false }));
+        b.addEventListener("click", () => {
+          playTracker.record("chord", label);
+          Player.play([midis], { roll: false });
+        });
         return b;
       };
       const makePlus = () => {
@@ -142,6 +177,7 @@
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && currentVoices.length) {
       e.preventDefault();
+      playTracker.record("chord", current ? current.name : input.value);
       Player.play([currentVoices.map((v) => v.midi)], { roll: true });
     }
   });
@@ -149,6 +185,7 @@
   if (hearBtn) {
     hearBtn.addEventListener("click", () => {
       if (!currentVoices.length) return;
+      playTracker.record("chord", current ? current.name : input.value);
       Player.play([currentVoices.map((v) => v.midi)], { roll: true });
     });
   }
@@ -163,7 +200,10 @@
     const key = e.target.closest(".bayan-key[data-midi]");
     if (key) {
       const midi = Number(key.dataset.midi);
-      if (Number.isFinite(midi)) Player.play([[midi]], { roll: false });
+      if (Number.isFinite(midi)) {
+        playTracker.record("note", window.BayanKeyboard.label(midi));
+        Player.play([[midi]], { roll: false });
+      }
     }
   });
 

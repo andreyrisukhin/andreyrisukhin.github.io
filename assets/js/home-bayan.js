@@ -1,16 +1,67 @@
-/* Lightweight inline playable B-system bayan strip for the homepage.
+/* Quiet inline playable B-system bayan dot cluster for the homepage.
  * Zero network fetches; Web Audio reed voice initializes lazily on first click.
+ * Also exports createPlayTracker for DNT-safe Umami instrumentation & unit tests.
  */
 (function () {
   "use strict";
 
+  function createPlayTracker(source, send, isDnt) {
+    let started = false;
+    let flushed = false;
+    let notes = 0;
+    let chords = 0;
+
+    function record(kind, value) {
+      if (isDnt && isDnt()) return;
+      if (kind === "chord") chords += 1;
+      else notes += 1;
+
+      if (!started) {
+        started = true;
+        send("bayan-play", {
+          source: source,
+          kind: kind === "chord" ? "chord" : "note",
+          first: String(value || ""),
+        });
+      }
+    }
+
+    function flush() {
+      if (flushed || (!notes && !chords) || (isDnt && isDnt())) return;
+      flushed = true;
+      send("bayan-session", {
+        source: source,
+        notes: notes,
+        chords: chords,
+      });
+    }
+
+    return { record: record, flush: flush };
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports = { createPlayTracker: createPlayTracker };
+    return;
+  }
+
   const root = document.querySelector("[data-home-bayan]");
   if (!root) return;
 
+  const isDnt = () => navigator.doNotTrack === "1" || window.doNotTrack === "1";
+  const sendUmami = (name, payload) => {
+    if (window.umami && typeof window.umami.track === "function") {
+      window.umami.track(name, payload);
+    }
+  };
+  const tracker = createPlayTracker("home", sendUmami, isDnt);
+
+  window.addEventListener("pagehide", tracker.flush);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") tracker.flush();
+  });
+
   const readout = root.querySelector("[data-bayan-readout]");
   const keys = Array.from(root.querySelectorAll(".home-bayan__key"));
-  const chordBtns = Array.from(root.querySelectorAll(".home-bayan__chord"));
-  const keyByMidi = new Map(keys.map((btn) => [Number(btn.dataset.midi), btn]));
 
   let ctx = null;
   let bus = null;
@@ -45,19 +96,18 @@
   }
 
   // Synthesize a warm double-reed accordion tone (slightly detuned saw + tri through a body low-pass).
-  function playReed(midi, duration, delaySec, gainScale) {
+  function playReed(midi) {
     const audio = ensureAudio();
     if (!audio || !bus) return;
 
-    const now = audio.currentTime + (delaySec || 0);
-    const dur = duration || 0.7;
+    const now = audio.currentTime;
+    const dur = 0.68;
     const freq = midiToFreq(midi);
 
     const env = audio.createGain();
-    const peak = 0.26 * (gainScale || 1);
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(peak, now + 0.024);
-    env.gain.exponentialRampToValueAtTime(peak * 0.72, now + Math.min(0.18, dur * 0.4));
+    env.gain.linearRampToValueAtTime(0.26, now + 0.022);
+    env.gain.exponentialRampToValueAtTime(0.18, now + 0.16);
     env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     const filter = audio.createBiquadFilter();
@@ -90,8 +140,7 @@
     oscB.stop(now + dur + 0.04);
   }
 
-  function flashKey(btn, ms) {
-    if (!btn) return;
+  function flashKey(btn) {
     const prev = activeTimers.get(btn);
     if (prev) window.clearTimeout(prev);
     btn.classList.add("is-sounding");
@@ -100,66 +149,18 @@
       window.setTimeout(function () {
         btn.classList.remove("is-sounding");
         activeTimers.delete(btn);
-      }, ms || 420)
+      }, 380)
     );
-  }
-
-  function clearSounding() {
-    activeTimers.forEach(function (timer, btn) {
-      window.clearTimeout(timer);
-      btn.classList.remove("is-sounding");
-    });
-    activeTimers.clear();
-  }
-
-  function clearChordSelection() {
-    clearSounding();
-    keys.forEach(function (k) {
-      k.classList.remove("is-chord", "is-root");
-    });
-    chordBtns.forEach(function (b) {
-      b.classList.remove("is-active");
-      b.setAttribute("aria-pressed", "false");
-    });
-  }
-
-  function setReadout(text) {
-    if (readout) readout.textContent = text;
   }
 
   function triggerKey(btn) {
     const midi = Number(btn.dataset.midi);
     if (!Number.isFinite(midi)) return;
-    clearChordSelection();
-    playReed(midi, 0.72, 0, 1);
-    flashKey(btn, 420);
-    setReadout(btn.dataset.note || "");
-  }
-
-  function triggerChord(chordBtn) {
-    const name = chordBtn.dataset.chord || "";
-    const notes = (chordBtn.dataset.notes || "").split(",").map(Number).filter(Number.isFinite);
-    const rootMidi = Number(chordBtn.dataset.root);
-    if (!notes.length) return;
-
-    clearChordSelection();
-    chordBtn.classList.add("is-active");
-    chordBtn.setAttribute("aria-pressed", "true");
-
-    const noteNames = [];
-    const scale = Math.min(1, 1.35 / Math.sqrt(notes.length));
-    notes.forEach(function (midi, idx) {
-      const btn = keyByMidi.get(midi);
-      if (btn) {
-        btn.classList.add("is-chord");
-        if (midi === rootMidi) btn.classList.add("is-root");
-        flashKey(btn, 900);
-        if (btn.dataset.note) noteNames.push(btn.dataset.note);
-      }
-      playReed(midi, 1.15, idx * 0.022, scale);
-    });
-
-    setReadout(name + " · " + noteNames.join(" "));
+    const note = btn.dataset.note || "";
+    playReed(midi);
+    flashKey(btn);
+    tracker.record("note", note);
+    if (readout && note) readout.textContent = "B-system bayan · " + note;
   }
 
   keys.forEach(function (btn) {
@@ -177,8 +178,6 @@
           lastDraggedMidi = midi;
           triggerKey(btn);
         }
-      } else if (btn.dataset.note && !root.querySelector(".home-bayan__chord.is-active")) {
-        setReadout(btn.dataset.note);
       }
     });
 
@@ -193,11 +192,5 @@
   window.addEventListener("pointerup", function () {
     dragging = false;
     lastDraggedMidi = null;
-  });
-
-  chordBtns.forEach(function (chordBtn) {
-    chordBtn.addEventListener("click", function () {
-      triggerChord(chordBtn);
-    });
   });
 })();
