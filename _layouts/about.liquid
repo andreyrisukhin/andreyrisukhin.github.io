@@ -30,10 +30,7 @@ layout: default
                 class="homepage-intro__content"
                 style="--homepage-intro-content-offset: {{ page.home_layout.intro_content_offset | default: '0px' }};"
               >
-                {% if page.home_layout.header_sketch
-                  and page.home_layout.header_sketch.enabled
-                  and page.home_layout.header_sketch.mode != 'playable-bayan'
-                %}
+                {% if page.home_layout.header_sketch and page.home_layout.header_sketch.enabled %}
                   <div
                     class="homepage-intro__sketch {% if page.home_layout.header_sketch.image %}has-image{% else %}is-placeholder{% endif %}"
                     style="--homepage-sketch-width: {{ page.home_layout.header_sketch.width | default: '11rem' }};"
@@ -51,13 +48,6 @@ layout: default
                 {% endif %}
 
                 {{ content }}
-
-                {% if page.home_layout.header_sketch
-                  and page.home_layout.header_sketch.enabled
-                  and page.home_layout.header_sketch.mode == 'playable-bayan'
-                %}
-                  {% include home-bayan.liquid %}
-                {% endif %}
               </div>
 
               {% if page.profile %}
@@ -147,6 +137,3 @@ layout: default
     {% endif %}
   </article>
 </div>
-{% if page.home_layout.header_sketch and page.home_layout.header_sketch.enabled and page.home_layout.header_sketch.mode == 'playable-bayan' %}
-  <script defer src="{{ '/assets/js/home-bayan.js' | relative_url | bust_file_cache }}"></script>
-{% endif %}

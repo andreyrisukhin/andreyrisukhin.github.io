@@ -41,8 +41,7 @@ home_layout:
   intro_content_offset: 0px
   profile_top_offset: 0px
   header_sketch:
-    enabled: true
-    mode: playable-bayan
+    enabled: false
   work_title: Things I make
   sections:
     - intro

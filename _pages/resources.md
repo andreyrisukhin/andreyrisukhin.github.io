@@ -9,9 +9,6 @@ children:
   - title: chess
     permalink: /chess/
     thumbnail: /assets/img/navigation/chess.svg
-  - title: outfit palette
-    permalink: /color/outfit/
-    thumbnail: /assets/img/navigation/outfit.svg
   - title: color palette
     permalink: /color/palette/
     thumbnail: /assets/img/navigation/palette.svg
@@ -24,6 +21,9 @@ children:
   - title: kata
     permalink: /kata/
     thumbnail: /assets/img/navigation/kata.webp
+  - title: outfit palette
+    permalink: /color/outfit/
+    thumbnail: /assets/img/navigation/outfit.svg
   - title: street cleaning
     permalink: /street-cleaning/
     thumbnail: /assets/img/navigation/street-cleaning.svg
