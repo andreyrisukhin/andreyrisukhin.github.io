@@ -31,20 +31,24 @@ layout: default
                 style="--homepage-intro-content-offset: {{ page.home_layout.intro_content_offset | default: '0px' }};"
               >
                 {% if page.home_layout.header_sketch and page.home_layout.header_sketch.enabled %}
-                  <div
-                    class="homepage-intro__sketch {% if page.home_layout.header_sketch.image %}has-image{% else %}is-placeholder{% endif %}"
-                    style="--homepage-sketch-width: {{ page.home_layout.header_sketch.width | default: '11rem' }};"
-                  >
-                    {% if page.home_layout.header_sketch.image %}
-                      {% assign header_sketch_path = page.home_layout.header_sketch.image | prepend: 'assets/img/' %}
-                      <img
-                        src="{{ header_sketch_path | relative_url }}"
-                        alt="{{ page.home_layout.header_sketch.alt | default: 'homepage sketch' }}"
-                      >
-                    {% else %}
-                      <span>sketch</span>
-                    {% endif %}
-                  </div>
+                  {% if page.home_layout.header_sketch.mode == 'playable-bayan' %}
+                    {% include home-bayan.liquid %}
+                  {% else %}
+                    <div
+                      class="homepage-intro__sketch {% if page.home_layout.header_sketch.image %}has-image{% else %}is-placeholder{% endif %}"
+                      style="--homepage-sketch-width: {{ page.home_layout.header_sketch.width | default: '11rem' }};"
+                    >
+                      {% if page.home_layout.header_sketch.image %}
+                        {% assign header_sketch_path = page.home_layout.header_sketch.image | prepend: 'assets/img/' %}
+                        <img
+                          src="{{ header_sketch_path | relative_url }}"
+                          alt="{{ page.home_layout.header_sketch.alt | default: 'homepage sketch' }}"
+                        >
+                      {% else %}
+                        <span>sketch</span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
                 {% endif %}
 
                 {{ content }}
@@ -137,3 +141,6 @@ layout: default
     {% endif %}
   </article>
 </div>
+{% if page.home_layout.header_sketch and page.home_layout.header_sketch.enabled and page.home_layout.header_sketch.mode == 'playable-bayan' %}
+  <script defer src="{{ '/assets/js/home-bayan.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}

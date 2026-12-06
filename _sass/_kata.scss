@@ -6,7 +6,7 @@
 .kata-practice {
   --scene-depth: 0;
   --scene-height: clamp(30rem, 85svh, 60rem);
-  --scene-paper: #f8f4eb;
+  --scene-paper: var(--color-canvas, #f4efe4);
   --scene-ink: #353a38;
   --scene-muted: #616a66;
   color: var(--scene-ink);
@@ -330,7 +330,7 @@
   background: transparent;
 
   &::backdrop {
-    background: var(--paper, #faf7f0);
+    background: var(--paper, #f4efe4);
   }
 }
 

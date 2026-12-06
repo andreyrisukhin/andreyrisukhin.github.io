@@ -1,12 +1,12 @@
 /* Paper and ink, scoped to music. The accent is the site accent. */
 .music-notebook {
-  --music-paper: #faf7f0;
-  --music-surface: #fffcf7;
-  --music-ink: #29251f;
-  --music-muted: #72665c;
+  --music-paper: var(--color-canvas, #f4efe4);
+  --music-surface: var(--color-surface, #faf6ed);
+  --music-ink: var(--color-text, #26211b);
+  --music-muted: var(--color-text-muted, #6b6055);
   --music-accent: var(--color-accent);
   --music-on-accent: var(--color-on-accent);
-  --music-rule: #d6cbbd;
+  --music-rule: var(--color-border, #dbd0bf);
   --global-bg-color: var(--music-paper);
   --global-card-bg-color: var(--music-surface);
   --global-text-color: var(--music-ink);
@@ -17,7 +17,7 @@
   --global-footer-bg-color: var(--music-paper);
   --global-footer-text-color: var(--music-muted);
   --global-footer-link-color: var(--music-accent);
-  background: var(--music-paper);
+  background-color: var(--music-paper);
   color: var(--music-ink);
   /* Nunito Sans has no accidentals or clefs; name the fallbacks so ♭ and ♯ come from one face. */
   font-family: $music-font;
@@ -1095,9 +1095,9 @@
 }
 
 html[data-theme="dark"] .music-notebook {
-  --music-paper: #201d1a;
-  --music-surface: #292521;
-  --music-ink: #f2eade;
-  --music-muted: #c0b2a2;
+  --music-paper: var(--color-canvas, #201d1a);
+  --music-surface: var(--color-surface, #292521);
+  --music-ink: var(--color-text, #f2eade);
+  --music-muted: var(--color-text-muted, #c0b2a2);
   --music-rule: #65594c;
 }

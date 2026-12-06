@@ -1,10 +1,10 @@
 // Only the creative routes load this sheet. Music keeps its instrument palette.
 .creative-paper {
-  --paper: var(--music-paper, #faf7f0);
-  --paper-ink: var(--music-ink, #29251f);
-  --paper-muted: var(--music-muted, #72665c);
-  --paper-accent: var(--music-accent, #80533f);
-  --paper-rule: var(--music-rule, #d6cbbd);
+  --paper: var(--music-paper, var(--color-canvas, #f4efe4));
+  --paper-ink: var(--music-ink, var(--color-text, #26211b));
+  --paper-muted: var(--music-muted, var(--color-text-muted, #6b6055));
+  --paper-accent: var(--music-accent, var(--color-accent, #824f38));
+  --paper-rule: var(--music-rule, var(--color-border, #dbd0bf));
   --wash-blue: #688d96;
   --wash-rose: #b57a6b;
   --wash-gold: #c5a467;
@@ -30,10 +30,10 @@
 }
 
 html[data-theme="dark"] .creative-paper:not(.music-notebook) {
-  --paper: #201d1a;
-  --paper-ink: #f2eade;
-  --paper-muted: #c0b2a2;
-  --paper-accent: #dbb696;
+  --paper: var(--color-canvas, #201d1a);
+  --paper-ink: var(--color-text, #f2eade);
+  --paper-muted: var(--color-text-muted, #c0b2a2);
+  --paper-accent: var(--color-accent, #dbb696);
   --paper-rule: #65594c;
   --wash-blue: #729ba6;
   --wash-rose: #ac817f;
