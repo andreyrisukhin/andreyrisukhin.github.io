@@ -120,18 +120,23 @@ try {
   }
   const home = await evalJson(`({
     toolsNav: document.querySelector("#navbarDropdown-tools")?.textContent?.trim(),
-    quickLinks: [...document.querySelectorAll(".home-work__quick a")].map((a) => [a.textContent.trim(), a.getAttribute("href")]),
+    featured: [...document.querySelectorAll(".home-work-feature__title")].map((a) => a.textContent.trim()),
+    groups: [...document.querySelectorAll(".home-work-group__title")].map((h) => h.textContent.trim()),
+    musicLinks: [...document.querySelectorAll(".home-work-feature:first-child .home-work__quick a")].map((a) => [a.textContent.trim(), a.getAttribute("href")]),
     ninjaBefore: Boolean(customElements.get("ninja-keys"))
   })`);
   assert.equal(home.toolsNav, "tools", "Navbar dropdown is labeled tools");
+  assert.deepEqual(home.featured, ["Music", "LEGO"], "Music and LEGO are the two featured directions");
+  assert.deepEqual(home.groups, ["Visual & color", "Quiet & daily"], "Other tools are grouped into two focused rows");
   assert.deepEqual(
-    home.quickLinks,
+    home.musicLinks,
     [
       ["Play a chord", "/music/#chord"],
       ["Sheet music", "/music/sheet/"],
       ["Workbench", "/music/workbench/"],
+      ["Bayan simulator", "/music/bayan-simulator/"],
     ],
-    "Bayan notebook card exposes instant quick links"
+    "Music feature exposes direct tool links"
   );
   assert.equal(home.ninjaBefore, false, "ninja-keys is not eagerly loaded before search opens");
 
