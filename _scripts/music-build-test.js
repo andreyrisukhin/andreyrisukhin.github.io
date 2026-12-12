@@ -16,6 +16,7 @@ const routes = [
   "workbench/",
   "exercises/",
   "libertango/",
+  "steven-universe/",
   "bass-patterns/",
   "stradella/",
   "build/",
@@ -61,7 +62,7 @@ const variantRoutes = ["sheet/hidden-truth-faithful/", "sheet/hidden-truth-lean/
 const sections = [
   ["sheets", "Sheets", routes.filter((route) => route.startsWith("sheet/") && !variantRoutes.includes(route))],
   ["tools", "Harmony", ["workbench/", "songs/"]],
-  ["practice", "Practice", ["exercises/", "libertango/", "bass-patterns/", "blues/", "bayan-simulator/"]],
+  ["practice", "Practice", ["exercises/", "libertango/", "steven-universe/", "bass-patterns/", "blues/", "bayan-simulator/"]],
   ["field-notes", "References", ["scales/", "chords/", "intervals/"]],
 ];
 const hubRoutes = [];

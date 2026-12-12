@@ -95,6 +95,35 @@
         }
       ],
       "form": ["a1", "a2", "b", "a1", "a2"]
+    },
+    {
+      "id": "steven-universe",
+      "title": "We Are the Crystal Gems",
+      "source": "Rebecca Sugar / Steven Universe theme, G-major harmony",
+      "bpm": 116,
+      "beats_per_bar": 4,
+      "keys": [
+        { "label": "G major (TV theme)", "offset": 0 },
+        { "label": "F major (pilot / ukulele)", "offset": 10 }
+      ],
+      "sections": [
+        {
+          "id": "theme",
+          "label": "TV Theme",
+          "bars": ["G", "B7", "C", "Cm", "G", "B7", "C", "Cm"]
+        },
+        {
+          "id": "bridge",
+          "label": "Extended Bridge",
+          "bars": ["F", "E7", "Am", "C", "F", "E7", "A7", "D7"]
+        },
+        {
+          "id": "coda",
+          "label": "Hero Tag",
+          "bars": ["Am7", "Bm7", "Cm", "Gmaj7"]
+        }
+      ],
+      "form": ["theme", "bridge", "theme", "coda"]
     }
   ]
 }
