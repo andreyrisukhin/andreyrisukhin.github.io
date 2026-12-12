@@ -29,6 +29,9 @@
     - title: Bayan simulator
       url: /music/bayan-simulator/
       description: Play a B-system button keyboard with Minecraft note-block sounds.
+    - title: Libertango study
+      url: /music/libertango/
+      description: 3+3+2 tango groove, Stradella bass map, and practice plan for bayan.
 
 - title: Sheets
   id: sheets

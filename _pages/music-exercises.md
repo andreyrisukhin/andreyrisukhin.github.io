@@ -6,7 +6,7 @@ permalink: /music/exercises/
 
 Practice a progression with a right-hand pattern and a theory note. Use the key bar to transpose.
 
-Score exercise: [Reconstructing More Science]({{ '/music/sheet/reconstructing-more-science/' | relative_url }}) from the _Portal 2_ soundtrack, eight bars of two-hand accordion practice in F minor.
+Score exercise: [Reconstructing More Science]({{ '/music/sheet/reconstructing-more-science/' | relative_url }}) from the _Portal 2_ soundtrack, eight bars of two-hand accordion practice in F minor. Tango study: [Libertango study]({{ '/music/libertango/' | relative_url }}), a 3+3+2 Stradella groove trainer and 24-bar harmony map for bayan.
 
 <div id="exercises-root" class="exercises-root"></div>
 

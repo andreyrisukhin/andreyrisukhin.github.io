@@ -65,6 +65,36 @@
         }
       ],
       "form": ["intro", "verse", "verse-alt", "chorus", "verse", "verse-alt", "chorus", "ending"]
+    },
+    {
+      "id": "libertango",
+      "title": "Libertango",
+      "source": "Astor Piazzolla (1974), A-minor harmony",
+      "source_url": "https://youtu.be/GnyAgOWhMnk",
+      "bpm": 120,
+      "beats_per_bar": 4,
+      "keys": [
+        { "label": "Am (original)", "offset": 0 },
+        { "label": "Dm (down a 5th)", "offset": 5 }
+      ],
+      "sections": [
+        {
+          "id": "a1",
+          "label": "A1: Pedal bass",
+          "bars": ["Am", "Am", "B7/A", "B7/A", "Dm6/A", "Dm6/A", "Am", "Am"]
+        },
+        {
+          "id": "a2",
+          "label": "A2: Chromatic descent",
+          "bars": ["Am7/G", "Am7/G", "F#dim7", "F#dim7", "Fdim7", "Fdim7", "E7", "E7"]
+        },
+        {
+          "id": "b",
+          "label": "Bridge",
+          "bars": ["Gm6", "A7", "Dm", "Dm", "Fm6", "G7", "C", "E7"]
+        }
+      ],
+      "form": ["a1", "a2", "b", "a1", "a2"]
     }
   ]
 }

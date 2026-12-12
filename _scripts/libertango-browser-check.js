@@ -1,0 +1,40 @@
+// Evaluate on /music/libertango/ at desktop (1440x900) and mobile (390x844) widths.
+(() => {
+  let checks = 0;
+  const assert = (ok, msg) => {
+    if (!ok) throw new Error(msg);
+    checks++;
+  };
+  assert(document.querySelectorAll("h1").length === 1, "Single H1 title");
+  assert(document.documentElement.scrollWidth <= innerWidth, "No horizontal overflow");
+  const keyBtns = [...document.querySelectorAll("#lib-key-bar .music-key-btn")];
+  assert(keyBtns.length === 12, "12 minor key buttons");
+  const bars = [...document.querySelectorAll("#lib-grid .lib-bar")];
+  assert(bars.length === 16, "Default Main A shows 16 bars");
+  const slots = [...document.querySelectorAll("#lib-rhythm-strip .lib-rhythm-cell")];
+  assert(slots.length === 8, "8 eighth-note rhythm slots");
+  assert(document.querySelector("#lib-stradella-map svg"), "Stradella SVG renders");
+
+  // Click bar 11 (index 10, F#dim7) and verify counterbass + symmetrical Ad7 highlight.
+  bars[10].click();
+  assert(document.querySelector("#lib-active-detail").textContent.includes("Ad7"), "Bar 11 shows symmetrical Ad7 shortcut");
+  assert(document.querySelectorAll("#lib-stradella-map .lib-btn.is-bass").length === 1, "One active bass button");
+  assert(document.querySelectorAll("#lib-stradella-map .lib-btn.is-chord").length === 1, "One active chord button");
+
+  // Transpose to D minor (tonic 2) and verify bar 1 becomes Dm.
+  const dmBtn = keyBtns.find((b) => b.dataset.tonic === "2");
+  dmBtn.click();
+  assert(document.querySelector("#lib-grid .lib-bar__chord").textContent === "Dm", "Transposing to Dm updates bar 1");
+
+  // Switch back to A minor (tonic 9) and Bridge section.
+  keyBtns.find((b) => b.dataset.tonic === "9").click();
+  document.querySelector('#lib-sections [data-section="b"]').click();
+  assert(document.querySelectorAll("#lib-grid .lib-bar").length === 8, "Bridge shows 8 bars");
+  document.querySelector('#lib-sections [data-section="a"]').click();
+
+  // Touch target size check on primary play button.
+  const playRect = document.querySelector("#lib-play").getBoundingClientRect();
+  assert(playRect.height >= 44, "Play button meets 44px touch target");
+
+  return { checks, width: innerWidth, result: "passed" };
+})();

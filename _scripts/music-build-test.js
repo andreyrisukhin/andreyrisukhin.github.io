@@ -15,6 +15,7 @@ const routes = [
   "",
   "workbench/",
   "exercises/",
+  "libertango/",
   "bass-patterns/",
   "stradella/",
   "build/",
@@ -59,7 +60,7 @@ const legacyRoutes = ["build/", "stradella/", "chord-recognizer/"];
 const variantRoutes = ["sheet/hidden-truth-faithful/", "sheet/hidden-truth-lean/", "sheet/hidden-truth-full/"];
 const sections = [
   ["tools", "Harmony", ["workbench/", "songs/"]],
-  ["practice", "Practice", ["exercises/", "bass-patterns/", "blues/", "bayan-simulator/"]],
+  ["practice", "Practice", ["exercises/", "libertango/", "bass-patterns/", "blues/", "bayan-simulator/"]],
   ["sheets", "Sheets", routes.filter((route) => route.startsWith("sheet/") && !variantRoutes.includes(route))],
   ["field-notes", "References", ["scales/", "chords/", "intervals/"]],
 ];
@@ -150,6 +151,7 @@ for (const route of [
   "music/bass-patterns",
   "music/blues",
   "music/exercises",
+  "music/libertango",
   "music/bayan-simulator",
   "music/sheet/cogwork-dancers",
   "music/sheet/reconstructing-more-science",

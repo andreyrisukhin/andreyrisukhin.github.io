@@ -1,0 +1,416 @@
+/* ===== Libertango bayan study ===== */
+
+.lib-study {
+  margin-top: 0.75rem;
+}
+
+.music-notebook .lib-study .music-key-bar {
+  padding: 4px 0 8px;
+}
+
+.lib-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.lib-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.lib-play-btn {
+  min-height: 44px;
+  min-width: 6.5rem;
+  padding: 0.5rem 1rem;
+  font-size: $type-size-body;
+  font-weight: 700;
+  @include button-primary;
+}
+
+.lib-toggle-pill {
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  font-size: $type-size-small;
+  @include button-secondary;
+
+  &.is-active {
+    border-color: var(--global-theme-color);
+    background: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+  }
+}
+
+.lib-bpm-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: $type-size-small;
+  font-weight: 600;
+  color: var(--global-text-color);
+}
+
+.lib-bpm-slider {
+  width: 112px;
+  accent-color: var(--global-theme-color);
+}
+
+.lib-bpm-number {
+  width: 4.25rem;
+  min-height: 44px;
+  padding: 0.25rem 0.35rem;
+  text-align: center;
+  font-size: $type-size-small;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+}
+
+.lib-tempo-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.lib-tempo-preset {
+  min-height: 44px;
+  min-width: 2.75rem;
+  padding: 0.35rem 0.55rem;
+  font-size: $type-size-small;
+  @include button-secondary;
+
+  &:not(:first-child) {
+    border-left: none;
+  }
+
+  &.is-active {
+    border-color: var(--global-theme-color);
+    background: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+  }
+}
+
+/* ── 3+3+2 rhythm bar ── */
+
+.lib-section-label {
+  margin: 0 0 0.4rem;
+  font-size: $type-size-small;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+.lib-rhythm-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 1px;
+  outline: 1px solid var(--global-divider-color);
+  outline-offset: -1px;
+  background: var(--global-divider-color);
+  margin-bottom: 1.25rem;
+}
+
+.lib-rhythm-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.25rem;
+  background: var(--global-bg-color);
+  text-align: center;
+  transition: background-color 0.08s ease;
+
+  &.is-accent {
+    background: var(--global-code-bg-color);
+  }
+
+  &.is-group-start {
+    border-left: 2px solid var(--global-text-color);
+  }
+
+  &.is-current {
+    background: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+
+    .lib-rhythm-cell__beat,
+    .lib-rhythm-cell__role {
+      color: var(--global-hover-text-color);
+    }
+  }
+}
+
+.lib-rhythm-cell__count {
+  font-size: $type-size-body;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lib-rhythm-cell__beat,
+.lib-rhythm-cell__role {
+  font-size: $type-size-small;
+  line-height: 1.25;
+  color: var(--global-text-color-light);
+}
+
+/* ── Progression grid ── */
+
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  outline: 1px solid var(--global-divider-color);
+  outline-offset: -1px;
+  background: var(--global-divider-color);
+  margin-bottom: 1.25rem;
+}
+
+.lib-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.2rem;
+  min-height: 92px;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.1s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--global-code-bg-color);
+    }
+  }
+
+  &.is-selected {
+    background: var(--global-code-bg-color);
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: -2px;
+  }
+
+  &.is-playing {
+    background: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+    outline: none;
+
+    .lib-bar__num,
+    .lib-bar__bellows,
+    .lib-bar__buttons,
+    .lib-bar__roman {
+      color: var(--global-hover-text-color);
+    }
+  }
+}
+
+.lib-bar__top {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: $type-size-small;
+  color: var(--global-text-color-light);
+}
+
+.lib-bar__chord {
+  font-size: $type-size-h3;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lib-bar__buttons,
+.lib-bar__roman {
+  font-size: $type-size-small;
+  line-height: 1.3;
+  color: var(--global-text-color-light);
+}
+
+/* ── Stradella button map ── */
+
+.lib-stradella-block {
+  margin-bottom: 1.25rem;
+}
+
+.lib-stradella-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--global-divider-color);
+  background: var(--global-bg-color);
+  padding: 0.5rem 0.25rem;
+}
+
+.lib-stradella-svg {
+  display: block;
+  width: 100%;
+  min-width: 580px;
+  height: auto;
+}
+
+.lib-stradella-row-label {
+  fill: var(--global-text-color-light);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lib-btn rect {
+  fill: var(--global-bg-color);
+  stroke: var(--global-divider-color);
+  stroke-width: 1;
+}
+
+.lib-btn text {
+  fill: var(--global-text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lib-btn.is-tonic rect {
+  stroke: var(--global-text-color);
+  stroke-width: 1.5;
+}
+
+.lib-btn__dimple {
+  fill: var(--global-theme-color);
+}
+
+.lib-btn.is-bass rect {
+  fill: var(--global-theme-color);
+  stroke: var(--global-theme-color);
+}
+
+.lib-btn.is-bass text {
+  fill: var(--global-hover-text-color);
+  font-weight: 700;
+}
+
+.lib-btn.is-chord rect {
+  fill: var(--global-code-bg-color);
+  stroke: var(--global-theme-color);
+  stroke-width: 2;
+}
+
+.lib-btn.is-chord text {
+  fill: var(--global-text-color);
+  font-weight: 700;
+}
+
+.lib-active-detail {
+  margin: 0.6rem 0 0;
+  font-size: $type-size-small;
+  line-height: 1.5;
+  color: var(--global-text-color);
+}
+
+.lib-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: $type-size-small;
+  color: var(--global-text-color-light);
+}
+
+.lib-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lib-legend__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--global-theme-color);
+
+  &--bass {
+    background: var(--global-theme-color);
+  }
+
+  &--chord {
+    background: var(--global-code-bg-color);
+    border-width: 2px;
+  }
+}
+
+.lib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+
+  .music-share-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    text-decoration: none;
+  }
+}
+
+.lib-status {
+  margin: -0.75rem 0 1rem;
+  min-height: 1.25rem;
+  font-size: $type-size-small;
+  color: var(--global-text-color-light);
+}
+
+.lib-notes {
+  margin-bottom: 0.75rem;
+  border-top: 1px solid var(--global-divider-color);
+  padding-top: 0.75rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: $type-size-body;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  h3 {
+    margin: 1rem 0 0.35rem;
+    font-size: $type-size-body;
+  }
+
+  p,
+  li {
+    font-size: $type-size-small;
+    line-height: 1.55;
+  }
+}
+
+@media (max-width: 640px) {
+  .lib-control-row .music-toggle-group {
+    flex-wrap: wrap;
+    overflow: visible;
+
+    .music-toggle-btn {
+      border-left: 1px solid var(--global-divider-color);
+      margin-left: -1px;
+      margin-top: -1px;
+    }
+  }
+
+  .lib-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lib-rhythm-cell {
+    padding: 0.35rem 0.1rem;
+  }
+
+  .lib-rhythm-cell__role {
+    display: none;
+  }
+}
