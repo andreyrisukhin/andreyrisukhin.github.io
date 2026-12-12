@@ -34,6 +34,14 @@
   assert(document.querySelectorAll("#lib-grid .lib-bar").length === 8, "Bridge shows 8 bars");
   document.querySelector('#lib-sections [data-section="a"]').click();
 
+  // Every segmented and toggle button must keep all 4 border sides (no 3-sided hover frames).
+  const borderButtons = document.querySelectorAll(".music-key-btn, .lib-tempo-preset, .music-toggle-btn, .lib-toggle-pill");
+  const missingBorder = [...borderButtons].some((el) => {
+    const cs = getComputedStyle(el);
+    return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].some((w) => w === "0px");
+  });
+  assert(!missingBorder, "All buttons retain 4-sided borders");
+
   // Touch target size check on primary play button.
   const playRect = document.querySelector("#lib-play").getBoundingClientRect();
   assert(playRect.height >= 44, "Play button meets 44px touch target");

@@ -5,28 +5,47 @@
 }
 
 .music-notebook .lib-study .music-key-bar {
-  padding: 6px 0 10px;
-  overflow: visible;
+  padding: 4px 0 8px;
 
   .music-key-btn.is-default {
-    position: relative;
-    z-index: 2;
     font-weight: 700;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border: 2px solid var(--global-bg-color);
-      pointer-events: none;
-    }
+    background-color: var(--global-bg-color);
+    background-image: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--global-theme-color) 18%, transparent) 4px 5px);
 
     &::after {
       content: "";
       position: absolute;
-      inset: -5px;
-      border: 3px solid var(--global-text-color);
+      left: 50%;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: var(--global-theme-color);
       pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(.is-active) {
+        background-color: color-mix(in srgb, var(--global-theme-color) 10%, var(--global-bg-color));
+        background-image: repeating-linear-gradient(
+          -45deg,
+          transparent 0 4px,
+          color-mix(in srgb, var(--global-theme-color) 22%, transparent) 4px 5px
+        );
+        border-color: var(--global-theme-color);
+      }
+    }
+
+    &.is-active {
+      background-color: var(--music-accent);
+      background-image: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--music-on-accent) 18%, transparent) 4px 5px);
+      border-color: var(--music-accent);
+      color: var(--music-on-accent);
+
+      &::after {
+        background: var(--music-on-accent);
+      }
     }
   }
 }
@@ -58,11 +77,15 @@
   min-height: 44px;
   padding: 0.45rem 0.75rem;
   font-size: $type-size-small;
-  @include button-secondary;
+  @include button-base;
+  border: 1px solid var(--global-divider-color);
+  background-color: var(--global-bg-color);
+  color: var(--global-text-color);
+  @include hover-tint;
 
   &.is-active {
     border-color: var(--global-theme-color);
-    background: var(--global-theme-color);
+    background-color: var(--global-theme-color);
     color: var(--global-hover-text-color);
   }
 }
@@ -101,20 +124,36 @@
 }
 
 .lib-tempo-preset {
+  position: relative;
   min-height: 44px;
   min-width: 2.75rem;
   padding: 0.35rem 0.55rem;
   font-size: $type-size-small;
-  @include button-secondary;
+  @include button-base;
+  border: 1px solid var(--global-divider-color);
+  background-color: var(--global-bg-color);
+  color: var(--global-text-color);
+  @include hover-tint;
 
   &:not(:first-child) {
-    border-left: none;
+    margin-left: -1px;
   }
 
   &.is-active {
+    z-index: 1;
     border-color: var(--global-theme-color);
-    background: var(--global-theme-color);
+    background-color: var(--global-theme-color);
     color: var(--global-hover-text-color);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: 2;
+    }
+  }
+
+  &:focus-visible {
+    z-index: 3;
   }
 }
 
@@ -210,9 +249,13 @@
   font-family: inherit;
   transition: background-color 0.1s ease;
 
+  position: relative;
+
   @media (hover: hover) {
-    &:hover {
-      background: var(--global-code-bg-color);
+    &:hover:not(.is-selected):not(.is-playing) {
+      z-index: 1;
+      background: color-mix(in srgb, var(--global-theme-color) 8%, var(--global-bg-color));
+      box-shadow: inset 0 0 0 1px var(--global-theme-color);
     }
   }
 
@@ -419,7 +462,6 @@
     overflow: visible;
 
     .music-toggle-btn {
-      border-left: 1px solid var(--global-divider-color);
       margin-left: -1px;
       margin-top: -1px;
     }

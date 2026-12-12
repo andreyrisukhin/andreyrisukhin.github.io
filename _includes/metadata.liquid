@@ -58,17 +58,21 @@
   <meta property="og:title" content="{% if page.title %}{{ title }} | {{ page.title }}{% else %}{{ title }}{% endif %}">
   <meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url | remove_first: 'index.html' }}">
   <meta property="og:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or site.og_image %}
-    <meta property="og:image" content="{% if page.og_image %}{{ page.og_image }}{% else %}{{ site.og_image }}{% endif %}">
+  {% assign resolved_og_image = page.og_image | default: site.og_image %}
+  {% if resolved_og_image and resolved_og_image != '' %}
+    {% unless resolved_og_image contains '://' %}
+      {% assign resolved_og_image = resolved_og_image | absolute_url %}
+    {% endunless %}
+    <meta property="og:image" content="{{ resolved_og_image }}">
   {% endif %}
   <meta property="og:locale" content="{{ site.lang }}">
 
   <!-- Twitter card -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="{% if resolved_og_image and resolved_og_image != '' %}summary_large_image{% else %}summary{% endif %}">
   <meta name="twitter:title" content="{% if page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
   <meta name="twitter:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or site.og_image %}
-    <meta name="twitter:image" content="{% if page.og_image %}{{ page.og_image }}{% else %}{{ site.og_image }}{% endif %}">
+  {% if resolved_og_image and resolved_og_image != '' %}
+    <meta name="twitter:image" content="{{ resolved_og_image }}">
   {% endif %}
   {% assign x_username = site.data.socials.x_username | default: site.x_username %}
   {% if x_username %}

@@ -27,15 +27,16 @@ $music-font: "Nunito Sans", "Noto Music", "Noto Sans Symbols 2", "Segoe UI Symbo
 }
 
 .music-key-btn {
+  position: relative;
   padding: 0.35rem 0.5rem;
   font-size: $type-size-small;
   font-weight: 600;
   border: 1px solid var(--global-divider-color);
-  background: var(--global-bg-color);
+  background-color: var(--global-bg-color);
   color: var(--global-text-color);
   cursor: pointer;
   transition:
-    background 0.15s,
+    background-color 0.15s,
     color 0.15s,
     border-color 0.15s;
   min-width: 2.4rem;
@@ -43,7 +44,7 @@ $music-font: "Nunito Sans", "Noto Music", "Noto Sans Symbols 2", "Segoe UI Symbo
   @include hover-tint;
 
   &:not(:first-child) {
-    border-left: none;
+    margin-left: -1px;
   }
 
   &:first-child {
@@ -55,9 +56,20 @@ $music-font: "Nunito Sans", "Noto Music", "Noto Sans Symbols 2", "Segoe UI Symbo
   }
 
   &.is-active {
-    background: var(--global-theme-color);
+    z-index: 1;
+    background-color: var(--global-theme-color);
     color: var(--music-on-accent, #fff);
     border-color: var(--global-theme-color);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: 2;
+    }
+  }
+
+  &:focus-visible {
+    z-index: 3;
   }
 }
 
@@ -200,14 +212,15 @@ $music-font: "Nunito Sans", "Noto Music", "Noto Sans Symbols 2", "Segoe UI Symbo
 }
 
 .music-toggle-btn {
+  position: relative;
   padding: 0.35rem 0.75rem;
   font-size: $type-size-small;
   border: 1px solid var(--global-divider-color);
-  background: var(--global-bg-color);
+  background-color: var(--global-bg-color);
   color: var(--global-text-color);
   cursor: pointer;
   transition:
-    background 0.15s,
+    background-color 0.15s,
     color 0.15s,
     border-color 0.15s;
   @include hover-tint;
@@ -221,12 +234,23 @@ $music-font: "Nunito Sans", "Noto Music", "Noto Sans Symbols 2", "Segoe UI Symbo
   }
 
   &:not(:first-child) {
-    border-left: none;
+    margin-left: -1px;
   }
 
   &.is-active {
-    background: var(--global-theme-color);
+    z-index: 1;
+    background-color: var(--global-theme-color);
     color: var(--music-on-accent, #fff);
     border-color: var(--global-theme-color);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: 2;
+    }
+  }
+
+  &:focus-visible {
+    z-index: 3;
   }
 }

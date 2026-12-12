@@ -3,6 +3,7 @@ layout: music
 title: Libertango study
 permalink: /music/libertango/
 description: 3+3+2 tango groove, Stradella bass map, and practice plan for bayan.
+og_image: /assets/img/music/libertango-og.png
 keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
 ---
 
