@@ -36,6 +36,8 @@ for (let tonic = 0; tonic < 12; tonic++) {
     const expectedRootPc = (tonic + spec.rootOffset) % 12;
     assert.equal(bar.rootPc, expectedRootPc, `Tonic ${tonic} bar ${bar.bar} root pitch class matches offset`);
     assert.equal(bar.chordPcs.length, 3, `Bar ${bar.bar} Stradella button plays 3 chord tones`);
+    assert.ok(bar.bassFinger >= 2 && bar.bassFinger <= 5, `Bar ${bar.bar} has valid Stradella bass finger`);
+    assert.ok(bar.chordFinger >= 2 && bar.chordFinger <= 5, `Bar ${bar.bar} has valid Stradella chord finger`);
 
     // Symmetrical diminished shortcuts must contain valid chord tones of the written diminished 7th.
     if (spec.suffix === "dim7") {
@@ -64,6 +66,15 @@ assert.equal(am[16].displayChord, "Gm6");
 assert.equal(am[18].displayChord, "Dm");
 assert.equal(am[22].displayChord, "C");
 assert.equal(am[23].displayChord, "E7");
+assert.equal(am[2].bassFinger, 4);
+assert.equal(am[2].chordFinger, 2);
+assert.equal(am[4].bassFinger, 2, "Dm6/A swaps tonic bass to index 2 to avoid crossing");
+assert.equal(am[4].chordFinger, 3);
+assert.equal(am[12].bassFinger, 5, "Fdim7 drops pinky 5 to b6 bass");
+assert.ok(D.describeTransition(am[1], am[2]).includes("Keep 4 planted on A"), "A1 pedal transition keeps 4 planted");
+assert.ok(D.describeTransition(am[3], am[4]).includes("Swap A bass 4"), "B7/A -> Dm6/A describes 4->2 bass swap");
+const dm = D.resolveSection("a1", 2);
+assert.ok(D.describeTransition(dm[1], dm[2]).includes("Keep 4 planted on D"), "Transposed transition names D bass");
 
 // Verify generated MusicXML drill (structure, beat totals, Stradella register split).
 const xml = D.generatePracticeMusicXml({ tonicPc: 9, sectionId: "a", bpm: 80 });

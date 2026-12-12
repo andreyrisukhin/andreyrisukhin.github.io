@@ -22,6 +22,13 @@
   assert(document.querySelector("#lib-active-detail").textContent.includes("Ad7"), "Bar 11 shows symmetrical Ad7 shortcut");
   assert(document.querySelectorAll("#lib-stradella-map .lib-btn.is-bass").length === 1, "One active bass button");
   assert(document.querySelectorAll("#lib-stradella-map .lib-btn.is-chord").length === 1, "One active chord button");
+  assert(document.querySelectorAll("#lib-stradella-map .lib-btn__finger-text").length === 2, "Finger badges render on active bass and chord");
+  assert(document.querySelector("#lib-transition-detail").textContent.includes("Next move"), "Next-bar transition guidance renders");
+  // Toggle fingering off and back on.
+  document.querySelector("#lib-fingering").click();
+  assert(document.querySelectorAll("#lib-stradella-map .lib-btn__finger-text").length === 0, "Fingering toggle hides finger badges");
+  document.querySelector("#lib-fingering").click();
+  assert(document.querySelectorAll("#lib-stradella-map .lib-btn__finger-text").length === 2, "Fingering toggle restores finger badges");
 
   // Transpose to D minor (tonic 2) and verify bar 1 becomes Dm.
   const dmBtn = keyBtns.find((b) => b.dataset.tonic === "2");

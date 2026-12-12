@@ -16,6 +16,7 @@
     grooveId: "ostinato",
     bpm: 76,
     clickOn: true,
+    fingeringOn: true,
     selectedBarIndex: 0,
   };
 
@@ -49,6 +50,7 @@
       if (typeof saved.grooveId === "string" && D.GROOVES[saved.grooveId]) state.grooveId = saved.grooveId;
       if (typeof saved.bpm === "number" && saved.bpm >= 45 && saved.bpm <= 160) state.bpm = Math.round(saved.bpm);
       if (typeof saved.clickOn === "boolean") state.clickOn = saved.clickOn;
+      if (typeof saved.fingeringOn === "boolean") state.fingeringOn = saved.fingeringOn;
     } catch (_) {
       /* ignore */
     }
@@ -64,6 +66,7 @@
           grooveId: state.grooveId,
           bpm: state.bpm,
           clickOn: state.clickOn,
+          fingeringOn: state.fingeringOn,
         })
       );
     } catch (_) {
@@ -419,7 +422,11 @@
         M.esc(b.displayChord) +
         "</span>" +
         '<span class="lib-bar__buttons">' +
-        M.esc(b.bassName + " + " + b.chordButtonLabel) +
+        M.esc(
+          state.fingeringOn
+            ? b.bassName + " (" + b.bassFinger + ") + " + b.chordButtonLabel + " (" + b.chordFinger + ")"
+            : b.bassName + " + " + b.chordButtonLabel
+        ) +
         "</span>" +
         '<span class="lib-bar__roman">' +
         M.esc(b.roman) +
@@ -429,7 +436,24 @@
     el.grid.innerHTML = html;
   }
 
-  function renderStradellaMap(activeBar) {
+  function findNextDistinctBar(bars, barIdx) {
+    if (!bars || bars.length < 2) return null;
+    var curr = bars[barIdx];
+    for (var step = 1; step < bars.length; step++) {
+      var cand = bars[(barIdx + step) % bars.length];
+      if (
+        cand.bassColDelta !== curr.bassColDelta ||
+        cand.bassRow !== curr.bassRow ||
+        cand.chordColDelta !== curr.chordColDelta ||
+        cand.chordQual !== curr.chordQual
+      ) {
+        return cand;
+      }
+    }
+    return null;
+  }
+
+  function renderStradellaMap(activeBar, nextBar) {
     var cols = D.stradellaColumns(state.tonicPc);
     var rows = [
       { id: "cb", label: "Counterbass" },
@@ -475,20 +499,32 @@
         var cx = padX + labelW + cIdx * colW + colW / 2;
         var isBassHit = activeBar.bassColDelta === col.delta && activeBar.bassRow === row.id;
         var isChordHit = activeBar.chordColDelta === col.delta && activeBar.chordQual === row.id;
+        var isNextBass = state.fingeringOn && nextBar && nextBar.bassColDelta === col.delta && nextBar.bassRow === row.id;
+        var isNextChord = state.fingeringOn && nextBar && nextBar.chordColDelta === col.delta && nextBar.chordQual === row.id;
         var isTonicHome = col.isTonic && row.id === "fund";
         var btnText = row.id === "cb" ? col.cbName : row.id === "fund" ? col.fundName : col.fundName + row.id;
 
         var cls = "lib-btn";
         if (isBassHit) cls += " is-bass";
         else if (isChordHit) cls += " is-chord";
+        else if (isNextBass || isNextChord) cls += " is-next";
         else if (isTonicHome) cls += " is-tonic";
 
         parts.push('<g class="' + cls + '">');
         parts.push('<rect x="' + (cx - 28) + '" y="' + (cy - 14) + '" width="56" height="28" />');
-        if (isTonicHome && !isBassHit) {
+        if (isTonicHome && !isBassHit && !isNextBass) {
           parts.push('<circle class="lib-btn__dimple" cx="' + (cx + 21) + '" cy="' + (cy - 8) + '" r="2.2" />');
         }
-        parts.push('<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' + M.esc(btnText) + "</text>");
+        var labelX = state.fingeringOn && (isBassHit || isChordHit || isNextBass || isNextChord) ? cx - 6 : cx;
+        parts.push('<text x="' + labelX + '" y="' + (cy + 4) + '" text-anchor="middle">' + M.esc(btnText) + "</text>");
+        if (state.fingeringOn && (isBassHit || isChordHit)) {
+          var fNum = isBassHit ? activeBar.bassFinger : activeBar.chordFinger;
+          parts.push('<rect class="lib-btn__finger-bg" x="' + (cx + 12) + '" y="' + (cy - 11) + '" width="13" height="14" />');
+          parts.push('<text class="lib-btn__finger-text" x="' + (cx + 18.5) + '" y="' + (cy - 0.5) + '" text-anchor="middle">' + fNum + "</text>");
+        } else if (state.fingeringOn && (isNextBass || isNextChord)) {
+          var nfNum = isNextBass ? nextBar.bassFinger : nextBar.chordFinger;
+          parts.push('<text class="lib-btn__next-finger" x="' + (cx + 19) + '" y="' + (cy - 1) + '" text-anchor="middle">' + nfNum + "</text>");
+        }
         parts.push("</g>");
       });
     });
@@ -496,6 +532,8 @@
     parts.push("</svg>");
     el.stradellaMap.innerHTML = parts.join("");
 
+    var bassSpec = state.fingeringOn ? activeBar.bassLabel + " [f." + activeBar.bassFinger + "]" : activeBar.bassLabel;
+    var chordSpec = state.fingeringOn ? activeBar.chordButtonLabel + " [f." + activeBar.chordFinger + "]" : activeBar.chordButtonLabel;
     el.activeDetail.innerHTML =
       "<strong>Bar " +
       activeBar.bar +
@@ -504,17 +542,37 @@
       "</strong> (" +
       M.esc(activeBar.roman) +
       "): Bass <code>" +
-      M.esc(activeBar.bassLabel) +
+      M.esc(bassSpec) +
       "</code> + Chord <code>" +
-      M.esc(activeBar.chordButtonLabel) +
+      M.esc(chordSpec) +
       "</code> \u00B7 Bellows: " +
       M.esc(activeBar.bellows) +
       ". " +
       M.esc(activeBar.tip);
+
+    if (el.transitionDetail) {
+      if (state.fingeringOn && nextBar) {
+        el.transitionDetail.hidden = false;
+        el.transitionDetail.innerHTML =
+          "<strong>Next move \u2192 Bar " +
+          nextBar.bar +
+          " (" +
+          M.esc(nextBar.displayChord) +
+          "):</strong> " +
+          M.esc(D.describeTransition(activeBar, nextBar));
+      } else {
+        el.transitionDetail.hidden = true;
+        el.transitionDetail.textContent = "";
+      }
+    }
+    if (el.legendNext) {
+      el.legendNext.hidden = !state.fingeringOn;
+    }
   }
 
   function updateLiveHighlights(bars, barIdx, slotIdx) {
     var activeBar = bars[barIdx] || bars[0];
+    var nextBar = findNextDistinctBar(bars, barIdx);
     var barBtns = el.grid.querySelectorAll(".lib-bar");
     barBtns.forEach(function (btn, idx) {
       btn.classList.toggle("is-selected", idx === barIdx);
@@ -527,7 +585,7 @@
       cell.classList.toggle("is-current", runtime.playing && s === slotIdx);
     });
 
-    if (activeBar) renderStradellaMap(activeBar);
+    if (activeBar) renderStradellaMap(activeBar, nextBar);
   }
 
   function updateTransportUI(loading) {
@@ -546,6 +604,10 @@
     }
     el.clickBtn.classList.toggle("is-active", state.clickOn);
     el.clickBtn.setAttribute("aria-pressed", state.clickOn ? "true" : "false");
+    if (el.fingeringBtn) {
+      el.fingeringBtn.classList.toggle("is-active", state.fingeringOn);
+      el.fingeringBtn.setAttribute("aria-pressed", state.fingeringOn ? "true" : "false");
+    }
     el.bpmSlider.value = String(state.bpm);
     el.bpmNumber.value = String(state.bpm);
     renderTempoMilestones();
@@ -648,6 +710,14 @@
       updateTransportUI();
     });
 
+    if (el.fingeringBtn) {
+      el.fingeringBtn.addEventListener("click", function () {
+        state.fingeringOn = !state.fingeringOn;
+        saveState();
+        renderAll();
+      });
+    }
+
     el.bpmSlider.addEventListener("input", function () {
       setBpm(el.bpmSlider.value);
     });
@@ -700,6 +770,7 @@
     el.grooves = document.getElementById("lib-grooves");
     el.playBtn = document.getElementById("lib-play");
     el.clickBtn = document.getElementById("lib-click");
+    el.fingeringBtn = document.getElementById("lib-fingering");
     el.bpmSlider = document.getElementById("lib-bpm-slider");
     el.bpmNumber = document.getElementById("lib-bpm-number");
     el.milestones = document.getElementById("lib-tempo-milestones");
@@ -707,6 +778,8 @@
     el.grid = document.getElementById("lib-grid");
     el.stradellaMap = document.getElementById("lib-stradella-map");
     el.activeDetail = document.getElementById("lib-active-detail");
+    el.transitionDetail = document.getElementById("lib-transition-detail");
+    el.legendNext = document.getElementById("lib-legend-next");
     el.downloadXml = document.getElementById("lib-download-xml");
     el.workbenchLink = document.getElementById("lib-workbench-link");
     el.status = document.getElementById("lib-status");

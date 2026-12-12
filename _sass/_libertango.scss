@@ -369,11 +369,59 @@
   font-weight: 700;
 }
 
+.lib-btn.is-next rect {
+  fill: var(--global-bg-color);
+  stroke: var(--global-theme-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.lib-btn.is-next text {
+  fill: var(--global-text-color);
+}
+
+.lib-btn .lib-btn__finger-bg {
+  fill: var(--global-bg-color);
+  stroke: var(--global-theme-color);
+  stroke-width: 1;
+}
+
+.lib-btn.is-bass .lib-btn__finger-bg {
+  fill: var(--global-hover-text-color);
+  stroke: none;
+}
+
+.lib-btn text.lib-btn__finger-text,
+.lib-btn.is-bass text.lib-btn__finger-text,
+.lib-btn.is-chord text.lib-btn__finger-text {
+  fill: var(--global-theme-color);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lib-btn text.lib-btn__next-finger,
+.lib-btn.is-next text.lib-btn__next-finger {
+  fill: var(--global-theme-color);
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .lib-active-detail {
   margin: 0.6rem 0 0;
   font-size: $type-size-small;
   line-height: 1.5;
   color: var(--global-text-color);
+}
+
+.lib-transition-detail {
+  margin: 0.3rem 0 0;
+  font-size: $type-size-small;
+  line-height: 1.5;
+  color: var(--global-text-color-light);
+
+  strong {
+    color: var(--global-text-color);
+  }
 }
 
 .lib-legend {
@@ -404,6 +452,11 @@
   &--chord {
     background: var(--global-code-bg-color);
     border-width: 2px;
+  }
+
+  &--next {
+    background: var(--global-bg-color);
+    border-style: dashed;
   }
 }
 

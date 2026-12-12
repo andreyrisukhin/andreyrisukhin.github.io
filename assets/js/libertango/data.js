@@ -1,4 +1,4 @@
-/* Libertango bayan study: harmonic form, Stradella geometry, and MusicXML left-hand drill generator. */
+/* Libertango bayan study: harmonic form, Stradella geometry, 4-3 bass fingering, and MusicXML left-hand drill generator. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -25,7 +25,6 @@
     5: -1,
   };
 
-  // Prefer sharp or flat spelling based on the circle-of-fifths column position.
   function fifthsPc(col) {
     return (((col * 7) % 12) + 12) % 12;
   }
@@ -36,13 +35,11 @@
   }
 
   function spellCounterbass(col) {
-    // Counterbass is a major third (+4 semitones = +4 fifths) above the column fundamental.
     var cbCol = col + 4;
     var pc = fifthsPc(cbCol);
     return cbCol <= -2 ? FLAT_NAMES[pc] : SHARP_NAMES[pc];
   }
 
-  // Spell any pitch class in the context of a minor tonic key.
   var MINOR_PREFERS_FLATS = { 0: true, 2: true, 3: true, 5: true, 7: true, 8: true, 10: true };
   function spellInMinorKey(pc, tonicPc, preferSharp) {
     var p = ((pc % 12) + 12) % 12;
@@ -51,7 +48,6 @@
     return MINOR_PREFERS_FLATS[((tonicPc % 12) + 12) % 12] ? FLAT_NAMES[p] : SHARP_NAMES[p];
   }
 
-  // Stradella chord button semitone intervals (matching _data/music/stradella_buttons.yml).
   var BUTTON_OFFSETS = {
     M: [0, 4, 7],
     m: [0, 3, 7],
@@ -59,14 +55,11 @@
     d7: [0, 3, 9],
   };
 
-  // 8-column Stradella window around the tonic column (inclusive).
   var WINDOW_MIN = -5;
   var WINDOW_MAX = 2;
 
+  // Standard 4-3 Stradella fingering (2 = index, 3 = middle, 4 = ring, 5 = pinky).
   // 24-bar harmonic structure of Libertango in semitone/fifths offsets from tonic minor.
-  // A1 (bars 1-8): pedal tonic bass with chromatic upper-voice pull.
-  // A2 (bars 9-16): chromatic descending bass (b7 -> #6 -> b6 -> 5).
-  // B  (bars 17-24): descending sequence through iv and III back to V7.
   var BARS = [
     // A1: Pedal bass (bars 1-8)
     {
@@ -80,8 +73,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Lock the 3+3+2 pulse on tonic bass and minor chord.",
+      tip: "Lock the 3+3+2 pulse on tonic bass (4) and minor chord (3).",
     },
     {
       bar: 2,
@@ -94,8 +89,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Keep bass staccato; prepare the reach two columns up for bar 3.",
+      tip: "Keep 4 planted on the tonic bass; poise index (2) two columns up for bar 3.",
     },
     {
       bar: 3,
@@ -108,8 +105,10 @@
       bassRow: "fund",
       chordColDelta: 2,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Hold the tonic bass pedal while reaching two columns up to the dominant-7 button.",
+      tip: "Anchor 4 on the tonic bass pedal while reaching 2 two columns up to the dominant-7 button.",
     },
     {
       bar: 4,
@@ -122,8 +121,10 @@
       bassRow: "fund",
       chordColDelta: 2,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Accent the raised 4th tension with the bellows, not harder finger strikes.",
+      tip: "Accent the raised 4th tension with the bellows; prepare to swap tonic bass to 2 for bar 5.",
     },
     {
       bar: 5,
@@ -136,8 +137,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "m",
+      bassFinger: 2,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Keep the tonic bass pedal and shift your chord finger one column down to iv minor.",
+      tip: "Index (2) takes the tonic bass pedal while middle (3) drops one column down to iv minor without crossing.",
     },
     {
       bar: 6,
@@ -150,8 +153,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "m",
+      bassFinger: 2,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Two adjacent columns (tonic bass + iv minor chord) keep the hand compact.",
+      tip: "Two adjacent columns keep the hand compact; roll back to 4+3 on tonic in bar 7.",
     },
     {
       bar: 7,
@@ -164,8 +169,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Close",
-      tip: "Return cleanly to tonic; set up the descending bass line in bar 9.",
+      tip: "Return cleanly to the 4+3 home grip; set up the descending bass line in bar 9.",
     },
     {
       bar: 8,
@@ -178,8 +185,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Close",
-      tip: "Finish the pedal phrase; shift bass two columns down on the downbeat of bar 9.",
+      tip: "Finish the pedal phrase; drop 4 two columns down on bar 9 while 2 takes the tonic minor chord.",
     },
 
     // A2: Chromatic descending bass (bars 9-16)
@@ -194,8 +203,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Bass steps down to \u266D7 (two columns below tonic); keep tonic minor chord button.",
+      tip: "Same 4+2 hand shape as bars 3\u20134, shifted two columns down: 4 on \u266D7 bass, 2 on tonic minor chord.",
     },
     {
       bar: 10,
@@ -208,8 +219,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Feel the bass drop toward the counterbass in bar 11.",
+      tip: "Feel 4 ready to step one column up and inward to the counterbass row in bar 11.",
     },
     {
       bar: 11,
@@ -223,8 +236,10 @@
       chordColDelta: 0,
       chordQual: "d7",
       preferSharpRoot: true,
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Counterbass above iv (one column below tonic) + tonic d7 button: symmetrical voicing, zero jump.",
+      tip: "Ring (4) steps inward onto the iv counterbass while index (2) slides outward onto the tonic d7 button.",
     },
     {
       bar: 12,
@@ -238,8 +253,10 @@
       chordColDelta: 0,
       chordQual: "d7",
       preferSharpRoot: true,
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Because diminished 7ths are symmetrical, the tonic-column d7 button matches \u266Fvi\u00B07 exactly.",
+      tip: "Symmetrical tonic d7 matches \u266Fvi\u00B07 with zero jump; prepare pinky (5) to drop down to \u266D6 bass.",
     },
     {
       bar: 13,
@@ -252,8 +269,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "d7",
+      bassFinger: 5,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Step bass down a half step to \u266D6; pair with the iv-column d7 button (same pitches as \u266DVI\u00B07).",
+      tip: "Pinky (5) reaches down to \u266D6 bass while index (2) drops one column to iv d7 (alt: 4 on \u266D6 + 2 on iv minor).",
     },
     {
       bar: 14,
@@ -266,8 +285,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "d7",
+      bassFinger: 5,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Alternative: press iv minor chord over \u266D6 bass for a warmer iv/\u266D6 color.",
+      tip: "Release beat 4 & lightly so the whole hand leaps cleanly up to the dominant column on bar 15.",
     },
     {
       bar: 15,
@@ -280,8 +301,10 @@
       bassRow: "fund",
       chordColDelta: 1,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Land squarely on the dominant column (one column above tonic) for V7.",
+      tip: "Land squarely on the dominant column with standard 4+2 dom7 grip (4 on V bass, 2 on V7).",
     },
     {
       bar: 16,
@@ -294,8 +317,10 @@
       bassRow: "fund",
       chordColDelta: 1,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Build intensity into the repeat of A1 or the Bridge.",
+      tip: "Build intensity; one single column slide down returns 4+3 to tonic in bar 1.",
     },
 
     // Bridge B: Sequence through iv and III (bars 17-24)
@@ -310,8 +335,10 @@
       bassRow: "fund",
       chordColDelta: -2,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Bridge shifts to a lyrical sequence toward iv; optional V-column d7 button adds the 6th.",
+      tip: "Standard 4+3 grip two columns below tonic; optional V-column d7 button adds the 6th.",
     },
     {
       bar: 18,
@@ -324,8 +351,10 @@
       bassRow: "fund",
       chordColDelta: 0,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Turn tonic into a dominant 7th to pull cleanly into iv minor.",
+      tip: "Shift two columns up to tonic with 4+2 dom7 grip to pull cleanly into iv minor.",
     },
     {
       bar: 19,
@@ -338,8 +367,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Close",
-      tip: "Arrive on iv minor; let the right-hand melody sing over a steady pulse.",
+      tip: "Slide one column down to iv minor with a relaxed 4+3 grip.",
     },
     {
       bar: 20,
@@ -352,8 +383,10 @@
       bassRow: "fund",
       chordColDelta: -1,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Close",
-      tip: "Hold steady through bar 20 before stepping down a whole step.",
+      tip: "Hold steady through bar 20 before shifting down three columns to \u266D6 in bar 21.",
     },
     {
       bar: 21,
@@ -366,8 +399,10 @@
       bassRow: "fund",
       chordColDelta: -4,
       chordQual: "m",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Open",
-      tip: "Repeat the same minor-6 to dominant sequence one whole step lower.",
+      tip: "Same 4+3 grip shifted down to \u266D6; keep the wrist loose on the slide.",
     },
     {
       bar: 22,
@@ -380,8 +415,10 @@
       bassRow: "fund",
       chordColDelta: -2,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Open",
-      tip: "Dominant 7th resolving into the relative major (III).",
+      tip: "Slide two columns up into 4+2 dom7 resolving cleanly down one column to III.",
     },
     {
       bar: 23,
@@ -394,8 +431,10 @@
       bassRow: "fund",
       chordColDelta: -3,
       chordQual: "M",
+      bassFinger: 4,
+      chordFinger: 3,
       bellows: "Close",
-      tip: "Brief major arrival on III before turning back to minor.",
+      tip: "Drop one column down to III major (4+3), then spot the dominant column early for bar 24.",
     },
     {
       bar: 24,
@@ -408,8 +447,10 @@
       bassRow: "fund",
       chordColDelta: 1,
       chordQual: "7",
+      bassFinger: 4,
+      chordFinger: 2,
       bellows: "Close",
-      tip: "Strong dominant turnaround back into A1.",
+      tip: "Strong 4+2 dominant turnaround; slide one column down into bar 1.",
     },
   ];
 
@@ -437,7 +478,6 @@
     ostinato: {
       id: "ostinato",
       label: "3+3+2 Tango",
-      // Each slot: "B" = bass, "C" = chord, "BC" = both, "" = rest
       slots: ["B", "C", "C", "B", "C", "C", "B", "C"],
     },
     marcato: {
@@ -485,10 +525,12 @@
       bassCol: bassCol,
       bassColDelta: barSpec.bassColDelta,
       bassRow: barSpec.bassRow,
+      bassFinger: barSpec.bassFinger,
       chordRootPc: chordRootPc,
       chordCol: chordCol,
       chordColDelta: barSpec.chordColDelta,
       chordQual: barSpec.chordQual,
+      chordFinger: barSpec.chordFinger,
       chordButtonLabel: chordButtonLabel,
       chordPcs: chordPcs,
       bellows: barSpec.bellows,
@@ -506,6 +548,155 @@
     }).map(function (b) {
       return resolveBar(b, tonicPc);
     });
+  }
+
+  function colStepsText(diff) {
+    var abs = Math.abs(diff);
+    if (abs === 0) return "same column";
+    var dir = diff > 0 ? "up" : "down";
+    return abs + (abs === 1 ? " col " : " cols ") + dir;
+  }
+
+  // Describe the ergonomic Stradella finger transition from currBar to nextBar in any key.
+  function describeTransition(currBar, nextBar) {
+    if (!currBar || !nextBar) return "";
+    var sameBass = currBar.bassColDelta === nextBar.bassColDelta && currBar.bassRow === nextBar.bassRow;
+    var sameChord = currBar.chordColDelta === nextBar.chordColDelta && currBar.chordQual === nextBar.chordQual;
+    if (sameBass && sameChord) {
+      return (
+        "Hold " +
+        currBar.bassFinger +
+        " on " +
+        currBar.bassName +
+        " + " +
+        currBar.chordFinger +
+        " on " +
+        currBar.chordButtonLabel +
+        " through bar " +
+        nextBar.bar +
+        "."
+      );
+    }
+
+    var bassDiff = nextBar.bassColDelta - currBar.bassColDelta;
+    var chordDiff = nextBar.chordColDelta - currBar.chordColDelta;
+
+    // Pedal bass stays on the exact same button (A1 bars 1-8).
+    if (sameBass) {
+      if (currBar.bassFinger === nextBar.bassFinger) {
+        return (
+          "Keep " +
+          currBar.bassFinger +
+          " planted on " +
+          currBar.bassName +
+          " bass; move finger " +
+          nextBar.chordFinger +
+          " (" +
+          colStepsText(chordDiff) +
+          ") to " +
+          nextBar.chordButtonLabel +
+          "."
+        );
+      }
+      return (
+        "Swap " +
+        currBar.bassName +
+        " bass " +
+        currBar.bassFinger +
+        " \u2192 " +
+        nextBar.bassFinger +
+        " and place finger " +
+        nextBar.chordFinger +
+        " on " +
+        nextBar.chordButtonLabel +
+        " (" +
+        colStepsText(chordDiff) +
+        ", no finger crossing)."
+      );
+    }
+
+    // Chord button stays identical while bass moves (e.g. bar 8 Am -> bar 9 Am7/G).
+    if (sameChord) {
+      return (
+        "Drop finger " +
+        nextBar.bassFinger +
+        " (" +
+        colStepsText(bassDiff) +
+        ") to " +
+        nextBar.bassName +
+        " bass while finger " +
+        nextBar.chordFinger +
+        " takes " +
+        nextBar.chordButtonLabel +
+        " (same 4\u20132 shape as bar 3)."
+      );
+    }
+
+    // Counterbass entry (e.g. bar 10 Am7/G -> bar 11 F#dim7).
+    if (nextBar.bassRow === "cb" && currBar.chordColDelta === nextBar.chordColDelta) {
+      return (
+        "Step finger " +
+        nextBar.bassFinger +
+        " (" +
+        colStepsText(bassDiff) +
+        ") inward to " +
+        nextBar.bassLabel +
+        "; slide finger " +
+        nextBar.chordFinger +
+        " outward from " +
+        currBar.chordButtonLabel +
+        " to " +
+        nextBar.chordButtonLabel +
+        " in the same column."
+      );
+    }
+
+    // Big leap (>= 4 columns, e.g. bar 14 Fdim7 -> bar 15 E7 or bar 23 C -> bar 24 E7).
+    if (Math.abs(bassDiff) >= 4) {
+      return (
+        "Release beat 4 & early and shift the whole hand " +
+        colStepsText(bassDiff) +
+        " to " +
+        nextBar.bassName +
+        " (" +
+        nextBar.bassFinger +
+        ") + " +
+        nextBar.chordButtonLabel +
+        " (" +
+        nextBar.chordFinger +
+        ")."
+      );
+    }
+
+    // Stretched drop into bar 13 (Fdim7: pinky 5 on b6 bass + index 2 on iv d7).
+    if (nextBar.bassFinger === 5) {
+      return (
+        "Reach pinky (5) " +
+        colStepsText(bassDiff) +
+        " to " +
+        nextBar.bassName +
+        " bass and drop index (2) " +
+        colStepsText(chordDiff) +
+        " to " +
+        nextBar.chordButtonLabel +
+        "."
+      );
+    }
+
+    // General smooth column slide.
+    return (
+      "Slide " +
+      colStepsText(bassDiff) +
+      ": " +
+      nextBar.bassFinger +
+      " onto " +
+      nextBar.bassLabel +
+      ", " +
+      nextBar.chordFinger +
+      " onto " +
+      nextBar.chordButtonLabel +
+      "."
+    );
   }
 
   function stradellaColumns(tonicPc) {
@@ -527,7 +718,6 @@
     return cols;
   }
 
-  // Convert pitch class to MusicXML step/alter in sharp or flat spelling.
   var SHARP_XML = [
     ["C", 0],
     ["C", 1],
@@ -557,23 +747,20 @@
     ["B", 0],
   ];
 
-  // Key signature fifths for minor keys (relative major fifths: tonic + 3 semitones).
   var MINOR_KEY_FIFTHS = {
-    9: 0, // A minor
-    4: 1, // E minor
-    11: 2, // B minor
-    6: 3, // F# minor
-    1: 4, // C# minor
-    8: -4, // Ab / G# minor -> -4 or 5; prefer 5 (G#m) or -4 (Abm); let's use 5 or -5? Actually use -4? Wait: Ab minor is -7, G# minor is +5!
-    3: -6, // Eb minor (-6)
-    10: -5, // Bb minor (-5)
-    5: -4, // F minor (-4)
-    0: -3, // C minor (-3)
-    7: -2, // G minor (-2)
-    2: -1, // D minor (-1)
+    9: 0,
+    4: 1,
+    11: 2,
+    6: 3,
+    1: 4,
+    8: 5,
+    3: -6,
+    10: -5,
+    5: -4,
+    0: -3,
+    7: -2,
+    2: -1,
   };
-  // Correct G# minor = +5 fifths (5 sharps).
-  MINOR_KEY_FIFTHS[8] = 5;
 
   function pcToXmlPitch(pc, octave, useFlats) {
     var p = ((pc % 12) + 12) % 12;
@@ -582,15 +769,13 @@
     return "<pitch><step>" + pair[0] + "</step>" + alterXml + "<octave>" + octave + "</octave></pitch>";
   }
 
-  // Place Stradella bass note below D3 (MIDI 50): octave 2 (C2..B2 = MIDI 36..47), always < 50.
-  // Place Stradella chord-button note at or above D3 (MIDI 50): D3..B3 (50..59) or C4..C#4 (60..61).
   function stradellaBassOctave() {
     return 2;
   }
 
   function stradellaChordOctave(pc) {
     var p = ((pc % 12) + 12) % 12;
-    return p >= 2 ? 3 : 4; // D3 (50) .. B3 (59), C4 (60), C#4/Db4 (61)
+    return p >= 2 ? 3 : 4;
   }
 
   function stradellaWord(chordRootPc, qual, useFlats) {
@@ -610,9 +795,6 @@
     });
   }
 
-  // Generate a beat-validated MusicXML 4.0 left-hand 3+3+2 Stradella study (no copyrighted melody).
-  // Upper staff: rhythmic 3+3+2 tonic/fifth guide pulses + bellows cues.
-  // Lower staff: Stradella bass (< D3) and chord buttons (>= D3) with chord cues.
   function generatePracticeMusicXml(options) {
     var opts = options || {};
     var tonicPc = opts.tonicPc == null ? 9 : ((opts.tonicPc % 12) + 12) % 12;
@@ -623,7 +805,6 @@
     var useFlats = fifths < 0;
     var tonicName = spellInMinorKey(tonicPc, tonicPc);
 
-    // 2 divisions per quarter note -> 8 divisions per 4/4 measure (each eighth note = duration 1).
     var lines = [];
     lines.push('<?xml version="1.0" encoding="UTF-8"?>');
     lines.push('<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">');
@@ -664,7 +845,6 @@
         lines.push("      </direction>");
       }
 
-      // Bellows cue when direction changes.
       if (b.bellows !== prevBellows) {
         prevBellows = b.bellows;
         lines.push('      <direction placement="above">');
@@ -673,10 +853,7 @@
         lines.push("      </direction>");
       }
 
-      // Upper staff (voice 1, staff 1): neutral 3+3+2 rhythmic guide on chord root (3 eighth + 3 eighth + 2 eighth = 8).
-      var guideOct = b.chordRootPc >= 9 ? 4 : 4;
-      var guidePitch = pcToXmlPitch(b.chordRootPc, guideOct, useFlats);
-      // 3 eighths (dotted quarter, dur=3) + 3 eighths (dotted quarter, dur=3) + 2 eighths (quarter, dur=2) = 8!
+      var guidePitch = pcToXmlPitch(b.chordRootPc, 4, useFlats);
       var rhPattern = [
         { dur: 3, type: "quarter", dot: true },
         { dur: 3, type: "quarter", dot: true },
@@ -696,7 +873,6 @@
 
       lines.push("      <backup><duration>8</duration></backup>");
 
-      // Lower staff (voice 5, staff 2): Stradella 3+3+2 ostinato (B c c | B c c | B c), 8 eighth notes = duration 8.
       var cWord = stradellaWord(b.chordRootPc, b.chordQual, useFlats);
       var bassPitch = pcToXmlPitch(b.bassPc, stradellaBassOctave(), useFlats);
       var chordPitch = pcToXmlPitch(b.chordRootPc, stradellaChordOctave(b.chordRootPc), useFlats);
@@ -749,6 +925,7 @@
     spellInMinorKey: spellInMinorKey,
     resolveBar: resolveBar,
     resolveSection: resolveSection,
+    describeTransition: describeTransition,
     stradellaColumns: stradellaColumns,
     generatePracticeMusicXml: generatePracticeMusicXml,
   };

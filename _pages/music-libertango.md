@@ -14,6 +14,7 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
     <div class="lib-control-row">
       <button type="button" id="lib-play" class="lib-play-btn" aria-pressed="false">&#9654; Play</button>
       <button type="button" id="lib-click" class="lib-toggle-pill is-active" aria-pressed="true">3+3+2 click</button>
+      <button type="button" id="lib-fingering" class="lib-toggle-pill is-active" aria-pressed="true">Fingering (4–3)</button>
       <label class="lib-bpm-group" for="lib-bpm-number">
         BPM
         <input type="range" id="lib-bpm-slider" class="lib-bpm-slider" min="45" max="160" value="76" aria-label="Tempo slider" />
@@ -39,9 +40,11 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
     <p class="lib-section-label">Stradella left-hand map</p>
     <div class="lib-stradella-scroll" id="lib-stradella-map"></div>
     <p class="lib-active-detail" id="lib-active-detail"></p>
+    <p class="lib-transition-detail" id="lib-transition-detail"></p>
     <div class="lib-legend" aria-hidden="true">
       <span class="lib-legend__item"><span class="lib-legend__swatch lib-legend__swatch--bass"></span>Bass button</span>
       <span class="lib-legend__item"><span class="lib-legend__swatch lib-legend__swatch--chord"></span>Chord button</span>
+      <span class="lib-legend__item" id="lib-legend-next"><span class="lib-legend__swatch lib-legend__swatch--next"></span>Next bar target (2=index, 3=middle, 4=ring, 5=pinky)</span>
     </div>
   </div>
 
@@ -57,10 +60,11 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
     <h3>1. Own the 3+3+2 accent first</h3>
     <p>Switch the accompaniment to <strong>Pulse only</strong> at 60 BPM and tap or play a single A-minor chord on the three accents: beat 1, the “and” of 2, and beat 4. Give each accent a small bellows push instead of striking the buttons harder.</p>
 
-    <h3>2. Left-hand shortcuts on Stradella</h3>
+    <h3>2. Left-hand fingering (4–3 baseline) &amp; transitions</h3>
+    <p>Suggested badges use standard <strong>4–3 Stradella fingering</strong> (<code>2</code> = index, <code>3</code> = middle, <code>4</code> = ring, <code>5</code> = pinky). Treat them as a starting baseline—if you play <strong>3–2</strong> fingering, shift most pairs down by one finger (<code>4+3 → 3+2</code>), or toggle <strong>Fingering (4–3)</strong> off to work out your own.</p>
     <ul>
-      <li><strong>Bars 1–8 (pedal bass):</strong> anchor your ring or middle finger on the <code>A</code> bass button while the chord finger visits <code>Am</code>, reaches two columns up to <code>B7</code>, and drops one column down to <code>Dm</code>.</li>
-      <li><strong>Bars 9–16 (chromatic descent):</strong> step down <code>A → G → F♯ → F → E</code>. Play <code>F♯</code> on the counterbass row above <code>D</code> together with the <code>Ad7</code> button (symmetrical with F♯°7, so your hand never jumps). For <code>F°7</code>, pair <code>F</code> bass with <code>Dd7</code> (symmetrical with F°7) or <code>Dm</code> for a warmer <code>Dm/F</code> color.</li>
+      <li><strong>Bars 1–8 (pedal pivot):</strong> start <code>A (4) + Am (3)</code>; keep <code>4</code> planted on <code>A</code> and reach <code>2</code> two columns up to <code>B7</code>; then swap <code>A</code> bass <code>4 → 2</code> and drop <code>3</code> onto <code>Dm</code> (one column down, zero finger crossing), rolling back to <code>4+3</code> on bar 7.</li>
+      <li><strong>Bars 9–16 (chromatic descent):</strong> bar 9 <code>G (4) + Am (2)</code> uses the exact same hand shape as bar 3 shifted two columns down. On bar 11, step <code>4</code> inward to <code>F♯</code> counterbass (above <code>D</code>) while <code>2</code> slides outward onto symmetrical <code>Ad7</code>. On bar 13, reach <code>5</code> down to <code>F</code> + <code>2</code> on <code>Dd7</code> (or <code>4</code> on <code>F</code> + <code>2</code> on <code>Dm</code> for a smaller stretch), then jump cleanly as one unit to <code>E (4) + E7 (2)</code> on bar 15.</li>
       <li><strong>Free bass (vyborny):</strong> play the falling bass line in octaves or staccato single notes with dry articulation, then fill the inner 3+3+2 stabs in the right hand.</li>
     </ul>
 
@@ -96,5 +100,5 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/tactus/audio.js?v=1' | relative_url }}"></script>
 <script src="{{ '/assets/js/vendor/soundfont-player.min.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/libertango/data.js?v=1' | relative_url }}"></script>
-<script src="{{ '/assets/js/libertango/main.js?v=1' | relative_url }}"></script>
+<script src="{{ '/assets/js/libertango/data.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/libertango/main.js?v=2' | relative_url }}"></script>
