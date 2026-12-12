@@ -83,7 +83,8 @@
   // ── Audio via shared Tactus engine ──
 
   function ensureAudio() {
-    return window.Tactus.audio.context();
+    var audio = window.Tactus && window.Tactus.audio;
+    return audio.unlock ? audio.unlock() : audio.context();
   }
 
   function loadAccordion() {
@@ -94,14 +95,24 @@
       runtime.accordionFailed = true;
       return Promise.resolve(null);
     }
+    var settled = false;
+    var timeoutId = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      runtime.accordionLoading = null;
+    }, 12000);
     runtime.accordionLoading = window.Tactus.audio
       .soundfont("accordion")
       .then(function (inst) {
+        clearTimeout(timeoutId);
+        settled = true;
         runtime.accordion = inst;
         runtime.accordionLoading = null;
         return inst;
       })
       .catch(function () {
+        clearTimeout(timeoutId);
+        settled = true;
         runtime.accordionFailed = true;
         runtime.accordionLoading = null;
         return null;
@@ -195,7 +206,7 @@
 
   function playStep(bar, slotIdx) {
     var ctx = ensureAudio();
-    var now = ctx.currentTime + 0.012;
+    var now = Math.max(ctx.currentTime || 0, 0) + 0.025;
     var eighthSec = 30 / state.bpm;
     var slotMeta = D.RHYTHM_SLOTS[slotIdx];
     var groove = D.GROOVES[state.grooveId] || D.GROOVES.island;
@@ -224,7 +235,8 @@
 
   function auditionBar(bar) {
     var ctx = ensureAudio();
-    var now = ctx.currentTime + 0.01;
+    if (!runtime.accordion && !runtime.accordionFailed) loadAccordion();
+    var now = Math.max(ctx.currentTime || 0, 0) + 0.02;
     playAccordionNote(bassMidi(bar.bassPc), now, 0.3, 0.13);
     chordMidis(bar.chordPcs).forEach(function (midi) {
       playAccordionNote(midi, now + 0.08, 0.28, 0.075);
@@ -233,28 +245,24 @@
 
   function startPlayback() {
     if (runtime.playing) return;
+    // Unlock Web Audio synchronously inside the tap gesture (required on iOS Safari)
+    // and start immediately with the built-in reed synth while the accordion soundfont
+    // warms up in the background—never blocking or disabling Play on slow/mobile networks.
     ensureAudio();
-    runtime.pendingStart = true;
-
-    var begin = function () {
-      if (!runtime.pendingStart) return;
-      runtime.pendingStart = false;
-      var bars = currentBars();
-      clampSelectedBar(bars);
-      runtime.playing = true;
-      runtime.barIdx = state.selectedBarIndex;
-      runtime.slotIdx = 0;
-      updateTransportUI();
-      tick();
-      scheduleTimer();
-    };
-
-    if (runtime.accordion || runtime.accordionFailed || !window.Soundfont) {
-      begin();
-      return;
+    if (window.Tactus && window.Tactus.audio && typeof window.Tactus.audio.resume === "function") {
+      window.Tactus.audio.resume().catch(function () {});
     }
-    updateTransportUI(true);
-    loadAccordion().then(begin);
+    if (!runtime.accordion && !runtime.accordionFailed) loadAccordion();
+
+    runtime.pendingStart = false;
+    var bars = currentBars();
+    clampSelectedBar(bars);
+    runtime.playing = true;
+    runtime.barIdx = state.selectedBarIndex;
+    runtime.slotIdx = 0;
+    updateTransportUI();
+    tick();
+    scheduleTimer();
   }
 
   function scheduleTimer() {

@@ -99,7 +99,7 @@ keywords: steven universe, we are the crystal gems, rebecca sugar, bayan, accord
 <noscript><p>Interactive audio, Stradella button highlighting, and transposition require JavaScript. Try the <a href="/music/stradella/">Stradella reference</a> for a static guide.</p></noscript>
 
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/tactus/audio.js?v=1' | relative_url }}"></script>
+<script src="{{ '/assets/js/tactus/audio.js?v=2' | relative_url }}"></script>
 <script src="{{ '/assets/js/vendor/soundfont-player.min.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/steven-universe/data.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/steven-universe/main.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/steven-universe/main.js?v=2' | relative_url }}"></script>

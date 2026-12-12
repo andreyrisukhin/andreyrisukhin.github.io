@@ -70,6 +70,7 @@
   padding: 0.5rem 1rem;
   font-size: $type-size-body;
   font-weight: 700;
+  touch-action: manipulation;
   @include button-primary;
 }
 
@@ -77,6 +78,7 @@
   min-height: 44px;
   padding: 0.45rem 0.75rem;
   font-size: $type-size-small;
+  touch-action: manipulation;
   @include button-base;
   border: 1px solid var(--global-divider-color);
   background-color: var(--global-bg-color);

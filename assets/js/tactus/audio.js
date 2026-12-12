@@ -25,11 +25,18 @@
     sample: -13.5,
   };
 
+  // 1-sample silent PCM WAV used on older iOS Safari (pre-audioSession) to
+  // switch the hardware audio session from "ambient" (silenced by the mute
+  // switch) to "playback" when triggered inside a user gesture.
+  const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
   let ctx = null;
   let master = null;
   let limiter = null;
   let buses = {};
   let volume = 1;
+  let htmlAudioUnlocked = false;
+  let silentAudioEl = null;
   const soundfonts = new Map();
 
   const dbToGain = (db) => Math.pow(10, db / 20);
@@ -52,8 +59,62 @@
     return ctx;
   }
 
+  function setPlaybackAudioSession() {
+    // iOS 17+ Safari exposes navigator.audioSession; "playback" lets Web Audio
+    // sound through speakers even when the iPhone hardware mute switch is on.
+    try {
+      if (root.navigator && root.navigator.audioSession && root.navigator.audioSession.type !== "playback") {
+        root.navigator.audioSession.type = "playback";
+        return;
+      }
+    } catch (_) {
+      /* ignore unsupported values */
+    }
+    // Fallback for iOS 16 and earlier: play a silent <audio playsinline> element
+    // once during a user gesture to enter the iOS playback audio session.
+    if (htmlAudioUnlocked || !root.document || typeof root.document.createElement !== "function") return;
+    try {
+      if (!silentAudioEl) {
+        silentAudioEl = root.document.createElement("audio");
+        silentAudioEl.setAttribute("playsinline", "");
+        silentAudioEl.setAttribute("webkit-playsinline", "");
+        silentAudioEl.preload = "auto";
+        silentAudioEl.src = SILENT_WAV_URI;
+      }
+      if (typeof silentAudioEl.play === "function") {
+        const played = silentAudioEl.play();
+        if (played && typeof played.then === "function") {
+          played
+            .then(() => {
+              htmlAudioUnlocked = true;
+            })
+            .catch(() => {});
+        } else {
+          htmlAudioUnlocked = true;
+        }
+      }
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function primeWebKitBuffer(context) {
+    if (!context || context.state === "running" || context.state === "closed") return;
+    if (typeof context.createBuffer !== "function" || typeof context.createBufferSource !== "function") return;
+    try {
+      const buffer = context.createBuffer(1, 1, 22050);
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      source.start(0);
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
   function resumeQuietly(context) {
-    if (context.state !== "suspended") return;
+    // Handle both standard "suspended" and iOS Safari's non-standard "interrupted" state.
+    if (context.state === "running" || context.state === "closed") return;
     const resumed = context.resume();
     if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
   }
@@ -67,8 +128,15 @@
       if (!Context) throw new Error("Web Audio is unavailable in this browser.");
       build(new Context());
     }
+    setPlaybackAudioSession();
+    primeWebKitBuffer(ctx);
     resumeQuietly(ctx);
     return ctx;
+  }
+
+  // Explicit user-gesture unlock alias for iOS Safari / WebKit callers.
+  function unlock() {
+    return context();
   }
 
   function resume() {
@@ -231,6 +299,7 @@
 
   return {
     context,
+    unlock,
     resume,
     output,
     soundfont,

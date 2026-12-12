@@ -187,6 +187,51 @@ const targetOf = (links, from) => links.filter(([a]) => a === from).map(([, b]) 
     assert.equal(stopped, 1);
   });
 
+  await check("iOS Safari interrupted contexts resume and playback audioSession is requested", () => {
+    const t = load();
+    let bufferStarts = 0;
+    t.root.navigator = { audioSession: { type: "ambient" } };
+    const ctx = t.audio.context();
+    assert.equal(t.root.navigator.audioSession.type, "playback", "sets iOS 17+ audioSession to playback");
+    ctx.createBuffer = () => ({});
+    ctx.createBufferSource = () => ({
+      connect() {},
+      start() {
+        bufferStarts++;
+      },
+    });
+    // Simulate iOS Safari background interruption.
+    ctx.state = "interrupted";
+    const before = ctx.resumes;
+    t.audio.unlock();
+    assert.equal(ctx.resumes, before + 1, "interrupted context is resumed on unlock");
+    assert.equal(ctx.state, "running");
+    assert.equal(bufferStarts, 1, "primes a silent WebKit buffer while not running");
+  });
+
+  await check("Older iOS fallback triggers a silent playsinline audio element once", () => {
+    const t = load();
+    let plays = 0;
+    const attrs = {};
+    t.root.document = {
+      createElement(tag) {
+        assert.equal(tag, "audio");
+        return {
+          setAttribute(k, v) {
+            attrs[k] = v;
+          },
+          play() {
+            plays++;
+            return Promise.resolve();
+          },
+        };
+      },
+    };
+    t.audio.unlock();
+    assert.equal(plays, 1, "plays silent WAV inside user gesture");
+    assert.ok("playsinline" in attrs, "marks audio element playsinline for iOS");
+  });
+
   await check("CommonJS export works without a window", () => {
     const sandbox = { module: { exports: {} } };
     vm.runInNewContext(source, sandbox);

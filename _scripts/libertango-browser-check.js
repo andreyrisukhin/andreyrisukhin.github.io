@@ -50,8 +50,15 @@
   assert(!missingBorder, "All buttons retain 4-sided borders");
 
   // Touch target size check on primary play button.
-  const playRect = document.querySelector("#lib-play").getBoundingClientRect();
+  const playBtn = document.querySelector("#lib-play");
+  const playRect = playBtn.getBoundingClientRect();
   assert(playRect.height >= 44, "Play button meets 44px touch target");
+
+  // Play must start immediately inside the tap gesture without disabling Play on soundfont download.
+  playBtn.click();
+  assert(playBtn.getAttribute("aria-pressed") === "true" && !playBtn.disabled, "Play starts immediately without blocking");
+  playBtn.click();
+  assert(playBtn.getAttribute("aria-pressed") === "false", "Stop returns Play button to idle");
 
   return { checks, width: innerWidth, result: "passed" };
 })();

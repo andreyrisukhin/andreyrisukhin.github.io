@@ -98,7 +98,7 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
 
 <script src="{{ '/assets/js/vendor/tonal.min.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/tactus/audio.js?v=1' | relative_url }}"></script>
+<script src="{{ '/assets/js/tactus/audio.js?v=2' | relative_url }}"></script>
 <script src="{{ '/assets/js/vendor/soundfont-player.min.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/libertango/data.js?v=2' | relative_url }}"></script>
-<script src="{{ '/assets/js/libertango/main.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/libertango/main.js?v=3' | relative_url }}"></script>

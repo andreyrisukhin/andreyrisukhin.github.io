@@ -86,5 +86,5 @@ keywords: B-system bayan, accordion keyboard, note block sounds
 <noscript><p>This interactive tool requires JavaScript.</p></noscript>
 
 <script src="{{ '/assets/js/music/bayan-keyboard.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/tactus/audio.js?v=1' | relative_url }}"></script>
+<script src="{{ '/assets/js/tactus/audio.js?v=2' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/bayan-simulator.js?v=5' | relative_url }}"></script>
