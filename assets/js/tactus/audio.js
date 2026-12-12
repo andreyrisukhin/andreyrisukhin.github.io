@@ -96,17 +96,51 @@
   // Resolves to a soundfont-player instrument wired to the soundfont bus.
   // Loads are shared per page; a failed load is forgotten so a later call
   // can retry once the network is back.
+  let soundfontScriptPromise = null;
+
+  function ensureSoundfontPlayer() {
+    if (root.Soundfont) return Promise.resolve(root.Soundfont);
+    if (!root.document) return Promise.reject(new Error("Soundfont player is not loaded."));
+    if (soundfontScriptPromise) return soundfontScriptPromise;
+    soundfontScriptPromise = new Promise((resolve, reject) => {
+      const script = root.document.createElement("script");
+      script.src = "/assets/js/vendor/soundfont-player.min.js";
+      script.onload = () => {
+        if (root.Soundfont) resolve(root.Soundfont);
+        else reject(new Error("Soundfont player is not loaded."));
+      };
+      script.onerror = () => reject(new Error("Soundfont player could not be loaded."));
+      root.document.head.appendChild(script);
+    }).catch((error) => {
+      soundfontScriptPromise = null;
+      throw error;
+    });
+    return soundfontScriptPromise;
+  }
+
   function soundfont(name, options) {
     const bank = (options && options.soundfont) || "MusyngKite";
     const key = bank + "/" + name;
     if (soundfonts.has(key)) return soundfonts.get(key);
-    const Soundfont = root.Soundfont;
-    if (!Soundfont) return Promise.reject(new Error("Soundfont player is not loaded."));
+    const startWith = (Soundfont) => {
+      let loading;
+      try {
+        loading = Promise.resolve(Soundfont.instrument(context(), name, { soundfont: bank, destination: output("soundfont") }));
+      } catch (error) {
+        return Promise.reject(error);
+      }
+      return loading;
+    };
     let loading;
-    try {
-      loading = Promise.resolve(Soundfont.instrument(context(), name, { soundfont: bank, destination: output("soundfont") }));
-    } catch (error) {
-      return Promise.reject(error);
+    if (root.Soundfont) {
+      loading = startWith(root.Soundfont);
+    } else if (!root.document) {
+      return Promise.reject(new Error("Soundfont player is not loaded."));
+    } else {
+      // Create/resume AudioContext synchronously inside the user gesture before awaiting script load.
+      const audioCtx = context();
+      const dest = output("soundfont");
+      loading = ensureSoundfontPlayer().then((Soundfont) => Soundfont.instrument(audioCtx, name, { soundfont: bank, destination: dest }));
     }
     soundfonts.set(key, loading);
     loading.catch(() => {

@@ -8,7 +8,7 @@
     grid-template-columns: repeat(4, minmax(136px, 1fr));
     gap: 12px;
     min-width: 580px;
-    padding: 4px;
+    padding: 0;
     align-items: stretch;
   }
   .chord-grid-cell {
@@ -64,7 +64,7 @@
   }
   .grid-edit {
     position: absolute;
-    bottom: 2px;
+    bottom: 0;
     right: 4px;
     min-height: 36px;
     min-width: 44px;

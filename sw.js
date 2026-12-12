@@ -62,10 +62,12 @@ const PRECACHE_URLS = [
   '/assets/js/theme.js',
   '/assets/js/creative-paper.js',
   '/assets/js/vanilla-back-to-top.min.js',
+  '/assets/js/vendor/jquery.min.js',
   '/assets/js/bootstrap.bundle.min.js',
   '/assets/css/bootstrap.min.css',
 
   '/assets/js/music/common.js',
+  '/assets/js/music/quick-chord.js',
   '/assets/js/music/bayan-keyboard.js',
   '/assets/js/tactus/audio.js',
   '/assets/js/music/chord-name.js',

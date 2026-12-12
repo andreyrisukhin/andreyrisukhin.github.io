@@ -997,11 +997,32 @@
     var ta = document.getElementById("wb-abc");
     ta.value = text || "C E G c | d2 B2 | c4";
     function draw() {
+      var target = document.getElementById("wb-abc-render");
+      if (!target) return;
+      if (typeof window.ABCJS === "undefined") {
+        target.textContent = "Loading notation renderer…";
+        var src = root.dataset.abcjsUrl || "/assets/js/vendor/abcjs-basic-min.js";
+        if (!window.__abcjsLoading) {
+          window.__abcjsLoading = new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        window.__abcjsLoading.then(draw, function () {
+          if (document.getElementById("wb-abc-render")) {
+            document.getElementById("wb-abc-render").textContent = "Could not load ABC notation renderer.";
+          }
+        });
+        return;
+      }
       try {
         var abc = /^[XK]:/m.test(ta.value) ? ta.value : "X:1\nM:4/4\nL:1/4\nK:C\n" + ta.value;
-        ABCJS.renderAbc("wb-abc-render", abc, { responsive: "resize" });
+        window.ABCJS.renderAbc("wb-abc-render", abc, { responsive: "resize" });
       } catch (_) {
-        document.getElementById("wb-abc-render").textContent = "Check the ABC syntax.";
+        target.textContent = "Check the ABC syntax.";
       }
     }
     ta.addEventListener("input", draw);

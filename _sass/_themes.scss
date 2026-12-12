@@ -8,15 +8,15 @@
 // palette by editing the --color-* roles only.
 :root {
   color-scheme: light;
-  --color-canvas: #faf7f0;
-  --color-surface: #fffcf7;
-  --color-text: #29251f;
-  --color-text-muted: #72665c;
-  --color-accent: #80533f;
-  --color-accent-hover: #5f3c2c;
-  --color-on-accent: #fffaf4;
-  --color-border: #e1d8cb;
-  --color-code-bg: #f2ece1;
+  --color-canvas: #f4efe4;
+  --color-surface: #faf6ed;
+  --color-text: #26211b;
+  --color-text-muted: #6b6055;
+  --color-accent: #824f38;
+  --color-accent-hover: #5e3826;
+  --color-on-accent: #faf6ed;
+  --color-border: #dbd0bf;
+  --color-code-bg: #ebe3d3;
 
   --global-bg-color: var(--color-canvas);
   --global-code-bg-color: var(--color-code-bg);
@@ -25,13 +25,13 @@
   --global-theme-color: var(--color-accent);
   --global-hover-color: var(--color-accent-hover);
   --global-hover-text-color: var(--color-on-accent);
-  --global-footer-bg-color: #{$grey-color-dark};
-  --global-footer-text-color: #{$grey-color-light};
-  --global-footer-link-color: #{$white-color};
-  --global-distill-app-color: #{$grey-color};
+  --global-footer-bg-color: var(--color-text);
+  --global-footer-text-color: #d6cab7;
+  --global-footer-link-color: var(--color-surface);
+  --global-distill-app-color: var(--color-text-muted);
   --global-divider-color: var(--color-border);
   --global-card-bg-color: var(--color-surface);
-  --global-highlight-color: #{$red-color-dark};
+  --global-highlight-color: #9b3c32;
   --global-back-to-top-bg-color: rgba(
     #{color.channel($black-color, "red", $space: rgb)},
     #{color.channel($black-color, "green", $space: rgb)},
@@ -42,18 +42,18 @@
   --global-newsletter-bg-color: var(--color-surface);
   --global-newsletter-text-color: var(--color-text);
 
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #600;
-  --global-danger-block-title: #c00;
+  --global-tip-block: #3f6a52;
+  --global-tip-block-bg: #e7ede5;
+  --global-tip-block-text: #223b2d;
+  --global-tip-block-title: #2f5440;
+  --global-warning-block: #9a6b24;
+  --global-warning-block-bg: #f3ead4;
+  --global-warning-block-text: #4d3510;
+  --global-warning-block-title: #7c5419;
+  --global-danger-block: #9b3c32;
+  --global-danger-block-bg: #f3e3df;
+  --global-danger-block-text: #541f19;
+  --global-danger-block-title: #822f26;
 
   #light-toggle-system {
     padding-left: 10px;
@@ -99,10 +99,10 @@ html[data-theme="dark"] {
   --color-on-accent: #201d1a;
   --color-border: #3f3832;
   --color-code-bg: #2a2622;
-  --global-footer-bg-color: #{$grey-color-light};
-  --global-footer-text-color: #{$grey-color-dark};
-  --global-footer-link-color: #{$black-color};
-  --global-distill-app-color: #{$grey-color-light};
+  --global-footer-bg-color: var(--color-surface);
+  --global-footer-text-color: var(--color-text-muted);
+  --global-footer-link-color: var(--color-text);
+  --global-distill-app-color: var(--color-text-muted);
 
   --global-back-to-top-bg-color: rgba(
     #{color.channel($white-color, "red", $space: rgb)},
@@ -112,18 +112,18 @@ html[data-theme="dark"] {
   );
   --global-back-to-top-text-color: #{$black-color};
 
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #600;
-  --global-danger-block-title: #c00;
+  --global-tip-block: #7eb294;
+  --global-tip-block-bg: #232c26;
+  --global-tip-block-text: #d7e7dd;
+  --global-tip-block-title: #9bc9ae;
+  --global-warning-block: #d6a95b;
+  --global-warning-block-bg: #2e271d;
+  --global-warning-block-text: #f0e2c6;
+  --global-warning-block-title: #e3bc77;
+  --global-danger-block: #d47b70;
+  --global-danger-block-bg: #2f2220;
+  --global-danger-block-text: #f0d7d3;
+  --global-danger-block-title: #e3968c;
 
   .only-light {
     display: none;

@@ -8,20 +8,20 @@ import { BOARDS, HEARTH, SCENE, archTopAt, boardCenter, clamp, generator, hash, 
 import { EMBER_COLUMNS, MATERIALS, STEP, SUPPLIES, World, flameStrength, inHearth, segmentAt, segmentFlame } from "./world.mjs";
 
 export { MATERIALS, STEP, SUPPLIES };
-export const HIGHLIGHT = "#b48a5a";
+export const HIGHLIGHT = "#ffd994";
 export const FIRE_COLORS = [null, "#8e241c", "#c33619", "#e65316", "#f67c1d", "#ffa52a", "#ffc345", "#ffda65", "#ffe990", "#fff3be"];
-const BARK = ["#24170f", "#3d281b", "#523622", "#68462b", "#7f5937"];
-const TWIG = ["#2e2017", "#4a3424", "#654730", "#80603f", "#9c7a50"];
-const CHAR = ["#0c0908", "#140f0d", "#1f1612", "#2c201a", "#3a2a21"];
-const GRAIN = ["#3a2819", "#5c3f27", "#7a5734", "#9a7447", "#b48a55"];
-const PAPER = ["#3d3a33", "#625c4f", "#8c8370", "#b9ae94", "#e2d8bf"];
-const IRON = ["#0f0c0c", "#1a1514", "#241c19", "#33251f", "#4a3328"];
-const ASH = ["#211b19", "#2c2522", "#3b3330"];
+const BARK = ["#3c271a", "#563826", "#70492f", "#895c3a", "#a47449"];
+const TWIG = ["#483223", "#654730", "#825d3e", "#9e774f", "#b99262"];
+const CHAR = ["#161210", "#221a16", "#30231d", "#402f26", "#523c30"];
+const GRAIN = ["#543a24", "#745032", "#936940", "#b28754", "#cca067"];
+const PAPER = ["#666053", "#877f6d", "#ada38c", "#cfc4a9", "#efe6ce"];
+const IRON = ["#201a18", "#2d2421", "#3c2f29", "#4f3b31", "#66493a"];
+const ASH = ["#362e2a", "#473c37", "#5c4e48"];
 const BOOK_COVERS = [
-  ["#1d0d0c", "#34160f", "#4f2216", "#6b2f1d", "#874026"],
-  ["#0e140e", "#182316", "#243421", "#30462c", "#3f5a38"],
-  ["#0e1117", "#171d27", "#232c3a", "#303c4f", "#3f4e65"],
-  ["#1c150b", "#30230f", "#4a3616", "#664a1e", "#826028"],
+  ["#3b1a16", "#58261c", "#773523", "#96462d", "#b55a39"],
+  ["#1e2c1e", "#2d422a", "#3f5b3a", "#52754a", "#678f5c"],
+  ["#1f2735", "#2d3a4e", "#3f516c", "#52698a", "#6882a6"],
+  ["#3b2d16", "#57411d", "#765726", "#966f30", "#b4883d"],
 ];
 const WATER = ["#5f7f92", "#8db0c2"];
 const STEAM = ["#5a5550", "#857e76", "#b3aba1"];

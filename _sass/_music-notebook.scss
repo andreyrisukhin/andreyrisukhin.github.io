@@ -1,12 +1,12 @@
 /* Paper and ink, scoped to music. The accent is the site accent. */
 .music-notebook {
-  --music-paper: #faf7f0;
-  --music-surface: #fffcf7;
-  --music-ink: #29251f;
-  --music-muted: #72665c;
+  --music-paper: var(--color-canvas, #f4efe4);
+  --music-surface: var(--color-surface, #faf6ed);
+  --music-ink: var(--color-text, #26211b);
+  --music-muted: var(--color-text-muted, #6b6055);
   --music-accent: var(--color-accent);
   --music-on-accent: var(--color-on-accent);
-  --music-rule: #d6cbbd;
+  --music-rule: var(--color-border, #dbd0bf);
   --global-bg-color: var(--music-paper);
   --global-card-bg-color: var(--music-surface);
   --global-text-color: var(--music-ink);
@@ -17,7 +17,7 @@
   --global-footer-bg-color: var(--music-paper);
   --global-footer-text-color: var(--music-muted);
   --global-footer-link-color: var(--music-accent);
-  background: var(--music-paper);
+  background-color: var(--music-paper);
   color: var(--music-ink);
   /* Nunito Sans has no accidentals or clefs; name the fallbacks so ♭ and ♯ come from one face. */
   font-family: $music-font;
@@ -256,6 +256,180 @@
   .music-landing-card__desc {
     opacity: 1;
     color: var(--music-muted);
+  }
+  .music-quick-chord {
+    margin: 1rem 0 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--music-rule);
+    background: var(--music-surface);
+  }
+  .music-quick-chord__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.6rem;
+    h2 {
+      margin: 0;
+    }
+  }
+  .music-quick-chord__link {
+    font-size: $type-size-small;
+    color: var(--music-accent);
+    text-decoration: none;
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .music-quick-chord__bar {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .music-quick-chord__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--music-rule);
+    border-radius: 0;
+    background: var(--music-paper);
+    color: var(--music-ink);
+    font: inherit;
+    font-size: $type-size-body;
+    &:focus {
+      outline: 2px solid var(--music-accent);
+      outline-offset: -1px;
+      border-color: var(--music-accent);
+    }
+  }
+  .music-quick-chord__hear {
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 1.25rem;
+    border: 1px solid var(--music-accent);
+    border-radius: 0;
+    background: var(--music-accent);
+    color: var(--music-on-accent);
+    font: inherit;
+    font-size: $type-size-small;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--color-accent-hover, var(--music-accent));
+    }
+  }
+  .music-quick-chord__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .music-quick-chord__chip {
+    height: 36px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--music-rule);
+    border-radius: 0;
+    background: var(--music-paper);
+    color: var(--music-ink);
+    font: inherit;
+    font-size: $type-size-small;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--music-accent);
+      color: var(--music-accent);
+    }
+    @media (max-width: 680px) {
+      height: 44px;
+    }
+  }
+  .music-quick-chord__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .music-quick-chord__name {
+    font-size: $type-size-h2;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .music-quick-chord__desc {
+    font-size: $type-size-small;
+    color: var(--music-muted);
+  }
+  .music-quick-chord__hands {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 1.25rem;
+    align-items: start;
+    @media (max-width: 680px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .music-quick-chord__pane {
+    min-width: 0;
+  }
+  .music-quick-chord__label {
+    margin: 0 0 0.5rem;
+    font-size: $type-size-small;
+    font-weight: 700;
+    color: var(--music-muted);
+  }
+  .music-quick-chord__recipe {
+    margin: 0 0 0.4rem;
+    font-size: $type-size-body;
+    font-weight: 700;
+  }
+  .music-quick-chord__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+  }
+  .music-quick-chord__plus {
+    font-size: $type-size-small;
+    font-weight: 700;
+    color: var(--music-muted);
+  }
+  .music-quick-chord__pill {
+    height: 44px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--music-rule);
+    border-radius: 0;
+    background: var(--music-paper);
+    color: var(--music-ink);
+    font: inherit;
+    font-size: $type-size-small;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--music-accent);
+      color: var(--music-accent);
+    }
+  }
+  .music-quick-chord__note {
+    margin: 0;
+    font-size: $type-size-small;
+    color: var(--music-muted);
+  }
+  .music-quick-chord__keyboard {
+    overflow-x: auto;
+    padding: 0;
+    .bayan-keyboard {
+      --bayan-size: 38px;
+      --bayan-gap: 6px;
+      justify-content: flex-start;
+      margin-inline: 0;
+      padding: 0;
+    }
   }
   .workbench {
     border-top: 1px solid var(--music-rule);
@@ -921,9 +1095,9 @@
 }
 
 html[data-theme="dark"] .music-notebook {
-  --music-paper: #201d1a;
-  --music-surface: #292521;
-  --music-ink: #f2eade;
-  --music-muted: #c0b2a2;
+  --music-paper: var(--color-canvas, #201d1a);
+  --music-surface: var(--color-surface, #292521);
+  --music-ink: var(--color-text, #f2eade);
+  --music-muted: var(--color-text-muted, #c0b2a2);
   --music-rule: #65594c;
 }

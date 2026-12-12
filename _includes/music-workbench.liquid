@@ -3,6 +3,7 @@
   aria-label="Bayan workbench"
   data-share-base="{{ '/music/workbench/' | relative_url }}"
   data-library-url="{{ '/music/songs/' | relative_url }}"
+  data-abcjs-url="{{ '/assets/js/vendor/abcjs-basic-min.js' | relative_url }}"
 >
   <p id="wb-draft-status" class="music-small" role="status">Your current practice is kept in this browser.</p>
   {% include music-composer.liquid %}
@@ -135,7 +136,6 @@
   };
 </script>
 <script src="{{ '/assets/js/vendor/tonal.min.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/vendor/abcjs-basic-min.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/chord-name.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/stradella-data.js' | relative_url }}"></script>

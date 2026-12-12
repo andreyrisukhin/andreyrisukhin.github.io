@@ -1,5 +1,5 @@
 .homepage-post {
-  --homepage-sketch-text-gap: 36px;
+  --homepage-sketch-text-gap: 24px;
 }
 
 .homepage-post .post-header {
@@ -85,6 +85,7 @@
 
   .homepage-intro__content {
     flex: 1 1 auto;
+    min-width: 0;
   }
 
   .homepage-intro__profile {

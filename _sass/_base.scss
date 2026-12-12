@@ -417,39 +417,101 @@ ul.task-list input[type="checkbox"] {
 
 @media (max-width: 575.98px) {
   .navbar .navbar-collapse {
-    margin-top: 0.35rem;
-    padding: 0.25rem 0 0;
+    margin-top: 0.5rem;
+    padding: 0.35rem 0 0.65rem;
     border-top: 1px solid var(--global-divider-color);
+    text-align: left !important;
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+  }
+
+  .navbar .navbar-nav {
+    width: 100%;
+  }
+
+  .navbar .navbar-nav > .nav-item {
+    border-bottom: 1px solid color-mix(in srgb, var(--global-divider-color) 55%, transparent);
   }
 
   .navbar .navbar-nav .nav-item .nav-link {
-    padding: 0.45rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .navbar .navbar-nav .dropdown.show > .dropdown-toggle::after {
+    transform: rotate(180deg);
   }
 
   .navbar .dropdown-menu {
     position: static !important;
     float: none;
-    width: max-content;
+    width: 100%;
     max-width: 100%;
     min-width: 0;
-    margin: -0.1rem 0 0.35rem;
-    margin-left: auto;
-    padding: 0 0.75rem 0.1rem 0;
+    margin: 0 0 0.65rem;
+    padding: 0.4rem;
     overflow: visible;
-    text-align: right;
-    background: transparent;
-    border: 0;
-    border-right: 1px solid var(--global-divider-color);
+    text-align: left;
+    background: var(--global-card-bg-color);
+    border: 1px solid var(--global-divider-color);
     border-radius: 0;
     box-shadow: none;
   }
 
-  .navbar .dropdown-menu .dropdown-item {
-    padding: 0.3rem 0.65rem 0.3rem 0;
+  .navbar .dropdown-menu.show {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
   }
 
-  .navbar .dropdown-menu .dropdown-item--with-thumbnail {
+  .navbar .dropdown-menu .dropdown-divider {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0;
+  }
+
+  .navbar .dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
     justify-content: flex-start;
+    gap: 0.65rem;
+    min-height: 48px;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .navbar .dropdown-menu .dropdown-item__thumbnail {
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .navbar #search-toggle,
+  .navbar #light-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.25rem;
+  }
+
+  .navbar #search-toggle .nav-link {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .navbar #light-toggle svg {
+    padding-left: 0 !important;
+    padding-top: 0 !important;
   }
 }
 

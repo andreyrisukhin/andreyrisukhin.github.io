@@ -38,8 +38,16 @@ permalink: /fireplace/
           A fire in a stone fireplace, with spare logs, kindling, newspaper, matches, a candle, books, and a mug of water nearby.
         </canvas>
         <p id="hearth-toast" class="hearth-toast" role="status" hidden></p>
-        <figcaption>Drag wood into the hearth. The matches are on the mantel.</figcaption>
+        <p id="hearth-label" class="hearth-label" hidden></p>
+        <figcaption>Drag wood or paper into the fire, take a match from the mantel, or pick up the mug of water.</figcaption>
       </figure>
+      <div class="hearth-guide" role="group" aria-label="Interactive objects in the room">
+        <button type="button" class="hearth-guide__item" data-hearth-spot="logs">Spare logs (left)</button>
+        <button type="button" class="hearth-guide__item" data-hearth-spot="stick">Kindling basket</button>
+        <button type="button" class="hearth-guide__item" data-hearth-spot="matches">Matches (mantel)</button>
+        <button type="button" class="hearth-guide__item" data-hearth-spot="mug">Mug of water (right)</button>
+        <button type="button" class="hearth-guide__item" data-hearth-spot="paper">Newspaper (bottom right)</button>
+      </div>
       <p id="hearth-status" class="hearth-status" role="status"></p>
       <details id="hearth-found" class="hearth-found" hidden>
         <summary id="hearth-found-count"></summary>

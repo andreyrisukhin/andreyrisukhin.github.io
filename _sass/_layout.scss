@@ -3,9 +3,16 @@
  ******************************************************************************/
 
 body {
+  --paper-hex-dot-a: color-mix(in srgb, var(--color-text, #26211b) 4.8%, transparent);
+  --paper-hex-dot-b: color-mix(in srgb, var(--color-text, #26211b) 2.6%, transparent);
   padding-bottom: 70px;
   color: var(--global-text-color);
   background-color: var(--global-bg-color);
+  // Subtle hexagonal dot-lattice / ordered-dither tooth echoing the site's 7-dot bayan mark.
+  background-image: radial-gradient(circle at 12px 10.5px, var(--paper-hex-dot-a) 1.05px, transparent 1.35px),
+    radial-gradient(circle at 0 31.5px, var(--paper-hex-dot-b) 0.95px, transparent 1.25px),
+    radial-gradient(circle at 24px 31.5px, var(--paper-hex-dot-b) 0.95px, transparent 1.25px);
+  background-size: 24px 42px;
 
   h1,
   h2,
@@ -45,6 +52,12 @@ body.sticky-bottom-footer {
 
   > footer {
     flex-shrink: 0;
+  }
+}
+
+@media print {
+  body {
+    background-image: none;
   }
 }
 

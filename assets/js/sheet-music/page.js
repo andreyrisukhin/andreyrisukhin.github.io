@@ -317,17 +317,20 @@
       }
     }
   } else {
-    const source = fetch(url)
-      .then((response) => {
+    const prefetched = window.__sheetMusicPrefetch && window.__sheetMusicPrefetch.url === url ? window.__sheetMusicPrefetch.promise : null;
+    const source = (
+      prefetched ||
+      fetch(url).then((response) => {
         if (!response.ok) throw new Error("Score could not be downloaded.");
         return response.text();
       })
-      .then((xml) => {
-        window.__sheetMusic.xml = new DOMParser().parseFromString(xml, "application/xml");
-        return xml;
-      });
+    ).then((xml) => {
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      window.__sheetMusic.xml = doc;
+      return doc;
+    });
     source
-      .then((xml) => osmd.load(xml))
+      .then((doc) => osmd.load(doc))
       .then(() => {
         status.textContent = "";
         showScore();

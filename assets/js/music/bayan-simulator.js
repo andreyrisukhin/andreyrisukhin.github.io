@@ -55,6 +55,37 @@
 
   if (!el.root) return;
 
+  const playTracker = (function () {
+    let started = false;
+    let flushed = false;
+    let notes = 0;
+    let chords = 0;
+    const isDnt = () => navigator.doNotTrack === "1" || window.doNotTrack === "1";
+    const send = (name, payload) => {
+      if (window.umami && typeof window.umami.track === "function") window.umami.track(name, payload);
+    };
+    const flush = () => {
+      if (flushed || (!notes && !chords) || isDnt()) return;
+      flushed = true;
+      send("bayan-session", { source: "bayan-simulator", notes, chords });
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
+    return {
+      record(kind, value) {
+        if (isDnt()) return;
+        if (kind === "chord") chords += 1;
+        else notes += 1;
+        if (!started) {
+          started = true;
+          send("bayan-play", { source: "bayan-simulator", kind, first: String(value || "") });
+        }
+      },
+    };
+  })();
+
   // Match the key labels drawn by the shared keyboard renderer.
   function midiToName(note) {
     return BayanKeyboard.label(note);
@@ -132,6 +163,7 @@
 
   function toggleNote(note) {
     if (state.mode === "live") {
+      playTracker.record("note", midiToName(note));
       playNote(note).catch(reportAudioError);
       flashButton(note);
       return;
@@ -168,6 +200,7 @@
   function playSelected(asRoll) {
     const notes = selectedNotes();
     if (!notes.length) return;
+    playTracker.record("chord", notes.map(midiToName).join(" "));
     notes.forEach((note, index) => {
       const delay = asRoll ? index * Number(el.rollDelay.value) : 0;
       playNote(note, delay).catch(reportAudioError);

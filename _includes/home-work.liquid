@@ -1,19 +1,66 @@
-<ul class="home-work" role="list">
-  {% for item in site.data.home_work %}
-    <li class="home-work__item">
-      <a class="home-work__link" href="{{ item.url | relative_url }}">
-        <img
-          class="home-work__image"
-          src="{{ item.image | relative_url }}"
-          alt=""
-          width="720"
-          height="480"
-          loading="lazy"
-          decoding="async"
-        >
-        <span class="home-work__title">{{ item.title }}</span>
-        <span class="home-work__blurb">{{ item.blurb }}</span>
-      </a>
-    </li>
-  {% endfor %}
-</ul>
+{% assign featured = site.data.home_work | where: 'group', 'featured' %}
+{% if featured.size > 0 %}
+  <ul class="home-work-featured" role="list">
+    {% for item in featured %}
+      <li class="home-work-feature">
+        <a class="home-work-feature__media" href="{{ item.url | relative_url }}" aria-label="{{ item.title }}">
+          <img
+            class="home-work__image"
+            src="{{ item.image | relative_url }}"
+            alt=""
+            width="720"
+            height="480"
+            loading="lazy"
+            decoding="async"
+          >
+        </a>
+        <div class="home-work-feature__body">
+          <a class="home-work-feature__title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
+          <p class="home-work-feature__blurb">{{ item.blurb }}</p>
+          {% if item.links %}
+            <div class="home-work__quick">
+              {% for q in item.links %}
+                <a class="home-work__quick-link" href="{{ q.url | relative_url }}">{{ q.label }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% assign group_names = '' | split: '' %}
+{% for item in site.data.home_work %}
+  {% if item.group and item.group != 'featured' %}
+    {% unless group_names contains item.group %}
+      {% assign group_names = group_names | push: item.group %}
+    {% endunless %}
+  {% endif %}
+{% endfor %}
+
+{% for group_name in group_names %}
+  {% assign group_items = site.data.home_work | where: 'group', group_name %}
+  <div class="home-work-group">
+    <h3 class="home-work-group__title">{{ group_name }}</h3>
+    <ul class="home-work" role="list">
+      {% for item in group_items %}
+        <li class="home-work__item">
+          <a class="home-work__link" href="{{ item.url | relative_url }}">
+            <img
+              class="home-work__image"
+              src="{{ item.image | relative_url }}"
+              alt=""
+              width="720"
+              height="480"
+              loading="lazy"
+              decoding="async"
+            >
+            <span class="home-work__title">{{ item.title }}</span>
+            <span class="home-work__blurb">{{ item.blurb }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endfor %}
