@@ -6,16 +6,17 @@
   var M = window.Music;
   if (!D || !M) return;
 
-  var STORAGE_KEY = "music-libertango-v1";
+  var STORAGE_KEY = "music-libertango-v2";
   var DEFAULT_TONIC = 9; // A minor (original key)
+  var DEFAULT_BPM = 120; // Official Piazzolla tempo
   var TEMPO_MILESTONES = [60, 80, 100, 120, 136];
 
   var state = {
-    tonicPc: 9, // A minor
-    sectionId: "a",
-    grooveId: "ostinato",
-    bpm: 76,
-    clickOn: true,
+    tonicPc: DEFAULT_TONIC,
+    sectionId: "full", // Full A + B (24 bars)
+    grooveId: "ostinato", // Intended 3+3+2 tango impulse
+    bpm: DEFAULT_BPM,
+    clickOn: false,
     fingeringOn: true,
     selectedBarIndex: 0,
   };
@@ -24,11 +25,11 @@
     playing: false,
     barIdx: 0,
     slotIdx: 0,
-    timer: null,
+    loop: null,
+    refreshTimer: null,
     accordion: null,
     accordionLoading: null,
     accordionFailed: false,
-    pendingStart: false,
   };
 
   var el = {};
@@ -111,6 +112,8 @@
         settled = true;
         runtime.accordion = inst;
         runtime.accordionLoading = null;
+        // Seamlessly upgrade active background loop to sampled accordion buffers.
+        if (runtime.playing && runtime.loop) runtime.loop.refresh(true);
         return inst;
       })
       .catch(function () {
@@ -209,33 +212,85 @@
     });
   }
 
-  function playStep(bar, slotIdx) {
-    var ctx = ensureAudio();
-    var now = Math.max(ctx.currentTime || 0, 0) + 0.025;
-    var eighthSec = 30 / state.bpm;
+  function scheduleLibertangoSlot(_ctx, _dest, bar, slotIdx, when, eighthSec, helpers) {
     var slotMeta = D.RHYTHM_SLOTS[slotIdx];
     var groove = D.GROOVES[state.grooveId] || D.GROOVES.ostinato;
     var action = groove.slots[slotIdx] || "";
     var isAccent = slotMeta.accent;
+    var isDownbeat = slotIdx === 0;
+    var buffers = runtime.accordion && runtime.accordion.buffers ? runtime.accordion.buffers : null;
 
     if (state.clickOn || state.grooveId === "pulse") {
-      playClick(now, isAccent, slotIdx === 0);
+      helpers.playClick(when, isAccent, isDownbeat);
     }
 
     if (action.indexOf("B") !== -1) {
-      var bDur = Math.min(eighthSec * (isAccent ? 0.72 : 0.45), 0.24);
-      var bGain = isAccent ? 0.14 : 0.08;
-      playAccordionNote(bassMidi(bar.bassPc), now, bDur, bGain);
-      // Octave reed coupling for authentic bayan bass body
-      playAccordionNote(bassMidi(bar.bassPc) + 12, now, bDur * 0.9, bGain * 0.55);
+      var bDur = Math.min(eighthSec * (isAccent ? 0.74 : 0.44), 0.24);
+      // Pronounced 3+3+2 tango impulse: strong downbeat & syncopated accents on 1, & of 2, 4.
+      var bGain = isDownbeat ? 0.17 : isAccent ? 0.15 : 0.08;
+      helpers.playNote(bassMidi(bar.bassPc), when, bDur, bGain, buffers);
+      helpers.playNote(bassMidi(bar.bassPc) + 12, when, bDur * 0.9, bGain * 0.52, buffers);
     }
 
     if (action.indexOf("C") !== -1) {
-      var cDur = Math.min(eighthSec * (isAccent ? 0.65 : 0.42), 0.2);
-      var cGain = isAccent ? 0.085 : 0.055;
+      var cDur = Math.min(eighthSec * (isAccent ? 0.65 : 0.38), 0.2);
+      var cGain = isAccent ? 0.095 : 0.055;
       chordMidis(bar.chordPcs).forEach(function (midi) {
-        playAccordionNote(midi, now, cDur, cGain);
+        helpers.playNote(midi, when, cDur, cGain, buffers);
       });
+    }
+  }
+
+  function ensureLoopPlayer() {
+    if (runtime.loop) return runtime.loop;
+    runtime.loop = window.Tactus.loopPlayer.create({
+      getSpec: function () {
+        var keyName = D.spellInMinorKey(state.tonicPc, state.tonicPc) + "m";
+        return {
+          bars: currentBars(),
+          slotsPerBar: 8,
+          bpm: state.bpm,
+          scheduleSlot: scheduleLibertangoSlot,
+          metadata: {
+            title: "Libertango \u2014 " + keyName + " (" + state.bpm + " BPM)",
+            artist: "Bayan Notebook",
+            album: "Astor Piazzolla \u00B7 3+3+2 Study",
+            artwork: "/assets/img/music/libertango-og.png",
+          },
+        };
+      },
+      onPosition: function (barIdx, slotIdx) {
+        runtime.barIdx = barIdx;
+        runtime.slotIdx = slotIdx;
+        state.selectedBarIndex = barIdx;
+        updateLiveHighlights(currentBars(), barIdx, slotIdx);
+      },
+      onStateChange: function (isPlaying) {
+        runtime.playing = isPlaying;
+        updateTransportUI();
+        if (!isPlaying) {
+          var bars = currentBars();
+          clampSelectedBar(bars);
+          updateLiveHighlights(bars, state.selectedBarIndex, -1);
+        }
+      },
+    });
+    return runtime.loop;
+  }
+
+  function refreshPlayback(preservePosition, debounceMs) {
+    if (!runtime.playing || !runtime.loop) return;
+    if (runtime.refreshTimer) {
+      clearTimeout(runtime.refreshTimer);
+      runtime.refreshTimer = null;
+    }
+    if (debounceMs > 0) {
+      runtime.refreshTimer = setTimeout(function () {
+        runtime.refreshTimer = null;
+        if (runtime.playing && runtime.loop) runtime.loop.refresh(preservePosition);
+      }, debounceMs);
+    } else {
+      runtime.loop.refresh(preservePosition);
     }
   }
 
@@ -251,57 +306,25 @@
 
   function startPlayback() {
     if (runtime.playing) return;
-    // Unlock Web Audio synchronously inside the tap gesture (required on iOS Safari)
-    // and start immediately with the built-in reed synth while the accordion soundfont
-    // warms up in the background—never blocking or disabling Play on slow/mobile networks.
     ensureAudio();
-    if (window.Tactus && window.Tactus.audio && typeof window.Tactus.audio.resume === "function") {
-      window.Tactus.audio.resume().catch(function () {});
-    }
     if (!runtime.accordion && !runtime.accordionFailed) loadAccordion();
 
-    runtime.pendingStart = false;
     var bars = currentBars();
     clampSelectedBar(bars);
     runtime.playing = true;
     runtime.barIdx = state.selectedBarIndex;
     runtime.slotIdx = 0;
     updateTransportUI();
-    tick();
-    scheduleTimer();
-  }
-
-  function scheduleTimer() {
-    if (runtime.timer) clearInterval(runtime.timer);
-    var ms = 30000 / state.bpm; // eighth-note interval
-    runtime.timer = setInterval(function () {
-      if (!runtime.playing) return;
-      var bars = currentBars();
-      runtime.slotIdx++;
-      if (runtime.slotIdx >= 8) {
-        runtime.slotIdx = 0;
-        runtime.barIdx = (runtime.barIdx + 1) % bars.length;
-        state.selectedBarIndex = runtime.barIdx;
-      }
-      tick();
-    }, ms);
-  }
-
-  function tick() {
-    var bars = currentBars();
-    var bar = bars[runtime.barIdx] || bars[0];
-    if (!bar) return;
-    playStep(bar, runtime.slotIdx);
-    updateLiveHighlights(bars, runtime.barIdx, runtime.slotIdx);
+    ensureLoopPlayer().start(runtime.barIdx, 0);
   }
 
   function stopPlayback() {
-    runtime.pendingStart = false;
-    runtime.playing = false;
-    if (runtime.timer) {
-      clearInterval(runtime.timer);
-      runtime.timer = null;
+    if (runtime.refreshTimer) {
+      clearTimeout(runtime.refreshTimer);
+      runtime.refreshTimer = null;
     }
+    runtime.playing = false;
+    if (runtime.loop) runtime.loop.stop();
     updateTransportUI();
     var bars = currentBars();
     clampSelectedBar(bars);
@@ -644,12 +667,12 @@
     updateLiveHighlights(bars, state.selectedBarIndex, runtime.playing ? runtime.slotIdx : -1);
   }
 
-  function setBpm(next) {
-    var clamped = Math.max(45, Math.min(160, Math.round(Number(next) || 76)));
+  function setBpm(next, debounceMs) {
+    var clamped = Math.max(45, Math.min(160, Math.round(Number(next) || DEFAULT_BPM)));
     state.bpm = clamped;
     saveState();
     updateTransportUI();
-    if (runtime.playing) scheduleTimer();
+    refreshPlayback(true, debounceMs || 0);
   }
 
   function downloadDrillXml() {
@@ -683,6 +706,7 @@
       state.tonicPc = parseInt(btn.getAttribute("data-tonic"), 10);
       saveState();
       renderAll();
+      refreshPlayback(true, 0);
     });
 
     el.sections.addEventListener("click", function (e) {
@@ -694,6 +718,7 @@
       runtime.slotIdx = 0;
       saveState();
       renderAll();
+      refreshPlayback(false, 0);
     });
 
     el.grooves.addEventListener("click", function (e) {
@@ -704,10 +729,11 @@
       renderGrooveButtons();
       renderRhythmStrip();
       updateLiveHighlights(currentBars(), state.selectedBarIndex, runtime.playing ? runtime.slotIdx : -1);
+      refreshPlayback(true, 0);
     });
 
     el.playBtn.addEventListener("click", function () {
-      if (runtime.playing || runtime.pendingStart) stopPlayback();
+      if (runtime.playing) stopPlayback();
       else startPlayback();
     });
 
@@ -715,6 +741,7 @@
       state.clickOn = !state.clickOn;
       saveState();
       updateTransportUI();
+      refreshPlayback(true, 0);
     });
 
     if (el.fingeringBtn) {
@@ -726,17 +753,17 @@
     }
 
     el.bpmSlider.addEventListener("input", function () {
-      setBpm(el.bpmSlider.value);
+      setBpm(el.bpmSlider.value, 140);
     });
 
     el.bpmNumber.addEventListener("change", function () {
-      setBpm(el.bpmNumber.value);
+      setBpm(el.bpmNumber.value, 0);
     });
 
     el.milestones.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-bpm]");
       if (!btn) return;
-      setBpm(parseInt(btn.getAttribute("data-bpm"), 10));
+      setBpm(parseInt(btn.getAttribute("data-bpm"), 10), 0);
     });
 
     el.grid.addEventListener("click", function (e) {
@@ -746,10 +773,10 @@
       var bars = currentBars();
       if (!bars[idx]) return;
       state.selectedBarIndex = idx;
-      if (runtime.playing) {
+      if (runtime.playing && runtime.loop) {
         runtime.barIdx = idx;
         runtime.slotIdx = 0;
-        tick();
+        runtime.loop.seekToBar(idx);
       } else {
         updateLiveHighlights(bars, idx, -1);
         auditionBar(bars[idx]);

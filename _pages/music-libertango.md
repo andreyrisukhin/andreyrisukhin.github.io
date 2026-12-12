@@ -13,12 +13,12 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
   <div class="lib-controls">
     <div class="lib-control-row">
       <button type="button" id="lib-play" class="lib-play-btn" aria-pressed="false">&#9654; Play</button>
-      <button type="button" id="lib-click" class="lib-toggle-pill is-active" aria-pressed="true">3+3+2 click</button>
+      <button type="button" id="lib-click" class="lib-toggle-pill" aria-pressed="false">3+3+2 click</button>
       <button type="button" id="lib-fingering" class="lib-toggle-pill is-active" aria-pressed="true">Fingering (4–3)</button>
       <label class="lib-bpm-group" for="lib-bpm-number">
         BPM
-        <input type="range" id="lib-bpm-slider" class="lib-bpm-slider" min="45" max="160" value="76" aria-label="Tempo slider" />
-        <input type="number" id="lib-bpm-number" class="lib-bpm-number" min="45" max="160" value="76" />
+        <input type="range" id="lib-bpm-slider" class="lib-bpm-slider" min="45" max="160" value="120" aria-label="Tempo slider" />
+        <input type="number" id="lib-bpm-number" class="lib-bpm-number" min="45" max="160" value="120" />
       </label>
       <div class="lib-tempo-milestones" id="lib-tempo-milestones" role="group" aria-label="Tempo presets"></div>
     </div>
@@ -99,6 +99,7 @@ keywords: libertango, piazzolla, bayan, accordion, stradella bass, 3+3+2 tango
 <script src="{{ '/assets/js/vendor/tonal.min.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/tactus/audio.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/tactus/loop-player.js?v=1' | relative_url }}"></script>
 <script src="{{ '/assets/js/vendor/soundfont-player.min.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/libertango/data.js?v=2' | relative_url }}"></script>
-<script src="{{ '/assets/js/libertango/main.js?v=3' | relative_url }}"></script>
+<script src="{{ '/assets/js/libertango/data.js?v=3' | relative_url }}"></script>
+<script src="{{ '/assets/js/libertango/main.js?v=4' | relative_url }}"></script>

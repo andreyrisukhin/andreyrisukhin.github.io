@@ -12,7 +12,9 @@
   const defBtn = document.querySelector('#lib-key-bar .music-key-btn.is-default[data-tonic="9"]');
   assert(defBtn && defBtn.dataset.default === "true", "A minor is marked as the default key");
   const bars = [...document.querySelectorAll("#lib-grid .lib-bar")];
-  assert(bars.length === 16, "Default Main A shows 16 bars");
+  assert(bars.length === 24, "Default Full A + B shows 24 bars");
+  assert(document.querySelector("#lib-bpm-number").value === "120", "Default Libertango tempo is official 120 BPM");
+  assert(document.querySelector("#lib-click").getAttribute("aria-pressed") === "false", "Metronome click defaults off for official song sound");
   const slots = [...document.querySelectorAll("#lib-rhythm-strip .lib-rhythm-cell")];
   assert(slots.length === 8, "8 eighth-note rhythm slots");
   assert(document.querySelector("#lib-stradella-map svg"), "Stradella SVG renders");
@@ -39,7 +41,7 @@
   keyBtns.find((b) => b.dataset.tonic === "9").click();
   document.querySelector('#lib-sections [data-section="b"]').click();
   assert(document.querySelectorAll("#lib-grid .lib-bar").length === 8, "Bridge shows 8 bars");
-  document.querySelector('#lib-sections [data-section="a"]').click();
+  document.querySelector('#lib-sections [data-section="full"]').click();
 
   // Every segmented and toggle button must keep all 4 border sides (no 3-sided hover frames).
   const borderButtons = document.querySelectorAll(".music-key-btn, .lib-tempo-preset, .music-toggle-btn, .lib-toggle-pill");

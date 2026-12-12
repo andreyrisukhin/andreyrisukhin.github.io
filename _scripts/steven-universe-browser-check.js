@@ -12,7 +12,9 @@
   const defBtn = document.querySelector('#su-key-bar .music-key-btn.is-default[data-tonic="7"]');
   assert(defBtn && defBtn.dataset.default === "true", "G major is marked as the default key");
   const bars = [...document.querySelectorAll("#su-grid .lib-bar")];
-  assert(bars.length === 8, "Default TV Theme shows 8 bars");
+  assert(bars.length === 20, "Default Full Study shows 20 bars");
+  assert(document.querySelector("#su-bpm-number").value === "116", "Default Steven Universe tempo is official 116 BPM");
+  assert(document.querySelector("#su-click").getAttribute("aria-pressed") === "false", "Metronome click defaults off for official song sound");
   const slots = [...document.querySelectorAll("#su-rhythm-strip .lib-rhythm-cell")];
   assert(slots.length === 8, "8 eighth-note island-strum slots");
   assert(document.querySelector("#su-stradella-map svg"), "Stradella SVG renders");
@@ -35,7 +37,7 @@
   assert(codaBars.length === 4, "Hero Tag shows 4 bars");
   codaBars[3].click();
   assert(document.querySelector("#su-active-detail").textContent.includes("Bm"), "Bar 20 Gmaj7 uses G bass + Bm chord");
-  document.querySelector('#su-sections [data-section="theme"]').click();
+  document.querySelector('#su-sections [data-section="full"]').click();
 
   // Every segmented and toggle button must keep all 4 border sides.
   const borderButtons = document.querySelectorAll(".music-key-btn, .lib-tempo-preset, .music-toggle-btn, .lib-toggle-pill");

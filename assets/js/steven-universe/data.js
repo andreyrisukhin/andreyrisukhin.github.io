@@ -357,10 +357,10 @@
   ];
 
   var SECTIONS = [
-    { id: "theme", label: "TV Theme (8 bars)", filter: ["theme"] },
+    { id: "full", label: "Full Study (20)", filter: ["theme", "bridge", "coda"] },
+    { id: "theme", label: "TV Theme (8)", filter: ["theme"] },
     { id: "bridge", label: "Extended Bridge (8)", filter: ["bridge"] },
     { id: "coda", label: "Hero Tag (4)", filter: ["coda"] },
-    { id: "full", label: "Full Study (20)", filter: ["theme", "bridge", "coda"] },
   ];
 
   // 8 eighth-note slots per 4/4 bar: 1 & 2 & | 3 & 4 &

@@ -455,11 +455,11 @@
   ];
 
   var SECTIONS = [
-    { id: "a", label: "Main A (16 bars)", filter: ["a1", "a2"] },
+    { id: "full", label: "Full A + B (24)", filter: ["a1", "a2", "b"] },
+    { id: "a", label: "Main A (16)", filter: ["a1", "a2"] },
     { id: "a1", label: "A1: Pedal (8)", filter: ["a1"] },
     { id: "a2", label: "A2: Descent (8)", filter: ["a2"] },
     { id: "b", label: "Bridge (8)", filter: ["b"] },
-    { id: "full", label: "Full A + B (24)", filter: ["a1", "a2", "b"] },
   ];
 
   // 8 eighth-note slots per 4/4 bar: [1 2 3] [1 2 3] [1 2]

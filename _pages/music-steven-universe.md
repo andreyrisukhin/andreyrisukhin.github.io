@@ -13,11 +13,11 @@ keywords: steven universe, we are the crystal gems, rebecca sugar, bayan, accord
   <div class="lib-controls">
     <div class="lib-control-row">
       <button type="button" id="su-play" class="lib-play-btn" aria-pressed="false">&#9654; Play</button>
-      <button type="button" id="su-click" class="lib-toggle-pill is-active" aria-pressed="true">Pulse click</button>
+      <button type="button" id="su-click" class="lib-toggle-pill" aria-pressed="false">Pulse click</button>
       <label class="lib-bpm-group" for="su-bpm-number">
         BPM
-        <input type="range" id="su-bpm-slider" class="lib-bpm-slider" min="48" max="160" value="88" aria-label="Tempo slider" />
-        <input type="number" id="su-bpm-number" class="lib-bpm-number" min="48" max="160" value="88" />
+        <input type="range" id="su-bpm-slider" class="lib-bpm-slider" min="48" max="160" value="116" aria-label="Tempo slider" />
+        <input type="number" id="su-bpm-number" class="lib-bpm-number" min="48" max="160" value="116" />
       </label>
       <div class="lib-tempo-milestones" id="su-tempo-milestones" role="group" aria-label="Tempo presets"></div>
     </div>
@@ -100,6 +100,7 @@ keywords: steven universe, we are the crystal gems, rebecca sugar, bayan, accord
 
 <script src="{{ '/assets/js/music/common.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/tactus/audio.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/tactus/loop-player.js?v=1' | relative_url }}"></script>
 <script src="{{ '/assets/js/vendor/soundfont-player.min.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/steven-universe/data.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/steven-universe/main.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/steven-universe/data.js?v=2' | relative_url }}"></script>
+<script src="{{ '/assets/js/steven-universe/main.js?v=3' | relative_url }}"></script>

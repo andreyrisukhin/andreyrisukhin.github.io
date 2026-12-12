@@ -71,6 +71,7 @@ const PRECACHE_URLS = [
   '/assets/js/music/quick-chord.js',
   '/assets/js/music/bayan-keyboard.js',
   '/assets/js/tactus/audio.js',
+  '/assets/js/tactus/loop-player.js',
   '/assets/js/music/chord-name.js',
   '/assets/js/music/stradella-data.js',
   '/assets/js/music/stradella-recipe.js',
