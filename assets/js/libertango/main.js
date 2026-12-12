@@ -7,6 +7,7 @@
   if (!D || !M) return;
 
   var STORAGE_KEY = "music-libertango-v1";
+  var DEFAULT_TONIC = 9; // A minor (original key)
   var TEMPO_MILESTONES = [60, 80, 100, 120, 136];
 
   var state = {
@@ -304,7 +305,17 @@
       var html = "";
       for (var pc = 0; pc < 12; pc++) {
         var name = D.spellInMinorKey(pc, pc) + "m";
-        html += '<button type="button" class="music-key-btn" data-tonic="' + pc + '" aria-pressed="false">' + M.esc(name) + "</button>";
+        var isDef = pc === DEFAULT_TONIC;
+        html +=
+          '<button type="button" class="music-key-btn' +
+          (isDef ? " is-default" : "") +
+          '" data-tonic="' +
+          pc +
+          '"' +
+          (isDef ? ' data-default="true" title="Original key (A minor)"' : "") +
+          ' aria-pressed="false">' +
+          M.esc(name) +
+          "</button>";
       }
       el.keyBar.innerHTML = html;
     }

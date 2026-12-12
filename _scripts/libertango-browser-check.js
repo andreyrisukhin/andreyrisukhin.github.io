@@ -9,6 +9,8 @@
   assert(document.documentElement.scrollWidth <= innerWidth, "No horizontal overflow");
   const keyBtns = [...document.querySelectorAll("#lib-key-bar .music-key-btn")];
   assert(keyBtns.length === 12, "12 minor key buttons");
+  const defBtn = document.querySelector('#lib-key-bar .music-key-btn.is-default[data-tonic="9"]');
+  assert(defBtn && defBtn.dataset.default === "true", "A minor is marked as the default key");
   const bars = [...document.querySelectorAll("#lib-grid .lib-bar")];
   assert(bars.length === 16, "Default Main A shows 16 bars");
   const slots = [...document.querySelectorAll("#lib-rhythm-strip .lib-rhythm-cell")];
