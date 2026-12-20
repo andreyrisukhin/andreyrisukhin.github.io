@@ -47,6 +47,7 @@ function makeHelpers(mods) {
         this.style = {};
         this.value = "bayer";
         this.hidden = true;
+        this.classList = { toggle() {} };
       }
       addEventListener(name, callback) {
         this.events[name] = callback;
@@ -59,6 +60,7 @@ function makeHelpers(mods) {
       }
     }
     let paints = 0;
+    let lastFrame = null;
     const context = new Proxy(
       {
         getImageData: () => ({ data: new Uint8ClampedArray(480 * 320 * 4) }),
@@ -70,7 +72,15 @@ function makeHelpers(mods) {
     Object.assign(canvas, {
       width: 480,
       height: 320,
-      getContext: () => (supported ? { putImageData: () => paints++ } : null),
+      getContext: () =>
+        supported
+          ? {
+              putImageData: (img) => {
+                paints++;
+                lastFrame = img;
+              },
+            }
+          : null,
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 640 }),
       setPointerCapture() {},
     });
@@ -81,6 +91,7 @@ function makeHelpers(mods) {
       "hearth-found": new Element(),
       "hearth-found-count": new Element(),
       "hearth-found-list": new Element(),
+      "hearth-music": new Element(),
     };
     const store = new Map(saved ? [[achievementsModule.STORAGE_KEY, JSON.stringify(saved)]] : []);
     const media = new Element();
@@ -127,6 +138,7 @@ function makeHelpers(mods) {
       frames,
       fire: () => created,
       paints: () => paints,
+      lastFrame: () => lastFrame,
       step: (time) => {
         const callbacks = [...frames.values()];
         frames.clear();
@@ -647,6 +659,54 @@ async function runGroup(group, state = null) {
       assert.equal(quiet.frames.size, 0, "reduced motion starts with a still frame");
       quiet.document.events.visibilitychange();
       assert.equal(quiet.frames.size, 0);
+      // Holiday background music toggle button and keyboard shortcut.
+      const defaultSound = mods.soundModule.createHearthSound();
+      assert.equal(defaultSound.musicEnabled(), true, "holiday music defaults to enabled");
+      assert.equal(defaultSound.setMusicEnabled(false), false);
+      assert.equal(defaultSound.setMusicEnabled(true), true);
+      let musicState = true;
+      let audioRunning = false;
+      const musicPage = mount({
+        sound: {
+          wake: () => {
+            audioRunning = true;
+          },
+          pause: () => {
+            audioRunning = false;
+          },
+          tick() {},
+          play() {},
+          isRunning: () => audioRunning,
+          musicEnabled: () => musicState,
+          setMusicEnabled: (next) => (musicState = Boolean(next)),
+        },
+      });
+      assert.equal(musicPage.elements["hearth-music"].attributes["aria-pressed"], "true");
+      musicPage.elements["hearth-music"].click();
+      assert.equal(musicState, false, "clicking the music button mutes active holiday music");
+      assert.equal(musicPage.elements["hearth-music"].attributes["aria-pressed"], "false");
+      musicPage.canvas.events.keydown({ key: "m", preventDefault() {} });
+      assert.equal(musicState, true, "pressing M turns holiday music back on");
+      assert.equal(musicPage.elements["hearth-music"].attributes["aria-pressed"], "true");
+
+      // Falling snow outside the winter window visibly sticks and accumulates over time.
+      const countWindowSnow = (img) => {
+        let n = 0;
+        for (let y = 21; y < 190; y++) {
+          for (let x = 375; x < 468; x++) {
+            const i = (y * 480 + x) * 4;
+            if (img.data[i] >= 180 && img.data[i + 1] >= 200 && img.data[i + 2] >= 225) n++;
+          }
+        }
+        return n;
+      };
+      const snowPage = mount();
+      const snowBefore = countWindowSnow(snowPage.lastFrame());
+      assert.ok(snowBefore > 200, "window starts with falling snow and light frost");
+      for (let step = 1; step <= 200; step++) snowPage.step(step * 60);
+      const snowAfter = countWindowSnow(snowPage.lastFrame());
+      assert.ok(snowAfter > snowBefore + 80, "falling snow sticks and accumulates on the window ledges and pines");
+
       const unsupported = mount({ supported: false });
       assert.match(unsupported.elements["hearth-status"].textContent, /cannot draw/);
       return {};
