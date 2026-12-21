@@ -8,13 +8,13 @@
   const library = document.querySelector(".score-library");
   const books = [...library.querySelectorAll(".score-book:not(.score-book--blank)")];
   const blankBook = library.querySelector(".score-book--blank");
-  assert(books.length === 9, "All nine books appear");
+  assert(books.length === 10, "All ten books appear");
   assert(
     [...library.querySelectorAll(".score-stack:not(.score-stack--blank)")].map((stack) => stack.getAttribute("aria-label")).join(",") ===
       "Games,Pop,Autumn,Studies,Tom Lehrer",
     "Scores are grouped into five stacks"
   );
-  assert(new Set(books.map((book) => book.pathname)).size === 9, "Every book appears once");
+  assert(new Set(books.map((book) => book.pathname)).size === 10, "Every book appears once");
   assert(
     books.some((book) => book.pathname === "/music/sheet/hidden-truth/"),
     "Hidden Truth has one book for all four variants"
@@ -52,8 +52,8 @@
   const blankRect = blankBook.getBoundingClientRect();
   assert(blankRect.height >= 44 && blankRect.left >= 0 && blankRect.right <= innerWidth, "Blank book stays visible and touch-sized");
   const heights = books.map((book) => book.getBoundingClientRect().height);
-  assert(heights[2] / heights[0] > 2.2, "Long score is more than twice as thick as short score");
-  assert(heights[0] < heights[1] && heights[1] < heights[2], "Thickness follows score length");
+  assert(heights[3] / heights[0] > 2.2, "Long score is more than twice as thick as short score");
+  assert(heights[0] < heights[1] && heights[1] < heights[2] && heights[2] < heights[3], "Thickness follows score length");
   assert(document.documentElement.scrollWidth <= innerWidth, "No horizontal overflow");
   for (const book of [...books, blankBook]) {
     book.focus();

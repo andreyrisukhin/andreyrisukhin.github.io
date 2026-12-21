@@ -37,6 +37,11 @@ senorita:
   instrument: accordion
   key_mode: minor
   stradella: true
+winterbliss:
+  url: /assets/music/sheet-music/winterbliss/winterbliss.musicxml
+  instrument: accordion
+  key_mode: minor
+  stradella: true
 new-math:
   url: /assets/music/sheet-music/new-math/new-math.musicxml
   instrument: acoustic_grand_piano

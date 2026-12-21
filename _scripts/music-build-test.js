@@ -35,6 +35,7 @@ const routes = [
   "sheet/into-the-unknown/",
   "sheet/cogwork-dancers/",
   "sheet/reclaiming-entropy/",
+  "sheet/winterbliss/",
   "sheet/reconstructing-more-science/",
   "sheet/senorita/",
   "sheet/new-math/",
@@ -157,6 +158,7 @@ for (const route of [
   "music/sheet/cogwork-dancers",
   "music/sheet/reconstructing-more-science",
   "music/sheet/senorita",
+  "music/sheet/winterbliss",
   "music/sheet/new-math",
   "music/sheet/the-vatican-rag",
   "music/sheet/we-will-all-go-together",
@@ -284,6 +286,7 @@ assert.ok(
 );
 for (const name of [
   "senorita",
+  "winterbliss",
   "reconstructing-more-science",
   "cogwork-dancers",
   "reclaiming-entropy",

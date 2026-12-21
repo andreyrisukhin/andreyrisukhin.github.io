@@ -9,6 +9,10 @@
       source: Rain World
       measures: 42
       motif: rain
+    - slug: winterbliss
+      source: Castle Crashers
+      measures: 46
+      motif: snowflake
     - slug: cogwork-dancers
       source: Hollow Knight · Silksong
       measures: 79

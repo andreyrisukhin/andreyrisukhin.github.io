@@ -167,6 +167,14 @@
     background: linear-gradient(90deg, transparent 0 53px, #b5b9ac 53px 57px, transparent 57px),
       linear-gradient(0deg, transparent 0 11px, #a6ad9f 11px 13px, transparent 13px), var(--cover);
   }
+  .score-book--snowflake {
+    --cover: #25415e;
+    --cover-dark: #132539;
+    --cover-light: #5a82a8;
+    --letter: #eef6ff;
+    --foil: #9cc6ea;
+    background: repeating-linear-gradient(90deg, transparent 0 14px, #9cc6ea14 14px 16px), var(--cover);
+  }
   .score-book--rain {
     --cover: #64455f;
     --cover-dark: #352d40;

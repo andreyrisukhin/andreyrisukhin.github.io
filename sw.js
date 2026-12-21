@@ -45,6 +45,7 @@ const PRECACHE_URLS = [
   '/music/sheet/into-the-unknown/',
   '/music/sheet/cogwork-dancers/',
   '/music/sheet/reclaiming-entropy/',
+  '/music/sheet/winterbliss/',
   '/music/sheet/reconstructing-more-science/',
   '/music/sheet/senorita/',
   '/music/sheet/new-math/',
