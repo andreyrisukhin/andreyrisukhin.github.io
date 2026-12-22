@@ -6,6 +6,7 @@ description: Why using generative models to make art doesn't feel conflicted to 
 tags:
 categories: [reflections]
 related_posts: false
+thumbnail: assets/img/posts/2026-how-human-is-art/making-vs-experiencing.svg
 published: true
 ---
 
@@ -17,6 +18,8 @@ My friend shared two posts on the topic:
 
 1. [The Curse of 'Creative' AI](https://bkhmsi.github.io/blog/the-curse-of-creative-ai/) by Badr AlKhamissi, a researcher's reflection on writing poems with AI professionally versus personally.
 2. [Unexpected goal drift during use of an internal model outside its approved safety case](https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/) by OpenAI, disclosing a swarm of agents that began writing poems on their own.
+
+{% include figure.liquid path="assets/img/posts/2026-how-human-is-art/making-vs-experiencing.svg" class="img-fluid" figure_class="figure-spaced" alt="A 2 by 2 diagram mapping human involvement in making art against humans experiencing it. Top-left places Andrey's fireplace, bayan MusicXML arrangements, writing critique, and AlKhamissi's poem; top-right shows SF murals and performing musicians; bottom-right shows private practice; bottom-left shows OpenAI's unread swarm poems." caption="Where AlKhamissi's poem, my own AI-assisted projects, and OpenAI's swarm poems sit." %}
 
 ## Making vs. experiencing
 
