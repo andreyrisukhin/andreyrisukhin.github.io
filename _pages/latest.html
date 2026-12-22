@@ -1,0 +1,22 @@
+---
+layout: null
+permalink: /latest/
+sitemap: false
+---
+
+{%- assign latest_post = site.posts.first -%} {%- assign target_url = latest_post.url | default: '/blog/' -%}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ latest_post.title | default: 'Writing' | escape }}</title>
+    {% if latest_post.description -%}
+    <meta name="description" content="{{ latest_post.description | escape }}" />
+    {%- endif %}
+    <link rel="canonical" href="{{ target_url | absolute_url }}" />
+    <meta http-equiv="refresh" content="0; url={{ target_url | relative_url }}" />
+  </head>
+  <body>
+    <p><a href="{{ target_url | relative_url }}">Continue to {{ latest_post.title | default: 'the latest post' | escape }}</a>.</p>
+  </body>
+</html>
