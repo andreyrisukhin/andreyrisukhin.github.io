@@ -65,13 +65,79 @@ if (!output || !ctx) {
     [255, 240, 198],
     [255, 248, 224],
   ];
+  // Muted 5-stop warm ink ramps matching the fireplace's existing book covers, wood, and paper.
+  const RAMP = {
+    pine: [
+      [22, 34, 24],
+      [34, 52, 34],
+      [48, 74, 46],
+      [66, 98, 60],
+      [86, 122, 74],
+    ],
+    red: [
+      [59, 26, 22],
+      [88, 38, 28],
+      [119, 53, 35],
+      [150, 70, 45],
+      [181, 90, 57],
+    ],
+    gold: [
+      [59, 45, 22],
+      [87, 65, 29],
+      [118, 87, 38],
+      [150, 111, 48],
+      [180, 136, 61],
+    ],
+    cream: [
+      [102, 96, 83],
+      [135, 127, 109],
+      [173, 163, 140],
+      [207, 196, 169],
+      [239, 230, 206],
+    ],
+    slate: [
+      [31, 39, 53],
+      [45, 58, 78],
+      [63, 81, 108],
+      [82, 105, 138],
+      [104, 130, 166],
+    ],
+    wood: [
+      [44, 34, 26],
+      [68, 50, 36],
+      [96, 70, 48],
+      [126, 92, 60],
+      [156, 116, 74],
+    ],
+  };
+  // Winter exterior twilight and snow stops (muted nocturnal slate-blue so it sits naturally beside warm firelight).
+  const SKY_RAMP = [
+    [18, 25, 38],
+    [25, 36, 54],
+    [34, 49, 73],
+    [45, 65, 94],
+    [58, 82, 114],
+  ];
+  const OUTDOOR_PINE = [
+    [16, 26, 33],
+    [23, 37, 45],
+    [31, 49, 58],
+  ];
+  const SNOW_TONES = [
+    [136, 156, 178],
+    [182, 199, 216],
+    [224, 233, 240],
+  ];
   const GAIN = 2.35;
   const CUE_COLOR = "#c8a062";
   // Matches live in a box on the mantel. The mug of water sits on the floor to the right.
   const MATCHBOX = { x: 171, y: 71, width: 16, height: 8 };
   const MUG = { x: 370, y: 244, width: 30, height: 23 };
   const LOG_PILE = { x: 14, y: 268, width: 88, height: 26 };
-  const WINDOW = { x: 375, y: 21, w: 93, h: 169, mullionX: 432, mullionY: 96, railY: 169 };
+  // Tall living-room picture window on the right wall, cropping off the top and right edges in 2x2 cell units.
+  const WIN = { gx0: 188, gy0: 0, gx1: 240, gy1: 104, mullionGx: 223, mullionGy: 50 };
+  const WIN_W = WIN.gx1 - WIN.gx0;
+  const WIN_H = WIN.gy1 - WIN.gy0;
   const SPOTS = {
     logs: { box: LOG_PILE, label: "Spare logs · drag into hearth", hint: "Spare logs on the left: drag one into the hearth." },
     stick: { box: SUPPLIES.stick, label: "Kindling · drag into hearth", hint: "Kindling basket on the left: drag sticks into the fire." },
@@ -117,15 +183,13 @@ if (!output || !ctx) {
   }
 
   function drawRoom(withMug) {
-    rect(0, 0, W, H, 64);
-    // Subtle vertical wall paneling and crown/baseboard trim to fill out the room.
-    for (let x = 0; x < W; x += 18) rect(x, 6, 1, 256, 58);
-    rect(0, 0, W, 6, 88);
-    rect(0, 6, W, 2, 48);
-    rect(0, 260, 122, 9, 108);
-    rect(0, 260, 122, 2, 146);
-    rect(358, 260, W - 358, 9, 108);
-    rect(358, 260, W - 358, 2, 146);
+    rect(0, 0, W, H, 62);
+    // Subtle vertical wainscoting/panel seams and wood baseboard trim (no ceiling crown so the room feels full height).
+    for (let x = 18; x < W; x += 24) rect(x, 0, 1, 260, 56);
+    rect(0, 259, 122, 10, 104);
+    rect(0, 259, 122, 2, 142);
+    rect(358, 259, W - 358, 10, 104);
+    rect(358, 259, W - 358, 2, 142);
 
     rect(0, 269, W, 51, 98);
     for (let y = 277; y < H; y += 13) {
@@ -152,15 +216,16 @@ if (!output || !ctx) {
     }
 
     // Chimney breast, individual stones, and a deep arched firebox.
-    rect(122, 24, 236, 244, 70);
-    for (let row = 0; row < 9; row++) {
+    rect(122, 0, 236, 268, 70);
+    for (let row = -1; row < 9; row++) {
       for (let col = -1; col < 5; col++) {
-        const x = 124 + col * 57 + (row % 2) * 28;
+        const x = 124 + col * 57 + ((row + 2) % 2) * 28;
         const left = Math.max(124, x);
         const right = Math.min(356, x + 54);
         if (right <= left) continue;
-        rect(left, 26 + row * 27, right - left, 24, 92 + ign(col + 2, row) * 30);
-        rect(left, 26 + row * 27, right - left, 1, 130);
+        const y = 26 + row * 27;
+        rect(left, y, right - left, 24, 92 + ign(col + 2, row + 2) * 30);
+        rect(left, y, right - left, 1, 130);
       }
     }
     rect(112, 94, 256, 9, 50);
@@ -202,19 +267,15 @@ if (!output || !ctx) {
     rect(116, 260, 249, 9, 110);
     rect(116, 260, 249, 2, 170);
 
-    // Winter window outer wooden casing and interior sill on the right wall.
-    rect(WINDOW.x - 5, WINDOW.y - 5, WINDOW.w + 10, WINDOW.h + 10, 145);
-    rect(WINDOW.x - 4, WINDOW.y - 4, WINDOW.w + 8, WINDOW.h + 8, 172);
-    rect(WINDOW.x - 1, WINDOW.y - 1, WINDOW.w + 2, WINDOW.h + 2, 72);
-    rect(WINDOW.x - 8, WINDOW.y + WINDOW.h + 2, WINDOW.w + 16, 6, 185);
-    rect(WINDOW.x - 8, WINDOW.y + WINDOW.h + 8, WINDOW.w + 16, 3, 95);
-
-    // Side table beneath the right window (clear of the mug and newspaper).
-    rect(416, 222, 56, 5, 135);
-    rect(416, 222, 56, 1, 180);
-    rect(421, 227, 4, 41, 102);
-    rect(464, 227, 4, 41, 92);
-    rect(424, 252, 41, 3, 112);
+    // Tall picture window wooden casing and deep sill on the right wall (extending past top & right edges).
+    const winX = WIN.gx0 * 2;
+    const winBottom = WIN.gy1 * 2;
+    rect(winX - 10, 0, 10, winBottom + 2, 136);
+    rect(winX - 8, 0, 6, winBottom + 2, 168);
+    rect(winX - 2, 0, 2, winBottom + 2, 74);
+    rect(winX - 14, winBottom, W - (winX - 14), 8, 184);
+    rect(winX - 14, winBottom + 8, W - (winX - 14), 4, 92);
+    rect(winX - 10, winBottom + 12, W - (winX - 10), 4, 52);
 
     // A candle on the mantel. The books beside it are drawn with the fire, since they can burn.
     rect(143, 73, 23, 6, 150);
@@ -316,42 +377,27 @@ if (!output || !ctx) {
     data[offset + 1] = g;
     data[offset + 2] = b;
   }
-  function setRgb(x, y, r, g, b) {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const offset = (y * W + x) * 4;
-    data[offset] = r;
-    data[offset + 1] = g;
-    data[offset + 2] = b;
-  }
-  function litPixel(x, y, r, g, b, boost = 0) {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const light = cellLight[(y >> 1) * CW + (x >> 1)];
-    const level = Math.min(1.22, 0.34 + 0.68 * Math.pow(Math.min(1, light), 0.72) + boost);
-    const dither = (ign(x, y) - 0.5) * 10;
-    const offset = (y * W + x) * 4;
-    data[offset] = clamp(Math.round(r * level + dither + light * 10), 0, 255);
-    data[offset + 1] = clamp(Math.round(g * level + dither * 0.8 + light * 5), 0, 255);
-    data[offset + 2] = clamp(Math.round(b * level + dither * 0.6), 0, 255);
-  }
-  function addGlow(cx, cy, radius, r, g, b, strength) {
-    const r2 = radius * radius;
-    const x0 = Math.max(0, Math.floor(cx - radius));
-    const x1 = Math.min(W - 1, Math.ceil(cx + radius));
-    const y0 = Math.max(0, Math.floor(cy - radius));
-    const y1 = Math.min(H - 1, Math.ceil(cy + radius));
-    for (let y = y0; y <= y1; y++) {
-      const dy = y - cy;
-      for (let x = x0; x <= x1; x++) {
-        const dx = x - cx;
-        const d2 = dx * dx + dy * dy;
-        if (d2 >= r2) continue;
-        const fall = Math.pow(1 - Math.sqrt(d2) / radius, 1.8) * strength;
-        const offset = (y * W + x) * 4;
-        data[offset] = Math.min(255, data[offset] + Math.round(r * fall));
-        data[offset + 1] = Math.min(255, data[offset + 1] + Math.round(g * fall));
-        data[offset + 2] = Math.min(255, data[offset + 2] + Math.round(b * fall));
-      }
+  function cellRgb(gx, gy, r, g, b) {
+    if (gx < 0 || gy < 0 || gx >= CW || gy >= CH) return;
+    const x = gx * 2;
+    const y = gy * 2;
+    for (const offset of [(y * W + x) * 4, (y * W + x + 1) * 4, ((y + 1) * W + x) * 4, ((y + 1) * W + x + 1) * 4]) {
+      data[offset] = r;
+      data[offset + 1] = g;
+      data[offset + 2] = b;
     }
+  }
+  function cellHex(gx, gy, hex) {
+    const [r, g, b] = parse(hex);
+    cellRgb(gx, gy, r, g, b);
+  }
+  // Draw one 2x2 cell from a 5-stop warm ramp, lit by the room's firelight and dithered with IGN.
+  function litCell(gx, gy, ramp, tone = 0.5) {
+    if (gx < 0 || gy < 0 || gx >= CW || gy >= CH) return;
+    const light = clamp(cellLight[gy * CW + gx], 0, 1.35);
+    const shade = clamp(tone * (0.42 + 0.65 * Math.pow(Math.min(1, light), 0.72)), 0, 0.999);
+    const color = ramp[paletteIndex(shade, ramp.length, ign(gx, gy))];
+    cellRgb(gx, gy, color[0], color[1], color[2]);
   }
   function cells(list, clip) {
     for (let n = 0; n < list.length; n += 3) {
@@ -372,616 +418,474 @@ if (!output || !ctx) {
     }
   }
 
-  // Precompute holiday room geometry (Christmas tree, garland, outdoor winter pines, snow).
+  // Precompute cohesive 2x2-cell holiday room geometry at true ~40 px/ft hearth scale.
   const holidayRand = generator(20261225);
-  const treePixels = [];
-  const treeLights = [];
-  const treeOrnaments = [];
-  const TREE_CX = 44;
-  const basketOccludes = (x, y) => x >= 68 && x <= 112 && y >= 206 && y <= 266;
-  const treeHalfWidthAt = (y) => {
-    if (y < 27 || y > 243) return 0;
-    const progress = (y - 27) / (243 - 27);
-    const tier = (progress * 7.2) % 1;
-    const base = 3 + Math.pow(progress, 0.9) * 39 + tier * (4.5 + progress * 6.5);
-    return Math.min(43, base);
+
+  // 1. Full-scale Christmas tree on the left (gx center 15, cropping naturally at the left edge).
+  const TREE_GCX = 15;
+  const basketCellOccludes = (gx, gy) => gx >= 34 && gx <= 56 && gy >= 103 && gy <= 133;
+  const treeHalfCellsAt = (gy) => {
+    if (gy < 8 || gy > 121) return 0;
+    const progress = (gy - 8) / (121 - 8);
+    const tier = (progress * 6.5) % 1;
+    const base = 2 + Math.pow(progress, 0.92) * 26 + tier * (2.5 + progress * 3.8);
+    return Math.min(32, base);
   };
-  for (let y = 27; y <= 243; y++) {
-    const hw = treeHalfWidthAt(y);
-    const x0 = Math.max(1, Math.floor(TREE_CX - hw));
-    const x1 = Math.min(88, Math.ceil(TREE_CX + hw));
-    for (let x = x0; x <= x1; x++) {
-      if (basketOccludes(x, y)) continue;
-      const dx = Math.abs(x - TREE_CX);
-      const jagged = (ign(x * 3, y * 2) - 0.5) * 5.2;
-      if (dx > hw + jagged) continue;
-      // Droop bough shading outward so branches curve naturally instead of striping flat.
-      const curvedY = y - 27 - dx * 0.24 + (ign(x >> 1, y >> 1) - 0.5) * 4;
-      const tierShade = (((curvedY % 26) + 26) % 26) / 26;
+  const treeCells = [];
+  for (let gy = 8; gy <= 121; gy++) {
+    const hw = treeHalfCellsAt(gy);
+    const gx0 = Math.max(0, Math.floor(TREE_GCX - hw));
+    const gx1 = Math.min(48, Math.ceil(TREE_GCX + hw));
+    for (let gx = gx0; gx <= gx1; gx++) {
+      if (basketCellOccludes(gx, gy)) continue;
+      const dx = Math.abs(gx - TREE_GCX);
+      const jag = (ign(gx * 3, gy * 2) - 0.5) * 2.6;
+      if (dx > hw + jag) continue;
+      // Droop evergreen bough tone outward so branches cascade naturally.
+      const curved = gy - 8 - dx * 0.25 + (ign(gx, gy) - 0.5) * 2.2;
+      const band = (((curved % 14) + 14) % 14) / 14;
       const edge = dx / Math.max(1, hw);
-      const n = ign(x, y);
-      let tone = 1;
-      if (edge > 0.74 || tierShade < 0.24) tone = n > 0.4 ? 2 : 1;
-      else if (tierShade > 0.76) tone = n > 0.35 ? 0 : 1;
-      else tone = n > 0.62 ? 2 : n < 0.24 ? 0 : 1;
-      treePixels.push(x, y, tone);
+      let tone = 0.56;
+      if (edge > 0.72 || band < 0.26) tone = 0.84;
+      else if (band > 0.74) tone = 0.3;
+      treeCells.push(gx, gy, tone);
     }
   }
-  const TREE_GREENS = [
-    [22, 52, 34],
-    [34, 76, 48],
-    [52, 108, 66],
-  ];
-  // String warm twinkling fairy lights and baubles across the Christmas tree.
-  const LIGHT_COLORS = [
-    [255, 244, 196],
-    [255, 214, 118],
-    [255, 236, 174],
-    [255, 148, 112],
-  ];
-  for (let row = 0; row < 12; row++) {
-    const yBase = 38 + row * 17;
-    const hw = treeHalfWidthAt(yBase) - 4;
-    const count = Math.max(2, Math.round(hw / 6.8));
+  const treeLights = [];
+  for (let row = 0; row < 10; row++) {
+    const gyBase = 16 + row * 10;
+    const hw = treeHalfCellsAt(gyBase) - 2.5;
+    const count = Math.max(2, Math.round(hw / 4.5));
     for (let k = 0; k < count; k++) {
       const frac = count === 1 ? 0.5 : k / (count - 1);
-      const x = Math.round(TREE_CX - hw + frac * hw * 2 + (holidayRand() - 0.5) * 3);
-      const y = Math.round(yBase + Math.sin(frac * Math.PI) * 5 + (holidayRand() - 0.5) * 3);
-      if (basketOccludes(x, y)) continue;
+      const gx = Math.round(TREE_GCX - hw + frac * hw * 2 + (holidayRand() - 0.5) * 1.6);
+      const gy = Math.round(gyBase + Math.sin(frac * Math.PI) * 2.8 + (holidayRand() - 0.5) * 1.4);
+      if (gx < 1 || gx > 46 || basketCellOccludes(gx, gy)) continue;
       treeLights.push({
-        x,
-        y,
-        color: LIGHT_COLORS[(row + k) % LIGHT_COLORS.length],
+        gx,
+        gy,
+        warm: (row + k) % 4 === 3 ? 6 : (row + k) % 2 === 0 ? 8 : 7,
         phase: holidayRand() * Math.PI * 2,
-        speed: 1.3 + holidayRand() * 1.8,
+        speed: 1.2 + holidayRand() * 1.6,
       });
     }
   }
-  const ORNAMENT_COLORS = [
-    [198, 52, 46],
-    [226, 174, 72],
-    [232, 220, 198],
-    [176, 42, 40],
-  ];
-  for (let k = 0; k < 16; k++) {
-    const y = Math.round(52 + k * 11.5);
-    const hw = Math.max(3, treeHalfWidthAt(y) - 6);
-    const side = k % 2 === 0 ? -1 : 1;
-    const x = Math.round(TREE_CX + side * (0.25 + holidayRand() * 0.65) * hw);
-    if (basketOccludes(x + 2, y + 2)) continue;
-    treeOrnaments.push({ x, y, color: ORNAMENT_COLORS[k % ORNAMENT_COLORS.length] });
+  const treeOrnaments = [];
+  const ORNAMENT_RAMPS = [RAMP.red, RAMP.gold, RAMP.cream, RAMP.red];
+  for (let k = 0; k < 12; k++) {
+    const gy = Math.round(22 + k * 8.2);
+    const hw = Math.max(2, treeHalfCellsAt(gy) - 4);
+    const side = k % 2 === 0 ? 1 : -1;
+    const gx = Math.round(TREE_GCX + side * (0.2 + holidayRand() * 0.65) * hw);
+    if (gx < 1 || gx > 44 || basketCellOccludes(gx + 1, gy + 1)) continue;
+    treeOrnaments.push({ gx, gy, ramp: ORNAMENT_RAMPS[k % ORNAMENT_RAMPS.length] });
   }
 
-  // Precompute winter outdoor pine silhouettes and snow-catching ledges inside the window.
-  const winW = WINDOW.w;
-  const winH = WINDOW.h;
-  const outdoorSky = new Uint8Array(winW * winH * 3);
-  const outdoorPine = new Uint8Array(winW * winH);
+  // 2. Lush 17-inch evergreen wreath centered above the mantel (2x2 cells, clear of candle & books).
+  const WREATH_GCX = 120;
+  const WREATH_GCY = 17;
+  const wreathCells = [];
+  const wreathLights = [];
+  for (let gy = 2; gy <= 32; gy++) {
+    for (let gx = 104; gx <= 136; gx++) {
+      const dx = gx - WREATH_GCX;
+      const dy = gy - WREATH_GCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const jag = (ign(gx * 2, gy * 2) - 0.5) * 1.6;
+      if (dist < 7.2 + jag * 0.5 || dist > 13.8 + jag) continue;
+      const outer = (dist - 7.2) / 6.6;
+      const tone = outer > 0.72 || dy < -5 ? 0.82 : outer < 0.25 ? 0.34 : 0.58;
+      wreathCells.push(gx, gy, tone);
+    }
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + 0.35;
+    wreathLights.push({
+      gx: Math.round(WREATH_GCX + Math.cos(a) * 10.6),
+      gy: Math.round(WREATH_GCY + Math.sin(a) * 10.6),
+      phase: holidayRand() * Math.PI * 2,
+      speed: 1.4 + holidayRand() * 1.4,
+    });
+  }
+
+  // 3. Close-up snowy evergreen boughs outside the tall right window (2x2 cells).
+  const outdoorSkyIdx = new Uint8Array(WIN_W * WIN_H);
+  const outdoorPine = new Uint8Array(WIN_W * WIN_H);
   const pineLedges = [];
+  const pineLedgeLookup = new Int16Array(WIN_W * WIN_H).fill(-1);
   const outdoorFairyLights = [];
-  const PINES = [
-    { cx: 23, top: 24, bottom: 162, maxW: 25 },
-    { cx: 5, top: 56, bottom: 164, maxW: 16 },
-    { cx: 48, top: 48, bottom: 165, maxW: 19 },
-    { cx: 77, top: 32, bottom: 164, maxW: 22 },
+
+  for (let ly = 0; ly < WIN_H; ly++) {
+    const t = ly / Math.max(1, WIN_H - 1);
+    for (let lx = 0; lx < WIN_W; lx++) {
+      outdoorSkyIdx[ly * WIN_W + lx] = paletteIndex(t * 0.86, SKY_RAMP.length, ign(lx, ly));
+    }
+  }
+  // Sweeping close-up Pacific Northwest pine boughs framing the winter twilight window.
+  const boughProfiles = [
+    // Upper-left sweeping evergreen canopy
+    { anchorX: -4, anchorY: 16, reach: 30, droop: 0.48, thick: 6, depth: 2 },
+    { anchorX: -2, anchorY: 36, reach: 38, droop: 0.36, thick: 7, depth: 2 },
+    { anchorX: -4, anchorY: 62, reach: 32, droop: 0.42, thick: 8, depth: 1 },
+    { anchorX: -2, anchorY: 86, reach: 28, droop: 0.3, thick: 8, depth: 2 },
+    // Right-side sweeping evergreen boughs across the side & main panes
+    { anchorX: WIN_W + 3, anchorY: 22, reach: 28, droop: 0.44, thick: 6, depth: 2 },
+    { anchorX: WIN_W + 2, anchorY: 46, reach: 34, droop: 0.38, thick: 7, depth: 1 },
+    { anchorX: WIN_W + 3, anchorY: 74, reach: 36, droop: 0.34, thick: 8, depth: 2 },
+    { anchorX: WIN_W + 2, anchorY: 94, reach: 26, droop: 0.25, thick: 7, depth: 2 },
   ];
-  const hillHeightAt = (lx) => 136 + Math.round(Math.sin(lx * 0.055) * 6 + Math.cos(lx * 0.11) * 3);
-  for (let ly = 0; ly < winH; ly++) {
-    const t = ly / Math.max(1, winH - 1);
-    const skyR = Math.round(16 + t * 34);
-    const skyG = Math.round(35 + t * 58);
-    const skyB = Math.round(66 + t * 76);
-    for (let lx = 0; lx < winW; lx++) {
-      const idx = (ly * winW + lx) * 3;
-      const d = (ign(lx, ly) - 0.5) * 8;
-      const hillY = hillHeightAt(lx);
-      if (ly >= hillY) {
-        const crest = ly - hillY < 3;
-        outdoorSky[idx] = crest ? 168 : 42;
-        outdoorSky[idx + 1] = crest ? 196 : 70;
-        outdoorSky[idx + 2] = crest ? 224 : 102;
-      } else {
-        outdoorSky[idx] = clamp(Math.round(skyR + d), 0, 255);
-        outdoorSky[idx + 1] = clamp(Math.round(skyG + d), 0, 255);
-        outdoorSky[idx + 2] = clamp(Math.round(skyB + d), 0, 255);
-      }
-      // Check pine silhouettes.
-      let pineVal = 0;
-      for (let p = 0; p < PINES.length; p++) {
-        const pine = PINES[p];
-        if (ly < pine.top || ly > pine.bottom) continue;
-        const prog = (ly - pine.top) / (pine.bottom - pine.top);
-        const branch = (prog * 8.5) % 1;
-        const half = 1.5 + prog * pine.maxW * 0.78 + branch * (3.5 + prog * 5);
-        const jag = (ign(lx * 2 + p * 17, ly * 2) - 0.5) * 3.5;
-        if (Math.abs(lx - pine.cx) <= half + jag) {
-          pineVal = Math.max(pineVal, p === 0 || p === 3 ? 2 : 1);
+  // Soft distant winter treeline silhouette near the bottom of the window.
+  for (let lx = 0; lx < WIN_W; lx++) {
+    const ridge = 92 + Math.round(Math.sin(lx * 0.16) * 4 + Math.cos(lx * 0.33) * 3);
+    for (let ly = ridge; ly < WIN_H; ly++) outdoorPine[ly * WIN_W + lx] = 1;
+  }
+  for (let b = 0; b < boughProfiles.length; b++) {
+    const bp = boughProfiles[b];
+    const fromLeft = bp.anchorX < WIN_W / 2;
+    for (let step = 0; step <= bp.reach; step++) {
+      const lx = Math.round(fromLeft ? bp.anchorX + step : bp.anchorX - step);
+      if (lx < 0 || lx >= WIN_W) continue;
+      const frac = step / bp.reach;
+      const centerY = bp.anchorY + step * bp.droop + Math.sin(frac * Math.PI * 2.5) * 2.2;
+      const halfH = Math.max(1.2, bp.thick * (1 - frac * 0.72));
+      for (let ly = Math.max(0, Math.floor(centerY - halfH)); ly <= Math.min(WIN_H - 1, Math.ceil(centerY + halfH)); ly++) {
+        const jag = (ign(lx * 2 + b * 11, ly * 2) - 0.5) * 2.4;
+        if (Math.abs(ly - centerY) <= halfH + jag) {
+          outdoorPine[ly * WIN_W + lx] = Math.max(outdoorPine[ly * WIN_W + lx], bp.depth);
         }
       }
-      outdoorPine[ly * winW + lx] = pineVal;
     }
   }
-  const pineLedgeLookup = new Int16Array(winW * winH).fill(-1);
-  for (let ly = 2; ly < winH - 22; ly++) {
-    for (let lx = 1; lx < winW - 1; lx++) {
-      const i = ly * winW + lx;
-      if (outdoorPine[i] && !outdoorPine[(ly - 1) * winW + lx]) {
-        const ledgeIndex = pineLedges.length;
-        pineLedgeLookup[i] = ledgeIndex;
-        // Start with a light initial snow dusting on outdoor pine branches.
-        pineLedges.push({ lx, ly, frost: holidayRand() < 0.34 ? 0.35 + holidayRand() * 0.35 : 0 });
+  for (let ly = 2; ly < WIN_H - 6; ly++) {
+    for (let lx = 0; lx < WIN_W; lx++) {
+      const i = ly * WIN_W + lx;
+      if (outdoorPine[i] && !outdoorPine[(ly - 1) * WIN_W + lx]) {
+        const idx = pineLedges.length;
+        pineLedgeLookup[i] = idx;
+        pineLedges.push({ lx, ly, frost: holidayRand() < 0.42 ? 0.4 + holidayRand() * 0.35 : 0 });
       }
     }
   }
-  // Tiny warm outdoor fairy lights strung through the pines outside, matching the video.
-  for (const pine of [PINES[0], PINES[2], PINES[3]]) {
-    for (let k = 0; k < 6; k++) {
-      const ly = Math.round(pine.top + 18 + k * 19 + (holidayRand() - 0.5) * 5);
-      const prog = (ly - pine.top) / (pine.bottom - pine.top);
-      const half = Math.max(2, prog * pine.maxW * 0.65);
-      const lx = clamp(Math.round(pine.cx + (holidayRand() * 2 - 1) * half), 2, winW - 3);
-      if (outdoorPine[ly * winW + lx]) {
-        outdoorFairyLights.push({
-          lx,
-          ly,
-          phase: holidayRand() * Math.PI * 2,
-          speed: 1.1 + holidayRand() * 1.4,
-        });
-      }
+  // Twinkling warm outdoor fairy lights tucked along the evergreen boughs.
+  for (let k = 0; k < 16; k++) {
+    const lx = clamp(Math.floor(holidayRand() * WIN_W), 1, WIN_W - 2);
+    const ly = clamp(Math.floor(10 + holidayRand() * (WIN_H - 22)), 2, WIN_H - 8);
+    if (outdoorPine[ly * WIN_W + lx]) {
+      outdoorFairyLights.push({
+        lx,
+        ly,
+        phase: holidayRand() * Math.PI * 2,
+        speed: 1.0 + holidayRand() * 1.4,
+      });
     }
   }
 
-  // Falling and sticking snow simulation inside the winter window.
-  const sillSnow = new Float32Array(winW);
-  const railSnow = new Float32Array(winW);
-  const mullionSnow = new Float32Array(winW);
-  for (let lx = 0; lx < winW; lx++) {
-    sillSnow[lx] = 2.0 + Math.sin(lx * 0.14) * 0.8 + holidayRand() * 0.9;
-    railSnow[lx] = 1.2 + Math.cos(lx * 0.18) * 0.4 + holidayRand() * 0.4;
-    mullionSnow[lx] = 1.1 + Math.sin(lx * 0.21 + 1.2) * 0.4 + holidayRand() * 0.35;
+  // 4. Falling and sticking snow simulation on the 2x2 cell grid inside the window.
+  const sillSnow = new Float32Array(WIN_W);
+  const mullionSnow = new Float32Array(WIN_W);
+  for (let lx = 0; lx < WIN_W; lx++) {
+    sillSnow[lx] = 1.6 + Math.sin(lx * 0.2) * 0.5 + holidayRand() * 0.5;
+    mullionSnow[lx] = 1.0 + Math.cos(lx * 0.24) * 0.3 + holidayRand() * 0.3;
   }
-  const SNOW_COUNT = 96;
+  const SNOW_COUNT = 56;
   const flakes = Array.from({ length: SNOW_COUNT }, (_, idx) => {
     const layer = idx % 3;
     return {
-      x: holidayRand() * winW,
-      y: holidayRand() * (winH - 4),
-      vy: 13 + layer * 7.5 + holidayRand() * 5,
-      vx: -3.5 + holidayRand() * 2.5,
+      x: holidayRand() * WIN_W,
+      y: holidayRand() * (WIN_H - 3),
+      vy: 6.5 + layer * 4.2 + holidayRand() * 2.5,
+      vx: -2.0 + holidayRand() * 1.4,
       phase: holidayRand() * Math.PI * 2,
       layer,
-      size: layer === 2 && holidayRand() > 0.4 ? 2 : 1,
     };
   });
   function addDrift(arr, col, amount, maxHeight) {
-    if (col < 0 || col >= winW) return;
+    if (col < 0 || col >= WIN_W) return;
     arr[col] = Math.min(maxHeight, arr[col] + amount);
-    // Gentle avalanching keeps snowdrifts smooth and natural instead of spiky.
     for (const n of [col - 1, col + 1]) {
-      if (n >= 0 && n < winW && arr[col] - arr[n] > 1.1) {
-        const spill = (arr[col] - arr[n] - 1.1) * 0.45;
+      if (n >= 0 && n < WIN_W && arr[col] - arr[n] > 0.9) {
+        const spill = (arr[col] - arr[n] - 0.9) * 0.45;
         arr[col] -= spill;
         arr[n] = Math.min(maxHeight, arr[n] + spill);
       }
     }
   }
   function stepSnow(elapsed) {
-    const mullionLocalY = WINDOW.mullionY - WINDOW.y;
-    const railLocalY = WINDOW.railY - WINDOW.y;
+    const mullionLocalY = WIN.mullionGy - WIN.gy0;
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       const prevY = f.y;
-      const sway = Math.sin(time * (0.8 + f.layer * 0.25) + f.phase) * (3.5 + f.layer * 1.4);
+      const sway = Math.sin(time * (0.8 + f.layer * 0.25) + f.phase) * (2.2 + f.layer * 0.8);
       f.x += (f.vx + sway) * elapsed;
       f.y += f.vy * elapsed;
-      if (f.x < 0) f.x += winW;
-      else if (f.x >= winW) f.x -= winW;
-      const col = clamp(Math.floor(f.x), 0, winW - 1);
-      const row = clamp(Math.floor(f.y), 0, winH - 1);
+      if (f.x < 0) f.x += WIN_W;
+      else if (f.x >= WIN_W) f.x -= WIN_W;
+      const col = clamp(Math.floor(f.x), 0, WIN_W - 1);
+      const row = clamp(Math.floor(f.y), 0, WIN_H - 1);
       let stuck = false;
-      // Distant & mid flakes stick to the outdoor pine boughs; foreground flakes fall down to the sill and railing.
+      // Distant & mid flakes stick onto the sweeping outdoor pine boughs.
       if (f.layer < 2) {
-        const ledgeIdx = pineLedgeLookup[row * winW + col];
-        if (ledgeIdx >= 0 && pineLedges[ledgeIdx].frost < 1 && holidayRand() < 0.24) {
-          pineLedges[ledgeIdx].frost = Math.min(1, pineLedges[ledgeIdx].frost + 0.36);
+        const ledgeIdx = pineLedgeLookup[row * WIN_W + col];
+        if (ledgeIdx >= 0 && pineLedges[ledgeIdx].frost < 1 && holidayRand() < 0.26) {
+          pineLedges[ledgeIdx].frost = Math.min(1, pineLedges[ledgeIdx].frost + 0.34);
           stuck = true;
         }
       }
-      // Stick to the horizontal window mullion crossbar.
-      if (!stuck && f.layer >= 1 && prevY < mullionLocalY && f.y >= mullionLocalY && mullionSnow[col] < 6 && holidayRand() < 0.34) {
-        addDrift(mullionSnow, col, 0.55, 6);
+      // Stick onto the horizontal window muntin bar.
+      if (!stuck && f.layer >= 1 && prevY < mullionLocalY && f.y >= mullionLocalY && mullionSnow[col] < 4.5 && holidayRand() < 0.36) {
+        addDrift(mullionSnow, col, 0.38, 4.5);
         stuck = true;
       }
-      // Stick to the exterior balcony railing.
-      if (!stuck && prevY < railLocalY && f.y >= railLocalY && railSnow[col] < 7 && holidayRand() < 0.42) {
-        addDrift(railSnow, col, 0.58, 7);
+      // Stick onto the exterior window sill.
+      if (!stuck && f.y >= WIN_H - 1 - sillSnow[col]) {
+        addDrift(sillSnow, col, 0.45, 7.5);
         stuck = true;
       }
-      // Stick to the exterior window sill.
-      if (!stuck && f.y >= winH - 1 - sillSnow[col]) {
-        addDrift(sillSnow, col, 0.65, 13);
-        stuck = true;
-      }
-      if (stuck || f.y >= winH) {
-        f.y = holidayRand() * 3;
-        f.x = holidayRand() * winW;
+      if (stuck || f.y >= WIN_H) {
+        f.y = holidayRand() * 2;
+        f.x = holidayRand() * WIN_W;
       }
     }
   }
 
-  function drawStocking(x, y, height, toeRight) {
-    // Folded cream knit cuff.
+  // Full-scale knit stocking on the 2x2 cell grid (~48px tall = ~15 in real scale).
+  function drawStocking(gx0, gy0, toeRight) {
+    // Folded cream knit cuff (3 cells tall x 9 cells wide).
+    for (let dy = 0; dy < 3; dy++) {
+      for (let dx = -1; dx <= 7; dx++) {
+        litCell(gx0 + dx, gy0 + dy, RAMP.cream, (dx + dy) % 2 === 0 ? 0.92 : 0.72);
+      }
+    }
+    // Knit leg with muted crimson & cream Nordic pattern (14 cells tall).
+    for (let dy = 3; dy < 17; dy++) {
+      for (let dx = 0; dx <= 6; dx++) {
+        const shade = dx === 0 ? 0.56 : dx === 6 ? 0.42 : 0.84;
+        const stripe = dy === 7 || dy === 13;
+        const nordic = dy === 10 && dx % 2 === 1;
+        litCell(gx0 + dx, gy0 + dy, stripe || nordic ? RAMP.cream : RAMP.red, shade);
+      }
+    }
+    // Foot with cream heel & toe cap (5 cells tall).
+    const fy = gy0 + 17;
+    const startX = toeRight ? 0 : -4;
+    const endX = toeRight ? 10 : 6;
     for (let dy = 0; dy < 5; dy++) {
-      for (let dx = -1; dx <= 12; dx++) {
-        const rib = (dx + dy) % 2 === 0 ? 236 : 216;
-        litPixel(x + dx, y + dy, rib, rib - 10, rib - 24, 0.08);
-      }
-    }
-    // Knit leg with Nordic crimson and cream stripes.
-    const legH = height - 13;
-    for (let dy = 5; dy < 5 + legH; dy++) {
-      for (let dx = 1; dx <= 10; dx++) {
-        const shade = dx <= 2 ? 0.86 : dx >= 9 ? 0.78 : 1;
-        const stripe = dy === 11 || dy === 12 || dy === 20 || dy === 21;
-        const nordic = dy === 15 || dy === 16 ? (dx + dy) % 2 === 0 : false;
-        if (stripe || nordic) {
-          litPixel(x + dx, y + dy, Math.round(230 * shade), Math.round(218 * shade), Math.round(196 * shade), 0.05);
-        } else {
-          litPixel(x + dx, y + dy, Math.round(186 * shade), Math.round(44 * shade), Math.round(42 * shade), 0.04);
-        }
-      }
-    }
-    // Rounded foot & cream toe cap.
-    const footY = y + 5 + legH;
-    const dir = toeRight ? 1 : -1;
-    for (let dy = 0; dy < 8; dy++) {
-      const startX = toeRight ? 0 : -5;
-      const endX = toeRight ? 16 : 11;
       for (let dx = startX; dx <= endX; dx++) {
-        if ((dy === 0 || dy === 7) && (dx === startX || dx === endX)) continue;
-        if (dy < 2 && ((toeRight && dx > 12) || (!toeRight && dx < -1))) continue;
-        const isHeel = (toeRight && dx <= 2 && dy >= 2 && dy <= 5) || (!toeRight && dx >= 9 && dy >= 2 && dy <= 5);
-        const isToe = (toeRight && dx >= 13) || (!toeRight && dx <= -2);
-        const edgeShade = dy >= 6 ? 0.78 : 1;
-        if (isHeel || isToe) {
-          litPixel(x + dx, footY + dy, Math.round(228 * edgeShade), Math.round(216 * edgeShade), Math.round(194 * edgeShade), 0.05);
-        } else {
-          litPixel(x + dx, footY + dy, Math.round(182 * edgeShade), Math.round(42 * edgeShade), Math.round(40 * edgeShade), 0.04);
-        }
+        if ((dy === 0 || dy === 4) && (dx === startX || dx === endX)) continue;
+        if (dy === 0 && ((toeRight && dx > 7) || (!toeRight && dx < -1))) continue;
+        const heel = (toeRight && dx <= 1 && dy >= 1 && dy <= 3) || (!toeRight && dx >= 5 && dy >= 1 && dy <= 3);
+        const toe = (toeRight && dx >= 8) || (!toeRight && dx <= -2);
+        const shade = dy === 4 ? 0.45 : dy === 0 ? 0.9 : 0.8;
+        litCell(gx0 + dx, fy + dy, heel || toe ? RAMP.cream : RAMP.red, shade);
       }
     }
-    // Subtle dark hook above the cuff.
-    litPixel(x + (dir > 0 ? 5 : 6), y - 1, 70, 56, 44);
   }
 
   function drawWindow(nowTime) {
-    const wx = WINDOW.x;
-    const wy = WINDOW.y;
-    const mullionLocalX = WINDOW.mullionX - wx;
-    const mullionLocalY = WINDOW.mullionY - wy;
-    const railLocalY = WINDOW.railY - wy;
+    const mullionLocalX = WIN.mullionGx - WIN.gx0;
+    const mullionLocalY = WIN.mullionGy - WIN.gy0;
 
-    // 1. Twilight winter sky, snowy hillside, and outdoor evergreen pine silhouettes.
-    for (let ly = 0; ly < winH; ly++) {
-      for (let lx = 0; lx < winW; lx++) {
-        const i = ly * winW + lx;
+    // 1. Dithered winter twilight sky and sweeping close-up pine boughs.
+    for (let ly = 0; ly < WIN_H; ly++) {
+      for (let lx = 0; lx < WIN_W; lx++) {
+        const i = ly * WIN_W + lx;
         const p = outdoorPine[i];
-        if (p) {
-          const base = p === 2 ? [17, 42, 62] : [25, 55, 80];
-          const tex = (ign(lx, ly) - 0.5) * 10;
-          setRgb(wx + lx, wy + ly, clamp(base[0] + tex, 0, 255), clamp(base[1] + tex, 0, 255), clamp(base[2] + tex, 0, 255));
-        } else {
-          const s = i * 3;
-          setRgb(wx + lx, wy + ly, outdoorSky[s], outdoorSky[s + 1], outdoorSky[s + 2]);
-        }
+        const c = p ? OUTDOOR_PINE[p === 2 ? (ign(lx, ly) > 0.55 ? 2 : 1) : 0] : SKY_RAMP[outdoorSkyIdx[i]];
+        cellRgb(WIN.gx0 + lx, WIN.gy0 + ly, c[0], c[1], c[2]);
       }
     }
 
-    // 2. Sticking snow frost along the outdoor pine boughs.
+    // 2. Sticking snow frosting along the upper edges of the outdoor pine boughs.
     for (let k = 0; k < pineLedges.length; k++) {
       const ledge = pineLedges[k];
-      if (ledge.frost <= 0.12) continue;
-      const f = ledge.frost;
-      const r = Math.round(150 + f * 90);
-      const g = Math.round(184 + f * 64);
-      const b = Math.round(214 + f * 41);
-      setRgb(wx + ledge.lx, wy + ledge.ly, r, g, b);
-      if (f > 0.65 && ledge.ly + 1 < winH) setRgb(wx + ledge.lx, wy + ledge.ly + 1, Math.round(r * 0.82), Math.round(g * 0.86), Math.round(b * 0.92));
+      if (ledge.frost <= 0.14) continue;
+      const c = ledge.frost > 0.72 ? SNOW_TONES[2] : ledge.frost > 0.38 ? SNOW_TONES[1] : SNOW_TONES[0];
+      cellRgb(WIN.gx0 + ledge.lx, WIN.gy0 + ledge.ly, c[0], c[1], c[2]);
+      if (ledge.frost > 0.75 && ledge.ly + 1 < WIN_H) {
+        cellRgb(WIN.gx0 + ledge.lx, WIN.gy0 + ledge.ly + 1, SNOW_TONES[0][0], SNOW_TONES[0][1], SNOW_TONES[0][2]);
+      }
     }
 
-    // 3. Twinkling warm outdoor fairy lights on the pines (from the video).
+    // 3. Warm outdoor fairy lights on the pines (crisp 2x2 cells from FIRE_COLORS, matching the hearth).
     for (let k = 0; k < outdoorFairyLights.length; k++) {
       const bulb = outdoorFairyLights[k];
-      const pulse = 0.55 + 0.45 * Math.sin(nowTime * bulb.speed + bulb.phase);
-      const px = wx + bulb.lx;
-      const py = wy + bulb.ly;
-      setRgb(px, py, Math.round(220 + 35 * pulse), Math.round(190 + 50 * pulse), Math.round(115 + 65 * pulse));
-      if (pulse > 0.72) addGlow(px, py, 2.5, 255, 224, 148, 0.25 * pulse);
+      const pulse = 0.5 + 0.5 * Math.sin(nowTime * bulb.speed + bulb.phase);
+      const hex = FIRE_COLORS[pulse > 0.72 ? 8 : pulse > 0.38 ? 6 : 5];
+      cellHex(WIN.gx0 + bulb.lx, WIN.gy0 + bulb.ly, hex);
     }
 
-    // 4. Exterior balcony railing & snow sticking along the top rail.
-    for (let lx = 0; lx < winW; lx++) {
-      setRgb(wx + lx, wy + railLocalY, 168, 192, 214);
-      setRgb(wx + lx, wy + railLocalY + 1, 126, 152, 178);
-      setRgb(wx + lx, wy + railLocalY + 2, 76, 100, 128);
-      if (lx % 12 === 4 || lx % 12 === 5) {
-        const col = lx % 12 === 4 ? [136, 162, 186] : [86, 112, 138];
-        for (let ly = railLocalY + 3; ly < winH; ly++) setRgb(wx + lx, wy + ly, col[0], col[1], col[2]);
-      }
-      const hRail = Math.round(railSnow[lx]);
-      for (let dy = 1; dy <= hRail; dy++) {
-        const py = wy + railLocalY - dy;
-        if (py < wy) break;
-        const top = dy === hRail;
-        setRgb(wx + lx, py, top ? 236 : 194, top ? 246 : 216, top ? 255 : 238);
-      }
-    }
-
-    // 5. Falling snowflakes (drifting behind the interior mullions).
+    // 4. Falling 2x2 snowflakes behind the wooden mullions.
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       const lx = Math.floor(f.x);
       const ly = Math.floor(f.y);
-      if (lx < 0 || lx >= winW || ly < 0 || ly >= winH) continue;
-      const shade = f.layer === 2 ? [242, 249, 255] : f.layer === 1 ? [204, 226, 246] : [156, 188, 218];
-      setRgb(wx + lx, wy + ly, shade[0], shade[1], shade[2]);
-      if (f.size === 2) {
-        if (lx + 1 < winW) setRgb(wx + lx + 1, wy + ly, shade[0] - 12, shade[1] - 8, shade[2]);
-        if (ly + 1 < winH) setRgb(wx + lx, wy + ly + 1, shade[0] - 18, shade[1] - 12, shade[2]);
-      }
+      if (lx < 0 || lx >= WIN_W || ly < 0 || ly >= WIN_H) continue;
+      const c = SNOW_TONES[f.layer];
+      cellRgb(WIN.gx0 + lx, WIN.gy0 + ly, c[0], c[1], c[2]);
     }
 
-    // 6. Sticking snowdrift accumulating along the exterior window sill.
-    for (let lx = 0; lx < winW; lx++) {
+    // 5. Sticking snowdrift accumulating along the exterior window sill.
+    for (let lx = 0; lx < WIN_W; lx++) {
       const hSill = Math.round(sillSnow[lx]);
       for (let dy = 0; dy < hSill; dy++) {
-        const py = wy + winH - 1 - dy;
-        const top = dy >= hSill - 2;
-        const c = top ? [238, 247, 255] : [188, 212, 236];
-        setRgb(wx + lx, py, c[0], c[1], c[2]);
+        const ly = WIN_H - 1 - dy;
+        const c = dy >= hSill - 1 ? SNOW_TONES[2] : dy === hSill - 2 ? SNOW_TONES[1] : SNOW_TONES[0];
+        cellRgb(WIN.gx0 + lx, WIN.gy0 + ly, c[0], c[1], c[2]);
       }
     }
 
-    // 7. Interior wooden window mullions (vertical panoramic divider + horizontal transom).
-    for (let ly = 0; ly < winH; ly++) {
+    // 6. Chunky interior wooden window mullions (4 cells = 8px thick, true architectural scale).
+    for (let ly = 0; ly < WIN_H; ly++) {
       for (let dx = 0; dx < 4; dx++) {
-        const tone = dx === 0 ? [184, 154, 120] : dx === 3 ? [104, 82, 62] : [148, 120, 92];
-        litPixel(wx + mullionLocalX + dx, wy + ly, tone[0], tone[1], tone[2], 0.08);
+        const tone = dx === 0 ? 0.92 : dx === 3 ? 0.35 : 0.68;
+        litCell(WIN.gx0 + mullionLocalX + dx, WIN.gy0 + ly, RAMP.wood, tone);
       }
     }
-    for (let lx = 0; lx < winW; lx++) {
+    for (let lx = 0; lx < WIN_W; lx++) {
       for (let dy = 0; dy < 4; dy++) {
-        const tone = dy === 0 ? [188, 158, 124] : dy === 3 ? [96, 74, 56] : [148, 120, 92];
-        litPixel(wx + lx, wy + mullionLocalY + dy, tone[0], tone[1], tone[2], 0.08);
+        const tone = dy === 0 ? 0.92 : dy === 3 ? 0.32 : 0.66;
+        litCell(WIN.gx0 + lx, WIN.gy0 + mullionLocalY + dy, RAMP.wood, tone);
       }
       // Snow stuck along the outside of the horizontal mullion bar.
       if (lx < mullionLocalX || lx >= mullionLocalX + 4) {
         const hMul = Math.round(mullionSnow[lx]);
         for (let dy = 1; dy <= hMul; dy++) {
-          const py = wy + mullionLocalY - dy;
-          const top = dy === hMul;
-          setRgb(wx + lx, py, top ? 236 : 190, top ? 246 : 214, top ? 255 : 238);
+          const c = dy === hMul ? SNOW_TONES[2] : SNOW_TONES[1];
+          cellRgb(WIN.gx0 + lx, WIN.gy0 + mullionLocalY - dy, c[0], c[1], c[2]);
         }
       }
     }
   }
 
   function drawHolidayRoom(nowTime) {
-    // 1. 2x2 Framed botanical prints above the mantel (centered between candle and books).
-    for (const [fx, fy] of [
-      [204, 10],
-      [244, 10],
-      [204, 41],
-      [244, 41],
-    ]) {
-      const fw = 32;
-      const fh = 25;
-      for (let dy = 0; dy < fh; dy++) {
-        for (let dx = 0; dx < fw; dx++) {
-          const border = dx < 2 || dx >= fw - 2 || dy < 2 || dy >= fh - 2;
-          const inner = dx === 2 || dx === fw - 3 || dy === 2 || dy === fh - 3;
-          if (border) litPixel(fx + dx, fy + dy, 74, 56, 42);
-          else if (inner) litPixel(fx + dx, fy + dy, 138, 114, 88);
-          else litPixel(fx + dx, fy + dy, 214, 198, 168, 0.05);
-        }
-      }
-      // Delicate botanical sprig silhouette inside each frame.
-      for (let k = 0; k < 13; k++) {
-        const sx = fx + 15 + Math.round(Math.sin(k * 0.45) * 2);
-        const sy = fy + 6 + k;
-        litPixel(sx, sy, 108, 100, 82);
-        if (k > 1 && k < 11 && k % 3 === 0) {
-          litPixel(sx - 3, sy - 1, 118, 112, 92);
-          litPixel(sx - 2, sy, 114, 108, 88);
-          litPixel(sx + 2, sy, 114, 108, 88);
-          litPixel(sx + 3, sy - 1, 118, 112, 92);
-        }
-      }
+    // 1. Full-scale Christmas tree on the left (trunk, velvet skirt, lush 2x2 evergreen boughs, ornaments, lights).
+    for (let gy = 121; gy <= 129; gy++) {
+      for (let gx = TREE_GCX - 3; gx <= TREE_GCX + 3; gx++) litCell(gx, gy, RAMP.wood, gx <= TREE_GCX - 1 ? 0.72 : 0.44);
     }
-
-    // 2. Two warm wall sconces flanking the framed prints on the chimney breast.
-    for (const sx of [132, 348]) {
-      addGlow(sx, 36, 18, 255, 196, 110, 0.24);
-      for (let dy = 0; dy < 10; dy++) {
-        const half = dy < 4 ? 2 : 3;
-        for (let dx = -half; dx <= half; dx++) {
-          const bright = Math.abs(dx) <= 1 && dy >= 2 && dy <= 7;
-          setRgb(sx + dx, 31 + dy, bright ? 255 : 244, bright ? 242 : 210, bright ? 202 : 148);
-        }
-      }
-      for (let dy = 0; dy < 6; dy++) {
-        litPixel(sx - 1, 41 + dy, 164, 130, 78, 0.15);
-        litPixel(sx, 41 + dy, 196, 158, 92, 0.18);
-        litPixel(sx + 1, 41 + dy, 132, 102, 62, 0.12);
-      }
+    for (let gy = 128; gy <= 133; gy++) {
+      for (let gx = 0; gx <= 33; gx++) litCell(gx, gy, RAMP.red, gy === 128 ? 0.76 : 0.52);
     }
-
-    // 3. Christmas tree trunk, velvet tree skirt, and wrapped gifts on the left.
-    for (let y = 242; y <= 258; y++) {
-      for (let x = 40; x <= 48; x++) litPixel(x, y, 92, 62, 38);
+    for (let i = 0; i < treeCells.length; i += 3) {
+      litCell(treeCells[i], treeCells[i + 1], RAMP.pine, treeCells[i + 2]);
     }
-    for (let y = 257; y <= 266; y++) {
-      const half = 18 + (y - 257) * 0.8;
-      for (let x = Math.round(TREE_CX - half); x <= Math.round(TREE_CX + half); x++) {
-        if (basketOccludes(x, y)) continue;
-        litPixel(x, y, 136, 36, 34, 0.04);
-      }
-    }
-    // Lush layered Christmas tree foliage.
-    for (let i = 0; i < treePixels.length; i += 3) {
-      const c = TREE_GREENS[treePixels[i + 2]];
-      litPixel(treePixels[i], treePixels[i + 1], c[0], c[1], c[2], 0.05);
-    }
-    // Ornaments.
+    // Chunky 2x2-cell ornaments matching the scale of the hearth props.
     for (let i = 0; i < treeOrnaments.length; i++) {
       const o = treeOrnaments[i];
-      const [r, g, b] = o.color;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (Math.abs(dx) === 1 && Math.abs(dy) === 1) continue;
-          const spec = dx === 0 && dy === -1;
-          litPixel(o.x + dx, o.y + dy, spec ? Math.min(255, r + 55) : r, spec ? Math.min(255, g + 55) : g, spec ? Math.min(255, b + 55) : b, 0.12);
-        }
-      }
+      litCell(o.gx, o.gy, o.ramp, 0.96);
+      litCell(o.gx + 1, o.gy, o.ramp, 0.72);
+      litCell(o.gx, o.gy + 1, o.ramp, 0.64);
+      litCell(o.gx + 1, o.gy + 1, o.ramp, 0.4);
     }
-    // Twinkling Christmas tree lights.
+    // Warm twinkling fairy lights (using the fireplace's own FIRE_COLORS — no smooth radial halos).
     for (let i = 0; i < treeLights.length; i++) {
       const l = treeLights[i];
-      const pulse = 0.62 + 0.38 * Math.sin(nowTime * l.speed + l.phase);
-      const [r, g, b] = l.color;
-      setRgb(l.x, l.y, Math.round(r * pulse), Math.round(g * pulse), Math.round(b * pulse));
-      if (pulse > 0.78) setRgb(l.x + 1, l.y, Math.round(r * pulse * 0.85), Math.round(g * pulse * 0.85), Math.round(b * pulse * 0.85));
-      if (pulse > 0.62) addGlow(l.x, l.y, 3.8, r, g, b, 0.3 * pulse);
+      const pulse = 0.5 + 0.5 * Math.sin(nowTime * l.speed + l.phase);
+      const idx = clamp(l.warm + (pulse > 0.72 ? 1 : pulse < 0.25 ? -1 : 0), 5, 9);
+      cellHex(l.gx, l.gy, FIRE_COLORS[idx]);
     }
-    // Glowing star topper.
-    const starPulse = 0.85 + 0.15 * Math.sin(nowTime * 2.6);
-    addGlow(TREE_CX, 22, 9, 255, 222, 132, 0.32 * starPulse);
-    for (const [dx, dy] of [
-      [0, -4],
-      [0, -3],
-      [-1, -2],
-      [0, -2],
-      [1, -2],
-      [-3, -1],
-      [-2, -1],
-      [-1, -1],
-      [0, -1],
-      [1, -1],
-      [2, -1],
-      [3, -1],
-      [-2, 0],
-      [-1, 0],
-      [0, 0],
-      [1, 0],
-      [2, 0],
-      [-1, 1],
-      [0, 1],
-      [1, 1],
-      [-2, 2],
-      [2, 2],
+    // Chunky pixel star topper near the top edge of the tree.
+    const starBright = Math.sin(nowTime * 2.4) > 0.3 ? 9 : 8;
+    for (const [dx, dy, cIdx] of [
+      [0, -3, 7],
+      [0, -2, 8],
+      [-2, -1, 7],
+      [-1, -1, 8],
+      [0, -1, starBright],
+      [1, -1, 8],
+      [2, -1, 7],
+      [-1, 0, 8],
+      [0, 0, starBright],
+      [1, 0, 8],
+      [-1, 1, 7],
+      [1, 1, 7],
     ]) {
-      const core = Math.abs(dx) <= 1 && Math.abs(dy) <= 1;
-      setRgb(TREE_CX + dx, 22 + dy, 255, core ? 246 : 216, core ? 204 : 118);
+      cellHex(TREE_GCX + dx, 6 + dy, FIRE_COLORS[cIdx]);
     }
-    // Wrapped holiday presents tucked cleanly under the tree (clear of logs and basket).
+
+    // Two full-scale wrapped holiday presents beneath the tree (30-32px wide, matching the logs & basket).
     const gifts = [
-      { x: 9, y: 245, w: 17, h: 19, box: [176, 44, 42], rib: [232, 190, 92] },
-      { x: 29, y: 250, w: 14, h: 14, box: [42, 98, 60], rib: [236, 224, 196] },
-      { x: 46, y: 247, w: 17, h: 17, box: [204, 158, 72], rib: [182, 42, 40] },
+      { gx: 0, gy: 117, gw: 16, gh: 16, box: RAMP.red, rib: RAMP.gold },
+      { gx: 17, gy: 120, gw: 15, gh: 13, box: RAMP.slate, rib: RAMP.cream },
     ];
     for (const gift of gifts) {
-      const midX = gift.x + (gift.w >> 1);
-      const midY = gift.y + (gift.h >> 1);
-      for (let dy = 0; dy < gift.h; dy++) {
-        for (let dx = 0; dx < gift.w; dx++) {
-          const isRibbon = Math.abs(gift.x + dx - midX) <= 1 || Math.abs(gift.y + dy - midY) <= 1;
-          const topLid = dy <= 2;
-          const shade = dx >= gift.w - 2 ? 0.75 : topLid ? 1.08 : 1;
-          const c = isRibbon ? gift.rib : gift.box;
-          litPixel(
-            gift.x + dx,
-            gift.y + dy,
-            Math.min(255, Math.round(c[0] * shade)),
-            Math.min(255, Math.round(c[1] * shade)),
-            Math.min(255, Math.round(c[2] * shade)),
-            0.06
-          );
+      const midX = gift.gx + (gift.gw >> 1);
+      const midY = gift.gy + (gift.gh >> 1);
+      for (let dy = 0; dy < gift.gh; dy++) {
+        for (let dx = 0; dx < gift.gw; dx++) {
+          const isRibbon = gift.gx + dx === midX || gift.gy + dy === midY;
+          const shade = dx >= gift.gw - 2 ? 0.42 : dy <= 1 ? 0.92 : 0.72;
+          litCell(gift.gx + dx, gift.gy + dy, isRibbon ? gift.rib : gift.box, shade);
         }
       }
-      // Small bow loops on top of each gift.
       for (const [bx, by] of [
-        [-2, -2],
+        [-2, -1],
         [-1, -1],
         [0, -1],
         [1, -1],
-        [2, -2],
+        [2, -1],
+        [-1, -2],
+        [1, -2],
       ]) {
-        litPixel(midX + bx, gift.y + by, gift.rib[0], gift.rib[1], gift.rib[2], 0.1);
+        litCell(midX + bx, gift.gy + by, gift.rib, 0.88);
       }
     }
 
-    // 4. Evergreen mantel garland with red berries and twinkling fairy lights.
-    for (let x = 101; x <= 379; x++) {
-      const swag = Math.sin(((x - 101) / 278) * Math.PI * 5);
-      const topY = 82 + Math.round(Math.abs(swag) * 2.5);
-      const thick = 5 + Math.round((1 - Math.abs(swag)) * 3);
+    // 2. Full-scale evergreen holiday wreath above the mantel (centered between candle and books).
+    for (let i = 0; i < wreathCells.length; i += 3) {
+      litCell(wreathCells[i], wreathCells[i + 1], RAMP.pine, wreathCells[i + 2]);
+    }
+    for (let i = 0; i < wreathLights.length; i++) {
+      const l = wreathLights[i];
+      const pulse = 0.5 + 0.5 * Math.sin(nowTime * l.speed + l.phase);
+      cellHex(l.gx, l.gy, FIRE_COLORS[pulse > 0.68 ? 9 : 7]);
+    }
+    // Red ribbon bow at the bottom of the wreath.
+    for (const [dx, dy, tone] of [
+      [-3, 10, 0.82],
+      [-2, 10, 0.9],
+      [-2, 11, 0.74],
+      [-1, 11, 0.86],
+      [0, 11, 0.95],
+      [1, 11, 0.86],
+      [2, 11, 0.74],
+      [2, 10, 0.9],
+      [3, 10, 0.82],
+      [-2, 12, 0.72],
+      [-3, 13, 0.64],
+      [-3, 14, 0.58],
+      [-4, 15, 0.52],
+      [2, 12, 0.72],
+      [3, 13, 0.64],
+      [3, 14, 0.58],
+      [4, 15, 0.52],
+    ]) {
+      litCell(WREATH_GCX + dx, WREATH_GCY + dy, RAMP.red, tone);
+    }
+
+    // 3. Chunky 2x2 evergreen mantel garland along the mantel front (leaving shelf top clear).
+    for (let gx = 50; gx <= 190; gx++) {
+      const swag = Math.sin(((gx - 50) / 140) * Math.PI * 5);
+      const topGy = 41 + Math.round(Math.abs(swag) * 1.4);
+      const thick = 3 + Math.round((1 - Math.abs(swag)) * 1.4);
       for (let dy = 0; dy < thick; dy++) {
-        const y = topY + dy;
-        const n = ign(x * 2, y * 2);
-        const g = dy === 0 && n > 0.4 ? TREE_GREENS[2] : dy >= thick - 2 ? TREE_GREENS[0] : TREE_GREENS[1];
-        litPixel(x, y, g[0], g[1], g[2], 0.06);
+        const tone = dy === 0 ? 0.82 : dy === thick - 1 ? 0.34 : 0.6;
+        litCell(gx, topGy + dy, RAMP.pine, tone);
       }
     }
-    for (let x = 112; x <= 368; x += 22) {
-      const y = 86 + Math.round(Math.abs(Math.sin(((x - 101) / 278) * Math.PI * 5)) * 2);
-      const pulse = 0.6 + 0.4 * Math.sin(nowTime * 2.1 + x * 0.17);
-      setRgb(x, y, Math.round(255 * pulse), Math.round(226 * pulse), Math.round(140 * pulse));
-      if (pulse > 0.68) addGlow(x, y, 3, 255, 210, 118, 0.22 * pulse);
-      litPixel(x + 9, y + 1, 196, 46, 40, 0.1);
-      litPixel(x + 10, y + 2, 172, 34, 32, 0.08);
+    for (let gx = 56; gx <= 184; gx += 12) {
+      const gy = 43 + Math.round(Math.abs(Math.sin(((gx - 50) / 140) * Math.PI * 5)) * 1.2);
+      const pulse = 0.5 + 0.5 * Math.sin(nowTime * 2.0 + gx * 0.25);
+      cellHex(gx, gy, FIRE_COLORS[pulse > 0.65 ? 9 : 7]);
+      litCell(gx + 5, gy, RAMP.red, 0.85);
     }
 
-    // 5. Three red-and-white Nordic knit stockings hanging along the mantel (clear of the arch).
-    drawStocking(126, 92, 42, true);
-    drawStocking(318, 92, 36, false);
-    drawStocking(340, 92, 42, false);
+    // 4. Three matching full-scale knit stockings hanging from the mantel piers (completely clear of the arch).
+    drawStocking(64, 46, true);
+    drawStocking(163, 46, false);
+    drawStocking(175, 46, false);
 
-    // 6. Winter night window with falling & sticking snow.
+    // 5. Full-scale tall winter window with close-up snowy evergreen boughs and falling/sticking snow.
     drawWindow(nowTime);
-
-    // 7. Warm table lamp & glossy red holiday ornament on the right side table.
-    const lampX = 455;
-    addGlow(lampX, 192, 26, 255, 206, 128, 0.22);
-    // Clear glass lamp base.
-    for (let y = 203; y <= 221; y++) {
-      const half = y < 208 ? 2 : y > 218 ? 6 : 4 + Math.round(Math.sin(((y - 208) / 10) * Math.PI) * 1.5);
-      for (let dx = -half; dx <= half; dx++) {
-        const spec = dx === -half + 1;
-        litPixel(lampX + dx, y, spec ? 235 : 158, spec ? 235 : 168, spec ? 232 : 176, 0.16);
-      }
-    }
-    // Warm glowing linen lampshade.
-    for (let y = 178; y <= 202; y++) {
-      const prog = (y - 178) / 24;
-      const half = Math.round(8 + prog * 5);
-      for (let dx = -half; dx <= half; dx++) {
-        const centerGlow = 1 - (Math.abs(dx) / Math.max(1, half)) * 0.25;
-        const rim = y === 178 || y === 202;
-        const r = Math.round((rim ? 228 : 255) * centerGlow);
-        const g = Math.round((rim ? 186 : 228) * centerGlow);
-        const b = Math.round((rim ? 128 : 168) * centerGlow);
-        setRgb(lampX + dx, y, r, g, b);
-      }
-    }
-    // Red holiday ornament resting on the side table.
-    for (let dy = -4; dy <= 4; dy++) {
-      for (let dx = -4; dx <= 4; dx++) {
-        if (dx * dx + dy * dy > 18) continue;
-        const spec = dx === -1 && dy === -2;
-        litPixel(430 + dx, 217 + dy, spec ? 250 : 192, spec ? 188 : 42, spec ? 172 : 40, 0.12);
-      }
-    }
-    litPixel(430, 212, 224, 186, 98, 0.14);
   }
 
   // The mug in hand, upright or tipped to pour, lit like the room. Its rim is at (x, y).

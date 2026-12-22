@@ -692,10 +692,10 @@ async function runGroup(group, state = null) {
       // Falling snow outside the winter window visibly sticks and accumulates over time.
       const countWindowSnow = (img) => {
         let n = 0;
-        for (let y = 21; y < 190; y++) {
-          for (let x = 375; x < 468; x++) {
+        for (let y = 0; y < 208; y++) {
+          for (let x = 376; x < 480; x++) {
             const i = (y * 480 + x) * 4;
-            if (img.data[i] >= 180 && img.data[i + 1] >= 200 && img.data[i + 2] >= 225) n++;
+            if (img.data[i] >= 175 && img.data[i + 1] >= 190 && img.data[i + 2] >= 210) n++;
           }
         }
         return n;
