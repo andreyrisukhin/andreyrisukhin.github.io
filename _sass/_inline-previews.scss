@@ -1,0 +1,288 @@
+// Inline reading enhancements:
+// 1. xkcd-style hover flavor-text underlines (.flavor-note + .flavor-popover)
+// 2. Wikipedia-style first-mention (i) bayan preview card with rotating 3D model
+
+.flavor-note {
+  position: relative;
+  display: inline;
+  text-decoration: underline dotted 1.5px var(--color-accent);
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+  cursor: help;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    text-decoration-color 120ms ease;
+
+  &:hover,
+  &:focus-visible,
+  &.is-open {
+    text-decoration-style: solid;
+    text-decoration-color: var(--color-accent-hover);
+    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.bayan-term {
+  white-space: nowrap;
+}
+
+.bayan-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.18em;
+  padding: 0;
+  vertical-align: 0.2em;
+  border: 1px solid var(--color-accent);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-family: $site-font;
+  font-size: $type-size-tiny;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+
+  &:hover,
+  &:focus-visible,
+  &.is-open {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+// Shared flat, square portal popover base (no shadow, no blur, per DESIGN.md)
+.inline-popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1080;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: $site-font;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  &[data-placement="above"] {
+    transform: translateY(-2px);
+
+    &.is-open {
+      transform: translateY(0);
+    }
+  }
+}
+
+.flavor-popover {
+  max-width: min(21rem, calc(100vw - 24px));
+  border-left: 3px solid var(--color-accent);
+  padding: 0.55rem 0.78rem 0.6rem;
+}
+
+.flavor-popover-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: $type-size-tiny;
+  line-height: $type-line-tiny;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+// Theme polarity pip: filled ink dot in daylight, open hollow ring in dark mode,
+// echoing the filled/open button polarity of the site's dot mark.
+.flavor-popover-pip {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+html[data-theme="dark"] .flavor-popover-pip {
+  background: transparent;
+}
+
+.flavor-popover-text {
+  margin: 0;
+  font-size: $type-size-small;
+  line-height: $type-line-small;
+  color: var(--color-text);
+}
+
+// Wikipedia-style Bayan hover preview card
+.bayan-card {
+  width: min(21.5rem, calc(100vw - 24px));
+  overflow: hidden;
+}
+
+.bayan-card-stage {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-border);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.bayan-card-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bayan-card-hint {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.4rem;
+  font-size: $type-size-tiny;
+  line-height: $type-line-tiny;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.bayan-card-body {
+  padding: 0.8rem 0.95rem 0.85rem;
+}
+
+.bayan-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.bayan-card-title {
+  margin: 0;
+  font-size: $type-size-body;
+  line-height: $type-line-tight;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.bayan-card-sub {
+  font-size: $type-size-tiny;
+  line-height: $type-line-tiny;
+  color: var(--color-text-muted);
+}
+
+.bayan-card-tldr {
+  margin: 0;
+  font-size: $type-size-small;
+  line-height: $type-line-small;
+  color: var(--color-text);
+}
+
+.bayan-card-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+  margin: 0.65rem 0 0;
+  padding: 0.55rem 0 0;
+  border-top: 1px solid var(--color-border);
+
+  dt {
+    margin: 0;
+    font-size: $type-size-tiny;
+    line-height: $type-line-tiny;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0.08rem 0 0;
+    font-size: $type-size-small;
+    line-height: $type-line-tiny;
+    color: var(--color-text);
+  }
+}
+
+.bayan-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: $type-size-tiny;
+  line-height: $type-line-tiny;
+
+  a {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 120ms ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+    }
+  }
+}
+
+// Subtle response on the navbar dot mark when hovering a flavor note
+.dot-mark.is-flavor-active {
+  color: var(--color-accent-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flavor-note,
+  .bayan-info-btn,
+  .inline-popover {
+    transition: none;
+    transform: none;
+  }
+
+  .inline-popover[data-placement="above"] {
+    transform: none;
+  }
+}

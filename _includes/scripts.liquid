@@ -172,6 +172,19 @@
 <script defer src="{{ '/assets/js/no_defer.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/common.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/mark-easter-egg.js' | relative_url | bust_file_cache }}"></script>
+{% assign has_inline_previews = false %}
+{% if page.layout == 'post' or content contains 'flavor-note' or content contains 'data-flavor' or content contains 'data-bayan-card' %}
+  {% assign has_inline_previews = true %}
+{% elsif page.url != '/' and page.url != '/music/' and page.url != '/music' %}
+  {% unless page.url contains '/music/' %}
+    {% if content contains 'bayan' or content contains 'Bayan' %}
+      {% assign has_inline_previews = true %}
+    {% endif %}
+  {% endunless %}
+{% endif %}
+{% if has_inline_previews %}
+  <script defer src="{{ '/assets/js/inline-previews.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
 {% if content contains '<pre' %}
   <script defer src="{{ '/assets/js/copy_code.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
 {% endif %}

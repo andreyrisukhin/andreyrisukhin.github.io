@@ -1,0 +1,13 @@
+{%- assign flavor_text = include.text | default: '' -%}
+{%- assign flavor_note = include.note | default: '' -%}
+{%- assign flavor_dark = include.dark | default: '' -%}
+<span
+  class="flavor-note"
+  tabindex="0"
+  data-flavor="{{ flavor_note | escape }}"
+  {% if flavor_dark != '' %}
+    data-flavor-dark="{{ flavor_dark | escape }}"
+  {% endif %}
+>
+  {{- flavor_text -}}
+</span>
