@@ -790,6 +790,41 @@ async function runGroup(group, state = null) {
       roomPage.canvas.events.pointerup(at(55, 220));
       for (let step = 1; step <= 40; step++) roomPage.step(step * 30);
 
+      // Seasonally decorated cassette tapes live on the wooden shelf under the window.
+      for (const holiday of ["dec", "oct", "feb", "jul"]) {
+        const tapes = mods.soundModule.getCassettesForHoliday(holiday);
+        assert.ok(tapes.length >= 4, `holiday "${holiday}" has at least 4 decorated cassettes`);
+        const visuals = new Set(tapes.map((t) => `${t.shell.join(",")}|${t.pattern}|${t.motif}`));
+        assert.equal(visuals.size, tapes.length, `each cassette in "${holiday}" has a distinct shell/pattern/motif`);
+        for (const tape of tapes) {
+          assert.ok(mods.soundModule.getCassettePiece(tape.id), `cassette "${tape.id}" maps to a playable piece`);
+        }
+      }
+      assert.equal(defaultSound.setRadioState({ holiday: "feb", tapeId: "feb-dont-speak" }), "Tape: Don't Speak");
+      assert.equal(defaultSound.activeTapeId(), "feb-dont-speak");
+      assert.equal(defaultSound.setRadioState({ tapeId: null }), "Weight of Love · Don't Speak");
+
+      // Switch roomPage to FEB Valentine's Day, click Weight of Love tape on shelf (slot 0 at 416.5, 236), then eject via empty slot.
+      roomPage.canvas.events.pointerdown(at(82, 48)); // dec -> oct
+      roomPage.canvas.events.pointerdown(at(82, 48)); // oct -> feb
+      roomPage.canvas.events.pointermove(at(416, 236));
+      assert.equal(roomPage.canvas.style.cursor, "grab", "hovering a cassette on the shelf shows grab cursor");
+      roomPage.canvas.events.pointerdown(at(416, 236));
+      roomPage.canvas.events.pointerup(at(416, 236));
+      assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-weight-of-love", "clicking a shelf tape loads it into the radio");
+      assert.match(roomPage.elements["hearth-status"].textContent, /Weight of Love/);
+      // Clicking the now-empty slot ejects the cassette back onto the shelf.
+      roomPage.canvas.events.pointermove(at(416, 236));
+      assert.equal(roomPage.canvas.style.cursor, "pointer", "hovering an empty tape slot shows pointer cursor");
+      roomPage.canvas.events.pointerdown(at(416, 236));
+      assert.equal(radioStates[radioStates.length - 1].tapeId, null, "clicking empty slot ejects cassette back to shelf");
+      // Dragging Don't Speak (slot 1 at 439.5, 236) onto the floor sets it down in the room.
+      roomPage.canvas.events.pointerdown(at(440, 236));
+      roomPage.canvas.events.pointermove(at(240, 120));
+      roomPage.canvas.events.pointerup(at(240, 120));
+      assert.match(roomPage.elements["hearth-status"].textContent, /Don't Speak/);
+      for (let step = 1; step <= 25; step++) roomPage.step(1200 + step * 30);
+
       const unsupported = mount({ supported: false });
       assert.match(unsupported.elements["hearth-status"].textContent, /cannot draw/);
       return {};

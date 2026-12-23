@@ -1,7 +1,7 @@
 import { ign, luminance, paletteIndex } from "../ditherer/texture.mjs";
 import { ACHIEVEMENTS, createAchievements } from "./achievements.mjs";
 import { lightAt } from "./light.mjs";
-import { createHearthSound } from "./sound.mjs";
+import { createHearthSound, getCassettesForHoliday } from "./sound.mjs";
 import { FIRE_COLORS, HIGHLIGHT, SUPPLIES, createFire } from "./pixel-fire.mjs";
 import { BOARDS, RUG, SCENE, clamp, generator, insideOpening } from "./scene.mjs";
 
@@ -2046,8 +2046,10 @@ if (!output || !ctx) {
     const pan = radioPanAt(radio.x);
     const prevZone = radio.zone;
     radio.zone = zone;
-    const station = sound.setRadioState?.({ pan, zone, holiday: currentHoliday().id }) || sound.radioStationLabel?.() || "1957 Elvis Christmas";
-    if (announce && zone !== prevZone) {
+    const payload = { pan, zone, holiday: currentHoliday().id };
+    if (loadedTapeId !== undefined) payload.tapeId = loadedTapeId;
+    const station = sound.setRadioState?.(payload) || sound.radioStationLabel?.() || "1957 Elvis Christmas";
+    if (announce && zone !== prevZone && !loadedTapeId) {
       say(`Radio ${radioZonePlace(zone)}: ${station}.`);
     }
     return station;
@@ -2120,7 +2122,7 @@ if (!output || !ctx) {
     }
     const prevZone = radio.zone;
     const station = syncRadioAudio(false);
-    if (!radio.held && radio.zone !== prevZone) {
+    if (!radio.held && radio.zone !== prevZone && !loadedTapeId) {
       say(`Radio ${radioZonePlace(radio.zone)}: ${station}.`);
     }
     // Floating music notes on beat hits (plus hot sparks when tossed inside a lit fire).
@@ -2153,6 +2155,471 @@ if (!output || !ctx) {
       note.x += Math.sin(nowTime * 4 + note.phase) * 9 * elapsed;
       note.life -= elapsed * 0.9;
       if (note.life <= 0) radio.notes.splice(i, 1);
+    }
+  }
+
+  // Wall-mounted 2-tier walnut cassette shelf under the right picture window.
+  // Each holiday populates the shelf with its own decorated cassettes per song;
+  // click a tape to snap it into the radio deck, or drag and toss it anywhere.
+  const TAPE_BOX = { x: 403, y: 226, width: 73, height: 39 };
+  const TAPE_HW = 10;
+  const TAPE_HH = 6;
+  const TAPE_FLOOR_Y = 294;
+  let shelfTapes = [];
+  let loadedTapeId = null;
+  let heldTape = null;
+
+  function buildShelfTapes(holidayId) {
+    const metas = getCassettesForHoliday(holidayId);
+    const topCount = metas.length > 4 ? 3 : 2;
+    const bottomCount = metas.length - topCount;
+    const rowXs = (count) => (count === 3 ? [416.5, 439.5, 462.5] : [428, 451]);
+    const topXs = rowXs(topCount);
+    const botXs = rowXs(bottomCount);
+    return metas.map((meta, idx) => {
+      const inTop = idx < topCount;
+      const slotX = inTop ? topXs[idx] : botXs[idx - topCount];
+      const slotY = inTop ? 236 : 254;
+      return {
+        meta,
+        slotX,
+        slotY,
+        state: "shelf",
+        x: slotX,
+        y: slotY,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        angVel: 0,
+        restingAngle: (idx % 2 === 0 ? -1 : 1) * (0.04 + (idx % 3) * 0.025),
+        pointerId: null,
+        downX: 0,
+        downY: 0,
+        lastX: slotX,
+        lastY: slotY,
+        lastMs: 0,
+        moved: false,
+      };
+    });
+  }
+
+  shelfTapes = buildShelfTapes(currentHoliday().id);
+
+  const currentLoadedTape = () => (loadedTapeId ? shelfTapes.find((t) => t.meta.id === loadedTapeId) || null : null);
+
+  function nearRadioForTape(x, y) {
+    const dx = x - radio.x;
+    const dy = y - radio.y;
+    return Math.abs(dx) <= radio.hw + 12 && Math.abs(dy) <= radio.hh + 11;
+  }
+
+  function returnTapeToShelf(tape, announce = true) {
+    const wasLoaded = loadedTapeId === tape.meta.id;
+    if (wasLoaded) {
+      loadedTapeId = null;
+      const station = syncRadioAudio(false);
+      if (!paused) sound.play?.("cassette_out");
+      if (announce) say(`Ejected "${tape.meta.title}" back to the shelf. Radio tuned to ${station}.`);
+    } else {
+      if (!paused) sound.play?.("wood");
+      if (announce) say(`Put "${tape.meta.title}" back on the shelf.`);
+    }
+    tape.state = "shelf";
+    tape.x = tape.slotX;
+    tape.y = tape.slotY;
+    tape.vx = 0;
+    tape.vy = 0;
+    tape.angle = 0;
+    tape.angVel = 0;
+  }
+
+  function loadTapeIntoRadio(tape) {
+    const prev = currentLoadedTape();
+    if (prev && prev !== tape) {
+      prev.state = "shelf";
+      prev.x = prev.slotX;
+      prev.y = prev.slotY;
+      prev.vx = 0;
+      prev.vy = 0;
+      prev.angle = 0;
+      prev.angVel = 0;
+    }
+    loadedTapeId = tape.meta.id;
+    tape.state = "loaded";
+    tape.x = radio.x;
+    tape.y = radio.y;
+    tape.vx = 0;
+    tape.vy = 0;
+    tape.angle = 0;
+    tape.angVel = 0;
+    if (!paused) {
+      sound.wake?.();
+      sound.setMusicEnabled?.(true);
+      sound.play?.("cassette_in");
+    }
+    syncRadioAudio(false);
+    syncMusicButton();
+    say(`Loaded "${tape.meta.title}" cassette into the radio.`);
+  }
+
+  function hitTape(tape, x, y, extra = 2) {
+    const dx = x - tape.x;
+    const dy = y - tape.y;
+    const cos = Math.cos(-tape.angle);
+    const sin = Math.sin(-tape.angle);
+    const lx = dx * cos - dy * sin;
+    const ly = dx * sin + dy * cos;
+    return Math.abs(lx) <= TAPE_HW + extra && Math.abs(ly) <= TAPE_HH + extra;
+  }
+
+  function hitLooseTape(x, y) {
+    for (let i = shelfTapes.length - 1; i >= 0; i--) {
+      const tape = shelfTapes[i];
+      if (tape.state === "room" && hitTape(tape, x, y, 2)) return tape;
+    }
+    return null;
+  }
+
+  function hitShelfEntry(x, y) {
+    for (const tape of shelfTapes) {
+      if (Math.abs(x - tape.slotX) <= TAPE_HW + 1 && Math.abs(y - tape.slotY) <= TAPE_HH + 1) {
+        return tape.state === "shelf" ? { kind: "tape", tape } : { kind: "slot", tape };
+      }
+    }
+    return null;
+  }
+
+  function stepTapes(elapsed) {
+    for (const tape of shelfTapes) {
+      if (tape.state === "loaded") {
+        tape.x = radio.x;
+        tape.y = radio.y;
+        continue;
+      }
+      if (tape.state !== "room" || heldTape === tape) continue;
+      const prevY = tape.y;
+      tape.vy += RADIO_GRAVITY * elapsed;
+      tape.x += tape.vx * elapsed;
+      tape.y += tape.vy * elapsed;
+      tape.angle += tape.angVel * elapsed;
+      let landed = false;
+      if (tape.x < TAPE_HW + 2) {
+        tape.x = TAPE_HW + 2;
+        if (Math.abs(tape.vx) > 95) sound.play?.("wood");
+        tape.vx = Math.abs(tape.vx) * 0.45;
+        tape.angVel = tape.vx * 0.03;
+      } else if (tape.x > W - TAPE_HW - 2) {
+        tape.x = W - TAPE_HW - 2;
+        if (Math.abs(tape.vx) > 95) sound.play?.("wood");
+        tape.vx = -Math.abs(tape.vx) * 0.45;
+        tape.angVel = tape.vx * 0.03;
+      }
+      if (tape.y < TAPE_HH + 2) {
+        tape.y = TAPE_HH + 2;
+        tape.vy = Math.abs(tape.vy) * 0.35;
+      }
+      const landOn = (surfaceY) => {
+        if (Math.abs(tape.vy) > 95) sound.play?.("wood");
+        tape.y = surfaceY;
+        if (Math.abs(tape.vy) > 65) {
+          tape.vy = -tape.vy * 0.3;
+          tape.vx *= 0.7;
+          tape.angVel = tape.vx * 0.03;
+        } else {
+          tape.vy = 0;
+          tape.vx *= Math.pow(0.05, elapsed);
+          if (Math.abs(tape.vx) < 4) tape.vx = 0;
+          tape.angVel *= Math.pow(0.01, elapsed);
+          landed = true;
+        }
+      };
+      if (tape.vy >= 0 && tape.x >= 102 && tape.x <= 378 && prevY <= 79 - TAPE_HH + 4 && tape.y >= 79 - TAPE_HH) {
+        landOn(79 - TAPE_HH);
+      } else if (tape.vy >= 0 && tape.x >= 366 && prevY <= 208 - TAPE_HH + 4 && tape.y >= 208 - TAPE_HH) {
+        landOn(208 - TAPE_HH);
+      } else if (tape.vy >= 0 && tape.x >= 162 && tape.x <= 318 && prevY <= 247 - TAPE_HH + 4 && tape.y >= 247 - TAPE_HH) {
+        landOn(247 - TAPE_HH);
+      } else if (tape.y >= TAPE_FLOOR_Y) {
+        landOn(TAPE_FLOOR_Y);
+      }
+      if (landed) {
+        tape.angle += (tape.restingAngle - tape.angle) * Math.min(1, elapsed * 10);
+      } else {
+        tape.angle = clamp(tape.angle, -Math.PI, Math.PI);
+      }
+    }
+  }
+
+  function tapeMotifAt(motif, lx, ly) {
+    // Crisp song-specific mini pixel emblem centered near (-5, -2.5) on the cassette label.
+    const x = Math.round(lx + 5);
+    const y = Math.round(ly + 2.5);
+    switch (motif) {
+      case "heart":
+        return (y === -1 && (x === -1 || x === 1)) || (y === 0 && Math.abs(x) <= 1) || (y === 1 && x === 0);
+      case "cracked":
+        return (y === -1 && (x === -2 || x === 1)) || (y === 0 && (x === -1 || x === 1)) || (y === 1 && (x === 0 || x === 1));
+      case "fireheart":
+        return (y === -2 && x === 0) || (y === -1 && (x === -1 || x === 0 || x === 1)) || (y === 0 && Math.abs(x) <= 1) || (y === 1 && x === 0);
+      case "snowflake":
+        return (x === 0 && Math.abs(y) <= 1) || (y === 0 && Math.abs(x) <= 1) || (Math.abs(x) === 1 && Math.abs(y) === 1 && x === y);
+      case "star":
+        return (x === 0 && Math.abs(y) <= 1) || (y === 0 && Math.abs(x) <= 1);
+      case "flame":
+        return (y === -1 && x === 0) || (y === 0 && (x === -1 || x === 0)) || (y === 1 && Math.abs(x) <= 1);
+      case "icicle":
+        return Math.abs(x) + Math.abs(y) <= 1;
+      case "holly":
+        return (y === 0 && x === 0) || (y === -1 && (x === -1 || x === 1)) || (y === 1 && x === 1);
+      case "moon":
+        return x * x + y * y <= 2;
+      case "crescent":
+        return (x === -1 && Math.abs(y) <= 1) || (x === 0 && Math.abs(y) === 1);
+      case "lightning":
+        return (y === -1 && x === 0) || (y === 0 && (x === -1 || x === 0)) || (y === 1 && x === 1);
+      case "leaf":
+        return (y === -1 && x === 0) || (y === 0 && Math.abs(x) <= 1) || (y === 1 && x === 0);
+      case "pumpkin":
+        return Math.abs(x) <= 1 && Math.abs(y) <= 1 && !(y === 0 && x === 0);
+      case "rose":
+        return (y <= 0 && Math.abs(x) <= 1 && !(y === -1 && Math.abs(x) === 1)) || (y === 1 && x === 0);
+      case "sun":
+        return x * x + y * y <= 2 || (Math.abs(x) === 2 && y === 0);
+      case "burst":
+        return (Math.abs(x) === Math.abs(y) && Math.abs(x) <= 1) || (x === 0 && y === -1);
+      case "wave":
+        return (y === 0 && (x === -1 || x === 1)) || (y === -1 && x === 0) || (y === 1 && x === 0);
+      case "firefly":
+        return (x === -1 && y === -1) || (x === 1 && y === 0) || (x === 0 && y === 1);
+      default:
+        return x === 0 && y === 0;
+    }
+  }
+
+  function drawCassette(cx, cy, angle, meta, { isHovered = false, spinning = false, nowTime = 0, castShadow = false } = {}) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const light = clamp(lightAt(layers.light, Math.round(cx), Math.round(cy)) * GAIN, 0.34, 1.35);
+    const shadeMul = 0.56 + 0.54 * Math.pow(Math.min(1, light), 0.72);
+    const litRgb = (rgb, mult = 1) => [
+      clamp(Math.round(rgb[0] * shadeMul * mult), 0, 255),
+      clamp(Math.round(rgb[1] * shadeMul * mult), 0, 255),
+      clamp(Math.round(rgb[2] * shadeMul * mult), 0, 255),
+    ];
+    const setPx = (px, py, r, g, b) => {
+      if (px < 0 || py < 0 || px >= W || py >= H) return;
+      const o = (py * W + px) * 4;
+      data[o] = r;
+      data[o + 1] = g;
+      data[o + 2] = b;
+    };
+
+    if (castShadow) {
+      for (let dx = -TAPE_HW + 1; dx <= TAPE_HW - 1; dx++) {
+        blendPixel(Math.round(cx + dx), Math.round(cy + TAPE_HH + 1), 16, 11, 8, 0.45);
+      }
+    }
+
+    const pad = 3;
+    const minX = Math.max(0, Math.floor(cx - TAPE_HW - pad));
+    const maxX = Math.min(W - 1, Math.ceil(cx + TAPE_HW + pad));
+    const minY = Math.max(0, Math.floor(cy - TAPE_HH - pad));
+    const maxY = Math.min(H - 1, Math.ceil(cy + TAPE_HH + pad));
+    const inBody = (lx, ly) => Math.abs(lx) <= TAPE_HW && Math.abs(ly) <= TAPE_HH;
+    const spinTick = spinning ? Math.floor(nowTime * 7) & 1 : 0;
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const dx = px - cx;
+        const dy = py - cy;
+        const lx = dx * cos + dy * sin;
+        const ly = -dx * sin + dy * cos;
+        if (!inBody(lx, ly)) {
+          if (isHovered && (inBody(lx - 1.2, ly) || inBody(lx + 1.2, ly) || inBody(lx, ly - 1.2) || inBody(lx, ly + 1.2))) {
+            pixel(px, py, HIGHLIGHT);
+          }
+          continue;
+        }
+        const rx = Math.round(lx);
+        const ry = Math.round(ly);
+
+        // Corner housing screws
+        if (Math.abs(rx) === TAPE_HW - 1 && Math.abs(ry) === TAPE_HH - 1) {
+          const c = litRgb(meta.shell, 0.35);
+          setPx(px, py, c[0], c[1], c[2]);
+          continue;
+        }
+
+        // Outer beveled plastic cassette shell edge
+        if (ry <= -TAPE_HH + 1) {
+          const c = litRgb(meta.shell, 1.18);
+          setPx(px, py, c[0], c[1], c[2]);
+          continue;
+        }
+        if (ry >= TAPE_HH || rx >= TAPE_HW || rx <= -TAPE_HW) {
+          const c = litRgb(meta.shell, rx <= -TAPE_HW ? 0.92 : 0.45);
+          setPx(px, py, c[0], c[1], c[2]);
+          continue;
+        }
+
+        // Bottom trapezoidal tape-head lip with twin capstan holes
+        if (ry >= 4 && Math.abs(rx) <= 6) {
+          if (ry === 5 && (rx === -3 || rx === 3)) {
+            setPx(px, py, 24, 18, 16);
+          } else {
+            const c = litRgb(meta.shell, ry === 4 ? 0.82 : 0.62);
+            setPx(px, py, c[0], c[1], c[2]);
+          }
+          continue;
+        }
+
+        // Center recessed dark tape window with twin white spoked reels + magnetic tape pack
+        if (ry >= 0 && ry <= 3 && Math.abs(rx) <= 6) {
+          const dLeft = Math.hypot(lx + 3.5, ly - 1.5);
+          const dRight = Math.hypot(lx - 3.5, ly - 1.5);
+          if (dLeft <= 1.55 || dRight <= 1.55) {
+            const spoke = ((rx + ry + spinTick) & 1) === 0;
+            const c = spoke ? litRgb([238, 232, 218], 1.05) : litRgb([178, 168, 152], 0.9);
+            setPx(px, py, c[0], c[1], c[2]);
+          } else if (ry === 1 || ry === 2) {
+            setPx(px, py, 36, 26, 22);
+          } else {
+            setPx(px, py, 22, 18, 18);
+          }
+          continue;
+        }
+
+        // Upper decorated paper cassette label sticker (unique per season & song!)
+        if (ry >= -4 && ry <= -1 && Math.abs(rx) <= 8) {
+          if (tapeMotifAt(meta.motif, lx, ly)) {
+            const c = litRgb(meta.accent, 1.12);
+            setPx(px, py, c[0], c[1], c[2]);
+            continue;
+          }
+          let useStripe = false;
+          let useAccentDot = false;
+          if (meta.pattern === "stripes") useStripe = ry === -2 || (ry === -4 && rx > -1);
+          else if (meta.pattern === "stars") {
+            useStripe = ry <= -3;
+            useAccentDot = ry === -3 && (rx === 2 || rx === 6);
+          } else if (meta.pattern === "chevron") useStripe = ((rx + ry) & 3) === 0 || ry === -1;
+          else if (meta.pattern === "plaid") useStripe = ry === -2 || rx === 2 || rx === 6;
+          else if (meta.pattern === "dots") {
+            useStripe = ry === -1;
+            useAccentDot = ry === -3 && (rx === 1 || rx === 4 || rx === 7);
+          } else if (meta.pattern === "diagonal") useStripe = rx - ry * 2 >= 4 && rx - ry * 2 <= 8;
+          const rgb = useAccentDot ? meta.accent : useStripe ? meta.stripe : meta.label;
+          const c = litRgb(rgb, 1.04);
+          setPx(px, py, c[0], c[1], c[2]);
+          continue;
+        }
+
+        // Remaining plastic cassette body
+        const c = litRgb(meta.shell, 0.9);
+        setPx(px, py, c[0], c[1], c[2]);
+      }
+    }
+  }
+
+  function drawTapeShelf(nowTime) {
+    const bx = TAPE_BOX.x;
+    const by = TAPE_BOX.y;
+    const bw = TAPE_BOX.width;
+    const bh = TAPE_BOX.height;
+    const light = clamp(lightAt(layers.light, bx + (bw >> 1), by + (bh >> 1)) * GAIN, 0.3, 1.25);
+    const woodColor = (tone) => {
+      const shade = clamp(tone * (0.45 + 0.6 * Math.pow(Math.min(1, light), 0.72)), 0, 0.999);
+      return RAMP.mahogany[Math.floor(shade * (RAMP.mahogany.length - 1))];
+    };
+    const setPx = (px, py, r, g, b) => {
+      if (px < 0 || py < 0 || px >= W || py >= H) return;
+      const o = (py * W + px) * 4;
+      data[o] = r;
+      data[o + 1] = g;
+      data[o + 2] = b;
+    };
+
+    // Soft cast shadow under & beside the wall-mounted wooden tape shelf.
+    for (let y = by + 2; y <= by + bh + 3; y++) {
+      for (let x = bx + 2; x <= bx + bw + 2; x++) {
+        if (x >= bx && x < bx + bw && y >= by && y < by + bh) continue;
+        blendPixel(x, y, 16, 11, 8, 0.35);
+      }
+    }
+
+    // Walnut shelf box frame, dark recessed cubby back, and middle divider plank.
+    for (let y = by; y < by + bh; y++) {
+      for (let x = bx; x < bx + bw; x++) {
+        const ly = y - by;
+        const lx = x - bx;
+        const isTop = ly < 3;
+        const isMid = ly >= 18 && ly < 21;
+        const isBot = ly >= bh - 3;
+        const isSide = lx < 3 || lx >= bw - 3;
+        if (isTop || isMid || isBot || isSide) {
+          const tone = ly === 0 || ly === 18 || ly === bh - 3 ? 0.94 : ly === bh - 1 || lx === bw - 1 ? 0.25 : 0.62;
+          const c = woodColor(tone);
+          setPx(x, y, c[0], c[1], c[2]);
+        } else {
+          // Deep recessed shadow back behind the tapes
+          const depth = ly === 3 || ly === 21 ? 0.12 : 0.2;
+          const c = woodColor(depth);
+          setPx(x, y, c[0], c[1], c[2]);
+        }
+      }
+    }
+
+    // Tiny seasonal painted accent trim on top center of the wooden cassette shelf.
+    const hid = currentHoliday().id;
+    const trimCol = hid === "dec" ? "#c93b2f" : hid === "oct" ? "#e07b26" : hid === "feb" ? "#d95070" : "#3f69b8";
+    const trimAlt = hid === "dec" ? "#568a4d" : hid === "oct" ? "#7a4a9e" : hid === "feb" ? "#f0d48c" : "#d94338";
+    for (let dx = -6; dx <= 6; dx += 3) {
+      pixel(bx + (bw >> 1) + dx, by + 1, dx % 6 === 0 ? trimCol : trimAlt);
+    }
+
+    // Draw each shelf slot (empty recessed cubby or decorated cassette tape).
+    for (const tape of shelfTapes) {
+      if (tape.state !== "shelf") {
+        // Highlight empty cubby if hovered so player knows clicking returns/ejects the tape.
+        if (hovered?.type === "tape-slot" && hovered.tape === tape) {
+          for (let dx = -TAPE_HW; dx <= TAPE_HW; dx++) {
+            pixel(Math.round(tape.slotX + dx), Math.round(tape.slotY - TAPE_HH), HIGHLIGHT);
+            pixel(Math.round(tape.slotX + dx), Math.round(tape.slotY + TAPE_HH), HIGHLIGHT);
+          }
+          for (let dy = -TAPE_HH; dy <= TAPE_HH; dy++) {
+            pixel(Math.round(tape.slotX - TAPE_HW), Math.round(tape.slotY + dy), HIGHLIGHT);
+            pixel(Math.round(tape.slotX + TAPE_HW), Math.round(tape.slotY + dy), HIGHLIGHT);
+          }
+        }
+        continue;
+      }
+      const isHov = hovered?.type === "tape" && hovered.tape === tape;
+      drawCassette(tape.slotX, tape.slotY - (isHov ? 2 : 0), isHov ? -0.05 : 0, tape.meta, {
+        isHovered: isHov,
+        spinning: false,
+        nowTime,
+      });
+    }
+  }
+
+  function drawLooseTapes(nowTime) {
+    for (const tape of shelfTapes) {
+      if (tape.state !== "room" || tape === heldTape) continue;
+      const isHov = hovered?.type === "tape" && hovered.tape === tape;
+      drawCassette(tape.x, tape.y, tape.angle, tape.meta, {
+        isHovered: isHov,
+        spinning: false,
+        nowTime,
+        castShadow: true,
+      });
+    }
+    if (heldTape) {
+      drawCassette(heldTape.x, heldTape.y, heldTape.angle, heldTape.meta, {
+        isHovered: true,
+        spinning: false,
+        nowTime,
+        castShadow: false,
+      });
     }
   }
 
@@ -2206,7 +2673,8 @@ if (!output || !ctx) {
     const maxX = Math.min(W - 1, Math.ceil(cx + radio.hw + pad));
     const minY = Math.max(0, Math.floor(cy - radio.hh - pad));
     const maxY = Math.min(H - 1, Math.ceil(cy + radio.hh + pad));
-    const isHovered = hovered?.type === "radio" || radio.held;
+    const loadedTape = currentLoadedTape();
+    const isHovered = hovered?.type === "radio" || radio.held || Boolean(heldTape && nearRadioForTape(heldTape.x, heldTape.y));
     const needleX = radio.zone === "lullaby" ? 3 : radio.zone === "fire" ? 9 : radio.zone === "classical" ? 10 : 6;
     const dialLit = enabled && !paused;
     const inCabinet = (lx, ly) => {
@@ -2267,7 +2735,25 @@ if (!output || !ctx) {
           }
           continue;
         }
-        // Two ivory/brass tuning knobs below the dial.
+        // Lower-right front bay: shows the loaded cassette with spinning reels, or vintage tuning knobs in AM mode.
+        if (loadedTape && lx >= 1 && lx <= 11.2 && ly >= 0.6 && ly <= 6.2) {
+          if (ly <= 1.8) {
+            setPx(px, py, loadedTape.meta.stripe[0], loadedTape.meta.stripe[1], loadedTape.meta.stripe[2]);
+          } else if (lx <= 1.8 || lx >= 10.4 || ly >= 5.5) {
+            setPx(px, py, loadedTape.meta.shell[0], loadedTape.meta.shell[1], loadedTape.meta.shell[2]);
+          } else {
+            const dReelL = Math.hypot(lx - 4.0, ly - 3.5);
+            const dReelR = Math.hypot(lx - 8.2, ly - 3.5);
+            if (dReelL <= 1.35 || dReelR <= 1.35) {
+              const spin = playing ? Math.floor(nowTime * 7) & 1 : 0;
+              const spoke = ((Math.round(lx) + Math.round(ly) + spin) & 1) === 0;
+              setPx(px, py, spoke ? 242 : 172, spoke ? 236 : 162, spoke ? 218 : 146);
+            } else {
+              setPx(px, py, 28, 22, 20);
+            }
+          }
+          continue;
+        }
         const dKnob1 = Math.hypot(lx - 3.5, ly - 3.5);
         const dKnob2 = Math.hypot(lx - 9.0, ly - 3.5);
         if (dKnob1 <= 2.0 || dKnob2 <= 2.0) {
@@ -2390,8 +2876,12 @@ if (!output || !ctx) {
     cells(layers.sparks, false);
     cells(layers.water, false);
     cells(layers.steam, false);
+    // Wall-mounted wooden cassette shelf under the window.
+    drawTapeShelf(nowTime);
     // Angled vintage tabletop radio (in front of room & flames so it can be picked up even from inside the hearth).
     drawRadio(nowTime);
+    // Loose or carried cassette tapes (drawn over the radio so dragging into the deck feels physical).
+    drawLooseTapes(nowTime);
     // Hovered or spotlighted stations show a crisp 2x2-cell silhouette outline matching hovered wood.
     const activeStation =
       hovered?.type === "supply"
@@ -2489,6 +2979,9 @@ if (!output || !ctx) {
   const cycleHoliday = () => {
     holidayIndex = (holidayIndex + 1) % HOLIDAYS.length;
     const hol = currentHoliday();
+    loadedTapeId = null;
+    heldTape = null;
+    shelfTapes = buildShelfTapes(hol.id);
     if (!paused) sound.play?.("page");
     const station = syncRadioAudio(false);
     say(`${hol.month} ${hol.day} · ${hol.name}. Radio tuned to ${station}.`);
@@ -2536,8 +3029,19 @@ if (!output || !ctx) {
     const hol = currentHoliday();
     if (holdingMatch) text = "Holding match · click anywhere to strike (Esc to put back)";
     else if (holdingMug) text = pouring ? "Pouring water" : "Holding mug · press and hold to pour (Esc to set down)";
-    else if (radio.held) text = `Carrying radio · ${sound.radioStationLabel?.() || "Elvis"} (throw anywhere)`;
-    else if (hovered?.type === "calendar") text = `Calendar · ${hol.month} ${hol.day} ${hol.name} (click to switch holiday)`;
+    else if (heldTape) {
+      text = nearRadioForTape(heldTape.x, heldTape.y)
+        ? `Cassette · drop "${heldTape.meta.title}" into radio`
+        : `Carrying cassette · ${heldTape.meta.title} (drop on radio, shelf, or room)`;
+    } else if (radio.held) text = `Carrying radio · ${sound.radioStationLabel?.() || "Elvis"} (throw anywhere)`;
+    else if (hovered?.type === "tape") {
+      text = `Cassette · ${hovered.tape.meta.title} (click to play in radio, drag anywhere)`;
+    } else if (hovered?.type === "tape-slot") {
+      text =
+        hovered.tape.state === "loaded"
+          ? `Tape shelf · click to eject "${hovered.tape.meta.title}"`
+          : `Tape shelf · click to return "${hovered.tape.meta.title}"`;
+    } else if (hovered?.type === "calendar") text = `Calendar · ${hol.month} ${hol.day} ${hol.name} (click to switch holiday)`;
     else if (hovered?.type === "radio") {
       const on = sound.musicEnabled ? sound.musicEnabled() : true;
       text = on
@@ -2602,6 +3106,7 @@ if (!output || !ctx) {
       fire.step(elapsed);
       stepHolidayWeather(elapsed);
       stepRadio(elapsed, time);
+      stepTapes(elapsed);
       const events = [...fire.events(), ...mugEvents],
         state = fire.stats();
       sound.tick?.(events, state);
@@ -2631,6 +3136,12 @@ if (!output || !ctx) {
   }
   function aim(point) {
     pointer = point;
+    if (heldTape) {
+      hovered = { type: "tape", tape: heldTape };
+      canvas.style.cursor = "grabbing";
+      updateLabel();
+      return;
+    }
     if (radio.held) {
       hovered = { type: "radio" };
       canvas.style.cursor = "grabbing";
@@ -2642,14 +3153,19 @@ if (!output || !ctx) {
       canvas.style.cursor = "grabbing";
       return;
     }
+    const looseTape = point && !holdingMatch && !holdingMug ? hitLooseTape(point.x, point.y) : null;
+    const shelfEntry = point && !holdingMatch && !holdingMug && !looseTape ? hitShelfEntry(point.x, point.y) : null;
     if (!point) hovered = null;
     else if (inBox(MUG, point.x, point.y)) hovered = { type: "mug" };
     else if (holdingMug) hovered = null;
     else if (inBox(MATCHBOX, point.x, point.y)) hovered = { type: "matches" };
     else if (!holdingMatch && hitRadio(point.x, point.y)) hovered = { type: "radio" };
+    else if (looseTape) hovered = { type: "tape", tape: looseTape };
+    else if (shelfEntry)
+      hovered = shelfEntry.kind === "tape" ? { type: "tape", tape: shelfEntry.tape } : { type: "tape-slot", tape: shelfEntry.tape };
     else if (!holdingMatch && inBox(CALENDAR, point.x, point.y)) hovered = { type: "calendar" };
     else hovered = holdingMatch ? null : fire.hover(point.x, point.y);
-    const tool = hovered?.type === "matches" || hovered?.type === "mug" || hovered?.type === "calendar";
+    const tool = hovered?.type === "matches" || hovered?.type === "mug" || hovered?.type === "calendar" || hovered?.type === "tape-slot";
     canvas.style.cursor = holdingMatch || holdingMug ? "none" : hovered ? (tool ? "pointer" : "grab") : "";
     updateLabel();
   }
@@ -2708,6 +3224,27 @@ if (!output || !ctx) {
       radio.vy = 0;
       radio.angVel = 0;
       canvas.setPointerCapture(event.pointerId);
+    } else if (hitLooseTape(point.x, point.y) || hitShelfEntry(point.x, point.y)) {
+      const loose = hitLooseTape(point.x, point.y);
+      const entry = loose ? { kind: "tape", tape: loose } : hitShelfEntry(point.x, point.y);
+      if (entry.kind === "slot") {
+        returnTapeToShelf(entry.tape, true);
+      } else {
+        const tape = entry.tape;
+        heldTape = tape;
+        tape.state = "room";
+        tape.pointerId = event.pointerId;
+        tape.downX = point.x;
+        tape.downY = point.y;
+        tape.lastX = point.x;
+        tape.lastY = point.y;
+        tape.lastMs = Date.now();
+        tape.moved = false;
+        tape.vx = 0;
+        tape.vy = 0;
+        tape.angVel = 0;
+        canvas.setPointerCapture(event.pointerId);
+      }
     } else if (inBox(CALENDAR, point.x, point.y)) {
       cycleHoliday();
     } else if (fire.grab(point.x, point.y)) {
@@ -2719,7 +3256,25 @@ if (!output || !ctx) {
   });
   canvas.addEventListener("pointermove", (event) => {
     const point = scenePoint(event);
-    if (radio.held && radio.pointerId === event.pointerId) {
+    if (heldTape && heldTape.pointerId === event.pointerId) {
+      const nowMs = Date.now();
+      const dt = Math.max(0.012, (nowMs - heldTape.lastMs) / 1000);
+      if (!heldTape.moved && Math.hypot(point.x - heldTape.downX, point.y - heldTape.downY) >= 4) {
+        heldTape.moved = true;
+      }
+      if (heldTape.moved) {
+        const vx = clamp((point.x - heldTape.lastX) / dt, -520, 520);
+        const vy = clamp((point.y - heldTape.lastY) / dt, -520, 520);
+        heldTape.vx = heldTape.vx * 0.45 + vx * 0.55;
+        heldTape.vy = heldTape.vy * 0.45 + vy * 0.55;
+        heldTape.x = clamp(point.x, TAPE_HW + 2, W - TAPE_HW - 2);
+        heldTape.y = clamp(point.y, TAPE_HH + 2, TAPE_FLOOR_Y);
+        heldTape.angle = clamp(heldTape.vx * 0.0014, -0.6, 0.6);
+      }
+      heldTape.lastX = point.x;
+      heldTape.lastY = point.y;
+      heldTape.lastMs = nowMs;
+    } else if (radio.held && radio.pointerId === event.pointerId) {
       const nowMs = Date.now();
       const dt = Math.max(0.012, (nowMs - radio.lastMs) / 1000);
       if (!radio.moved && Math.hypot(point.x - radio.downX, point.y - radio.downY) >= 4) {
@@ -2745,7 +3300,7 @@ if (!output || !ctx) {
     refresh();
   });
   canvas.addEventListener("pointerleave", () => {
-    if (dragging !== null || radio.held) return;
+    if (dragging !== null || radio.held || heldTape) return;
     aim(null);
     refresh();
   });
@@ -2760,6 +3315,26 @@ if (!output || !ctx) {
     if (pouring) {
       pouring = false;
       refresh();
+    }
+    if (heldTape && heldTape.pointerId === event.pointerId) {
+      const tape = heldTape;
+      const wasMoved = tape.moved;
+      heldTape = null;
+      tape.pointerId = null;
+      if (!wasMoved) {
+        loadTapeIntoRadio(tape);
+      } else if (nearRadioForTape(tape.x, tape.y)) {
+        loadTapeIntoRadio(tape);
+      } else if (inBox(TAPE_BOX, tape.x, tape.y)) {
+        returnTapeToShelf(tape, true);
+      } else {
+        tape.angVel = clamp(tape.vx * 0.03, -10, 10);
+        if (Math.hypot(tape.vx, tape.vy) > 150 && !paused) sound.play?.("fling");
+        say(`Set "${tape.meta.title}" cassette down.`);
+      }
+      aim(event.type === "pointercancel" ? null : scenePoint(event));
+      refresh();
+      return;
     }
     if (radio.held && radio.pointerId === event.pointerId) {
       const wasMoved = radio.moved;

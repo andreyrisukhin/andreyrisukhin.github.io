@@ -1629,6 +1629,269 @@ export function getRadioSuite(zone, holiday) {
 
 const getSuite = getRadioSuite;
 
+// Individually decorated cassette tapes per season and song — each maps directly
+// to one piece in the radio suites and carries its own shell, label, stripe, and motif.
+export const CASSETTES = Object.freeze([
+  // --- DEC 25 · Christmas (5 tapes) ---
+  {
+    id: "dec-blue-christmas",
+    holiday: "dec",
+    title: "Blue Christmas",
+    zone: "elvis",
+    pieceIndex: 0,
+    shell: [66, 98, 138],
+    label: [232, 238, 244],
+    stripe: [58, 114, 168],
+    accent: [242, 206, 108],
+    pattern: "stripes",
+    motif: "snowflake",
+  },
+  {
+    id: "dec-silent-night",
+    holiday: "dec",
+    title: "Silent Night",
+    zone: "elvis",
+    pieceIndex: 1,
+    shell: [44, 78, 52],
+    label: [240, 232, 210],
+    stripe: [34, 58, 92],
+    accent: [246, 214, 118],
+    pattern: "stars",
+    motif: "star",
+  },
+  {
+    id: "dec-hot-rockabilly",
+    holiday: "dec",
+    title: "Hot Fire Rockabilly",
+    zone: "fire",
+    pieceIndex: 0,
+    shell: [164, 52, 40],
+    label: [246, 224, 174],
+    stripe: [224, 116, 38],
+    accent: [255, 224, 102],
+    pattern: "chevron",
+    motif: "flame",
+  },
+  {
+    id: "dec-winter-waltz",
+    holiday: "dec",
+    title: "Winter Chamber Waltz",
+    zone: "classical",
+    pieceIndex: 0,
+    shell: [86, 106, 132],
+    label: [238, 234, 222],
+    stripe: [128, 156, 186],
+    accent: [64, 92, 132],
+    pattern: "plaid",
+    motif: "icicle",
+  },
+  {
+    id: "dec-greensleeves",
+    holiday: "dec",
+    title: "Greensleeves",
+    zone: "lullaby",
+    pieceIndex: 0,
+    shell: [204, 190, 160],
+    label: [244, 236, 218],
+    stripe: [56, 98, 58],
+    accent: [192, 54, 48],
+    pattern: "dots",
+    motif: "holly",
+  },
+
+  // --- OCT 31 · Halloween (4 tapes) ---
+  {
+    id: "oct-haunted-crooner",
+    holiday: "oct",
+    title: "Haunted Crooner",
+    zone: "elvis",
+    pieceIndex: 0,
+    shell: [84, 54, 112],
+    label: [234, 224, 206],
+    stripe: [54, 36, 78],
+    accent: [246, 204, 104],
+    pattern: "stars",
+    motif: "moon",
+  },
+  {
+    id: "oct-devil-boogie",
+    holiday: "oct",
+    title: "Blazing Devil Boogie",
+    zone: "fire",
+    pieceIndex: 0,
+    shell: [204, 98, 30],
+    label: [52, 40, 48],
+    stripe: [236, 132, 38],
+    accent: [255, 220, 96],
+    pattern: "chevron",
+    motif: "lightning",
+  },
+  {
+    id: "oct-autumn-nocturne",
+    holiday: "oct",
+    title: "Autumn Nocturne",
+    zone: "classical",
+    pieceIndex: 0,
+    shell: [132, 74, 42],
+    label: [238, 222, 192],
+    stripe: [168, 72, 36],
+    accent: [188, 56, 36],
+    pattern: "plaid",
+    motif: "leaf",
+  },
+  {
+    id: "oct-pumpkin-lullaby",
+    holiday: "oct",
+    title: "Pumpkin Lullaby",
+    zone: "lullaby",
+    pieceIndex: 0,
+    shell: [216, 202, 174],
+    label: [66, 46, 86],
+    stripe: [218, 112, 34],
+    accent: [255, 214, 96],
+    pattern: "dots",
+    motif: "pumpkin",
+  },
+
+  // --- FEB 14 · Valentine's Day (5 tapes) ---
+  {
+    id: "feb-weight-of-love",
+    holiday: "feb",
+    title: "Weight of Love",
+    zone: "elvis",
+    pieceIndex: 0,
+    shell: [152, 54, 76],
+    label: [244, 232, 214],
+    stripe: [118, 36, 56],
+    accent: [224, 62, 86],
+    pattern: "stripes",
+    motif: "heart",
+  },
+  {
+    id: "feb-dont-speak",
+    holiday: "feb",
+    title: "Don't Speak",
+    zone: "elvis",
+    pieceIndex: 1,
+    shell: [68, 56, 108],
+    label: [244, 228, 224],
+    stripe: [188, 86, 112],
+    accent: [198, 52, 76],
+    pattern: "diagonal",
+    motif: "cracked",
+  },
+  {
+    id: "feb-burning-love",
+    holiday: "feb",
+    title: "Burning Love",
+    zone: "fire",
+    pieceIndex: 0,
+    shell: [188, 46, 54],
+    label: [248, 226, 182],
+    stripe: [232, 112, 42],
+    accent: [255, 214, 92],
+    pattern: "chevron",
+    motif: "fireheart",
+  },
+  {
+    id: "feb-moonlit-harp",
+    holiday: "feb",
+    title: "Moonlit Harp",
+    zone: "classical",
+    pieceIndex: 0,
+    shell: [206, 146, 162],
+    label: [242, 234, 236],
+    stripe: [108, 72, 132],
+    accent: [246, 226, 152],
+    pattern: "stars",
+    motif: "crescent",
+  },
+  {
+    id: "feb-rosewood-box",
+    holiday: "feb",
+    title: "Rosewood Music Box",
+    zone: "lullaby",
+    pieceIndex: 0,
+    shell: [126, 68, 52],
+    label: [246, 224, 226],
+    stripe: [184, 72, 92],
+    accent: [76, 128, 72],
+    pattern: "dots",
+    motif: "rose",
+  },
+
+  // --- JUL 04 · 4th of July (4 tapes) ---
+  {
+    id: "jul-memphis-summer",
+    holiday: "jul",
+    title: "Memphis Summer",
+    zone: "elvis",
+    pieceIndex: 0,
+    shell: [194, 142, 56],
+    label: [244, 238, 222],
+    stripe: [176, 52, 44],
+    accent: [44, 76, 138],
+    pattern: "stripes",
+    motif: "sun",
+  },
+  {
+    id: "jul-fireworks-boogie",
+    holiday: "jul",
+    title: "Fireworks Boogie",
+    zone: "fire",
+    pieceIndex: 0,
+    shell: [42, 68, 124],
+    label: [244, 236, 218],
+    stripe: [192, 52, 46],
+    accent: [250, 210, 92],
+    pattern: "stars",
+    motif: "burst",
+  },
+  {
+    id: "jul-summer-serenade",
+    holiday: "jul",
+    title: "Summer Serenade",
+    zone: "classical",
+    pieceIndex: 0,
+    shell: [84, 114, 146],
+    label: [242, 236, 216],
+    stripe: [198, 152, 66],
+    accent: [250, 224, 132],
+    pattern: "plaid",
+    motif: "wave",
+  },
+  {
+    id: "jul-firefly-lullaby",
+    holiday: "jul",
+    title: "Firefly Lullaby",
+    zone: "lullaby",
+    pieceIndex: 0,
+    shell: [148, 102, 54],
+    label: [44, 68, 50],
+    stripe: [76, 112, 74],
+    accent: [255, 232, 118],
+    pattern: "dots",
+    motif: "firefly",
+  },
+]);
+
+export function getCassettesForHoliday(holiday) {
+  const list = CASSETTES.filter((tape) => tape.holiday === holiday);
+  return list.length ? list : CASSETTES.filter((tape) => tape.holiday === "dec");
+}
+
+export function getCassetteById(id) {
+  if (!id) return null;
+  return CASSETTES.find((tape) => tape.id === id) || null;
+}
+
+export function getCassettePiece(id) {
+  const tape = getCassetteById(id);
+  if (!tape) return null;
+  const suite = getRadioSuite(tape.zone, tape.holiday);
+  return suite[tape.pieceIndex] || suite[0] || null;
+}
+
 function makeTubeCurve(drive = 1.45) {
   const n = 256;
   const curve = new Float32Array(n);
@@ -1652,6 +1915,7 @@ export function createHearthSound() {
     radioPan = 0,
     radioZone = "elvis",
     radioHoliday = "dec",
+    activeTapeId = null,
     pieceIndex = 0,
     barIndex = 0,
     stepInBar = 0,
@@ -1976,7 +2240,8 @@ export function createHearthSound() {
     const now = ctx.currentTime;
     if (nextStepTime < now - 0.1 || nextStepTime === 0) nextStepTime = now + 0.05;
     while (nextStepTime < now + 0.18) {
-      const suite = getSuite(radioZone, radioHoliday);
+      const tapePiece = activeTapeId ? getCassettePiece(activeTapeId) : null;
+      const suite = tapePiece ? [tapePiece] : getSuite(radioZone, radioHoliday);
       if (pieceIndex >= suite.length) pieceIndex = 0;
       const piece = suite[pieceIndex];
       if (barIndex >= piece.bars.length) barIndex = 0;
@@ -2149,6 +2414,17 @@ export function createHearthSound() {
         // Crisp paper wall-calendar page flip.
         pulse(2400, 0.08, 0.11, 0, false, 0.008);
         break;
+      case "cassette_in":
+        // Mechanical cassette deck latch click + solid plastic seat clunk.
+        pulse(1950, 0.04, 0.18, 0, false, 0.004);
+        pulse(280, 0.09, 0.2, 0.045, true, 0.005);
+        pulse(1350, 0.05, 0.14, 0.065, false, 0.004);
+        break;
+      case "cassette_out":
+        // Spring-loaded cassette eject pop.
+        pulse(420, 0.06, 0.16, 0, true, 0.004);
+        pulse(2350, 0.05, 0.13, 0.03, false, 0.004);
+        break;
     }
   }
 
@@ -2164,7 +2440,15 @@ export function createHearthSound() {
     return musicOn;
   }
 
-  function setRadioState({ pan, zone, holiday } = {}) {
+  function currentStationLabel() {
+    if (activeTapeId) {
+      const tape = getCassetteById(activeTapeId);
+      if (tape) return `Tape: ${tape.title}`;
+    }
+    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas";
+  }
+
+  function setRadioState({ pan, zone, holiday, tapeId } = {}) {
     if (typeof pan === "number" && Number.isFinite(pan)) {
       radioPan = Math.max(-0.95, Math.min(0.95, pan));
       if (musicPanner && ctx) {
@@ -2172,13 +2456,24 @@ export function createHearthSound() {
       }
     }
     let changed = false;
+    let tapeChanged = false;
     if (zone && STATION_LABELS[zone] && zone !== radioZone) {
       radioZone = zone;
-      changed = true;
+      if (!activeTapeId) changed = true;
     }
     if (holiday && STATION_LABELS.elvis[holiday] && holiday !== radioHoliday) {
       radioHoliday = holiday;
+      const loaded = getCassetteById(activeTapeId);
+      if (loaded && loaded.holiday !== holiday) activeTapeId = null;
       changed = true;
+    }
+    if (tapeId !== undefined) {
+      const nextId = tapeId ? getCassetteById(tapeId)?.id || null : null;
+      if (nextId !== activeTapeId) {
+        activeTapeId = nextId;
+        changed = true;
+        tapeChanged = true;
+      }
     }
     if (changed) {
       pieceIndex = 0;
@@ -2186,10 +2481,10 @@ export function createHearthSound() {
       stepInBar = 0;
       if (ctx && ctx.state === "running") {
         nextStepTime = ctx.currentTime + 0.09;
-        if (musicOn) play("tune");
+        if (!tapeChanged && musicOn) play("tune");
       }
     }
-    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas";
+    return currentStationLabel();
   }
 
   function musicPulse() {
@@ -2210,7 +2505,8 @@ export function createHearthSound() {
     musicEnabled: () => musicOn,
     setMusicEnabled,
     setRadioState,
-    radioStationLabel: () => (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas",
+    activeTapeId: () => activeTapeId,
+    radioStationLabel: currentStationLabel,
     musicPulse,
     isRunning: () => Boolean(ctx && ctx.state === "running"),
     tick(events, state) {
