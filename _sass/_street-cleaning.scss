@@ -154,13 +154,18 @@
   font-family: inherit;
 }
 
-// Neutralize standard OSM tiles so colored curb lines stay legible in both themes.
+// Neutralize standard OSM tiles so colored curb lines and top-pane street labels stay legible in both themes.
 .sc-map .leaflet-tile-pane {
-  filter: saturate(0.25) brightness(1.05) contrast(0.92);
+  filter: saturate(0.22) brightness(1.06) contrast(0.88);
 }
 
 html[data-theme="dark"] .sc-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) saturate(0.32) brightness(0.88) contrast(0.96);
+  filter: invert(1) hue-rotate(180deg) saturate(0.28) brightness(0.84) contrast(0.92);
+}
+
+.sc-map .sc-labels-canvas {
+  display: block;
+  pointer-events: none;
 }
 
 .sc-map.is-loading {

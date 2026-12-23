@@ -127,4 +127,42 @@ const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
   assert.ok(Math.abs(cLng - (west + east) / 2) < 0.003);
 }
 
+// 6. Street-label formatting, corridor chaining, and collision geometry
+{
+  assert.equal(M.formatStreetLabel("09th St"), "9th St");
+  assert.equal(M.formatStreetLabel("Octavia St, Frontage East"), "Octavia St");
+  assert.equal(M.formatStreetLabel("Octavia St, Frontage West"), "Octavia St");
+  assert.equal(M.formatStreetLabel("Fell St"), "Fell St");
+
+  const corridors = M.buildStreetCorridors(data.blocks);
+  assert.ok(corridors.length > 0 && corridors.length < data.blocks.length, "Blocks should stitch into fewer corridors");
+  const laguna = corridors.filter((c) => c.name === "Laguna St");
+  assert.ok(laguna.length >= 1, "Laguna St corridor should exist");
+  assert.ok(laguna[0].lengthMeters > 400, "Laguna St blocks should chain across alley splits");
+  assert.equal(
+    corridors.some((c) => /Frontage/i.test(c.name)),
+    false,
+    "Frontage labels should normalize cleanly"
+  );
+
+  assert.ok(M.normalizeUprightAngle(Math.PI) <= Math.PI / 2 && M.normalizeUprightAngle(Math.PI) > -Math.PI / 2);
+  assert.ok(Math.abs(M.normalizeUprightAngle(-Math.PI)) < 1e-9);
+
+  const boxA = { cx: 100, cy: 100, halfW: 30, halfH: 8, cos: 1, sin: 0 };
+  const boxB = { cx: 150, cy: 100, halfW: 30, halfH: 8, cos: 1, sin: 0 };
+  const boxC = { cx: 200, cy: 100, halfW: 30, halfH: 8, cos: 1, sin: 0 };
+  assert.equal(M.orientedBoxesOverlap(boxA, boxB), true);
+  assert.equal(M.orientedBoxesOverlap(boxA, boxC), false);
+
+  const samples = M.samplePolylineLabels(
+    [
+      { x: 0, y: 100 },
+      { x: 500, y: 100 },
+    ],
+    { minX: 20, maxX: 480, minY: 20, maxY: 480, labelWidth: 50, intervalPx: 200, minVisibleLenPx: 30 }
+  );
+  assert.ok(samples.length >= 2, "Long visible corridor should yield spaced label placements");
+  assert.ok(Math.abs(samples[0].angle) < 1e-6, "Horizontal street should have 0-radian upright angle");
+}
+
 console.log("street-cleaning-test: all assertions passed");

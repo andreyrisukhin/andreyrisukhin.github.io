@@ -28,6 +28,10 @@
       unsafe: "#dc2626",
       dim: "#a8a29e",
       selectHalo: "#29251f",
+      labelText: "#1c1814",
+      labelHalo: "rgba(250, 246, 237, 0.96)",
+      labelDimText: "rgba(38, 33, 27, 0.56)",
+      labelDimHalo: "rgba(250, 246, 237, 0.86)",
     },
     dark: {
       Mon: "#60a5fa",
@@ -43,6 +47,10 @@
       unsafe: "#f87171",
       dim: "#57534e",
       selectHalo: "#f2eade",
+      labelText: "#f7f1e6",
+      labelHalo: "rgba(24, 21, 18, 0.96)",
+      labelDimText: "rgba(242, 234, 222, 0.52)",
+      labelDimHalo: "rgba(24, 21, 18, 0.86)",
     },
   };
 
@@ -130,12 +138,286 @@
       attribution: TILE_ATTR,
     }).addTo(map);
 
+    // Keep street names above colored curb polylines (overlayPane=400) while
+    // staying below hover tooltips (tooltipPane=650).
+    const labelsPane = map.createPane("streetLabelsPane");
+    labelsPane.style.zIndex = "640";
+    labelsPane.style.pointerEvents = "none";
+
     const haloLayer = L.layerGroup().addTo(map);
     const linesLayer = L.layerGroup().addTo(map);
 
     const entries = [];
     const blockById = new Map();
     const entryByKey = new Map();
+    const blockEntriesById = new Map();
+    let corridors = [];
+
+    function getLabelZoomConfig(z) {
+      if (z <= 14) {
+        return { fontSize: 10, haloWidth: 3.5, intervalPx: 260, sameStreetDist: 220, minVisibleLen: 68, padX: 12, padY: 5 };
+      }
+      if (z === 15) {
+        return { fontSize: 10.5, haloWidth: 4, intervalPx: 230, sameStreetDist: 190, minVisibleLen: 52, padX: 11, padY: 5 };
+      }
+      if (z === 16) {
+        return { fontSize: 11.5, haloWidth: 4.5, intervalPx: 195, sameStreetDist: 170, minVisibleLen: 38, padX: 10, padY: 4.5 };
+      }
+      if (z === 17) {
+        return { fontSize: 12.5, haloWidth: 5.5, intervalPx: 205, sameStreetDist: 185, minVisibleLen: 32, padX: 10, padY: 4.5 };
+      }
+      if (z === 18) {
+        return { fontSize: 13.5, haloWidth: 6, intervalPx: 235, sameStreetDist: 210, minVisibleLen: 28, padX: 11, padY: 5 };
+      }
+      return { fontSize: 14.5, haloWidth: 6.5, intervalPx: 265, sameStreetDist: 240, minVisibleLen: 24, padX: 12, padY: 5 };
+    }
+
+    function isBlockVisible(blockId) {
+      const list = blockEntriesById.get(blockId);
+      if (!list) return false;
+      for (let i = 0; i < list.length; i++) {
+        if (list[i]._visible) return true;
+      }
+      return false;
+    }
+
+    const StreetLabelsLayer = L.Layer.extend({
+      onAdd: function (targetMap) {
+        this._map = targetMap;
+        const canvas = L.DomUtil.create("canvas", "sc-labels-canvas leaflet-zoom-hide", labelsPane);
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.style.pointerEvents = "none";
+        this._canvas = canvas;
+        targetMap.on("moveend zoomend viewreset resize", this.redraw, this);
+        this.redraw();
+      },
+
+      onRemove: function (targetMap) {
+        targetMap.off("moveend zoomend viewreset resize", this.redraw, this);
+        if (this._canvas && this._canvas.parentNode) {
+          this._canvas.parentNode.removeChild(this._canvas);
+        }
+        this._canvas = null;
+        this._map = null;
+      },
+
+      redraw: function () {
+        const targetMap = this._map;
+        const canvas = this._canvas;
+        if (!targetMap || !canvas) return;
+
+        const size = targetMap.getSize();
+        const width = size.x;
+        const height = size.y;
+        if (width <= 0 || height <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const topLeft = targetMap.containerPointToLayerPoint([0, 0]);
+        L.DomUtil.setPosition(canvas, topLeft);
+
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          canvas.style.width = width + "px";
+          canvas.style.height = height + "px";
+        }
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        if (corridors.length === 0) return;
+
+        const z = targetMap.getZoom();
+        const cfg = getLabelZoomConfig(z);
+        const pal = PALETTE[state.theme];
+        const fontFamily = '"Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const baseFont = "700 " + cfg.fontSize + "px " + fontFamily;
+        const selectedFont = "800 " + (cfg.fontSize + 0.5) + "px " + fontFamily;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.miterLimit = 2;
+
+        const placedBoxes = [];
+        const placedByStreet = new Map();
+        const marginX = 24;
+        const marginY = 18;
+        const widthCache = new Map();
+
+        function measureLabelWidth(text, isSel) {
+          const cacheKey = (isSel ? "1:" : "0:") + text;
+          if (widthCache.has(cacheKey)) return widthCache.get(cacheKey);
+          ctx.font = isSel ? selectedFont : baseFont;
+          const w = ctx.measureText(text).width;
+          widthCache.set(cacheKey, w);
+          return w;
+        }
+
+        function tryPlace(name, x, y, angle, active, isSelected) {
+          const textW = measureLabelWidth(name, isSelected);
+          const halfW = textW * 0.5 + cfg.padX;
+          const halfH = cfg.fontSize * 0.5 + cfg.padY;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+
+          // Keep the entire rotated label inside the map frame (and clear of zoom/attribution chrome).
+          const extentX = Math.abs(halfW * cos) + Math.abs(halfH * sin);
+          const extentY = Math.abs(halfW * sin) + Math.abs(halfH * cos);
+          if (x - extentX < 8 || x + extentX > width - 8 || y - extentY < 8 || y + extentY > height - 8) {
+            return false;
+          }
+          // Avoid overlapping top-left Leaflet zoom control and bottom-right attribution strip.
+          if (x - extentX < 52 && y - extentY < 86) return false;
+          if (x + extentX > width - 190 && y + extentY > height - 28) return false;
+
+          const prev = placedByStreet.get(name);
+          if (prev) {
+            const minDistSq = cfg.sameStreetDist * cfg.sameStreetDist;
+            for (let i = 0; i < prev.length; i++) {
+              const dx = x - prev[i].x;
+              const dy = y - prev[i].y;
+              if (dx * dx + dy * dy < minDistSq) return false;
+            }
+          }
+
+          const box = { cx: x, cy: y, halfW: halfW, halfH: halfH, cos: cos, sin: sin };
+          for (let i = 0; i < placedBoxes.length; i++) {
+            if (M.orientedBoxesOverlap(box, placedBoxes[i])) return false;
+          }
+
+          placedBoxes.push(box);
+          if (!prev) {
+            placedByStreet.set(name, [{ x: x, y: y }]);
+          } else {
+            prev.push({ x: x, y: y });
+          }
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.font = isSelected ? selectedFont : baseFont;
+          ctx.lineWidth = cfg.haloWidth;
+          ctx.strokeStyle = active ? pal.labelHalo : pal.labelDimHalo;
+          ctx.fillStyle = active ? pal.labelText : pal.labelDimText;
+          ctx.strokeText(name, 0, 0);
+          ctx.fillText(name, 0, 0);
+          ctx.restore();
+          return true;
+        }
+
+        function projectCoords(coords) {
+          const pts = new Array(coords.length);
+          for (let i = 0; i < coords.length; i++) {
+            pts[i] = targetMap.latLngToContainerPoint(coords[i]);
+          }
+          return pts;
+        }
+
+        // 1. Prioritize the selected street block so its name is always visible.
+        if (state.selectedBlockId) {
+          const selBlock = blockById.get(state.selectedBlockId);
+          if (selBlock && selBlock.s && selBlock.c && selBlock.c.length >= 2) {
+            const selName = M.formatStreetLabel(selBlock.s);
+            const selPts = projectCoords(selBlock.c);
+            const selW = measureLabelWidth(selName, true);
+            const candidates = M.samplePolylineLabels(selPts, {
+              minX: marginX,
+              maxX: width - marginX,
+              minY: marginY,
+              maxY: height - marginY,
+              labelWidth: selW,
+              intervalPx: cfg.intervalPx,
+              minVisibleLenPx: 12,
+            });
+            for (let i = 0; i < candidates.length; i++) {
+              tryPlace(selName, candidates[i].x, candidates[i].y, candidates[i].angle, true, true);
+            }
+          }
+        }
+
+        // 2. Place active corridors before dimmed corridors (already sorted longest-first).
+        const activeCorridors = [];
+        const dimmedCorridors = [];
+        for (let i = 0; i < corridors.length; i++) {
+          const cor = corridors[i];
+          let anyVisible = false;
+          for (let j = 0; j < cor.blockIds.length; j++) {
+            if (isBlockVisible(cor.blockIds[j])) {
+              anyVisible = true;
+              break;
+            }
+          }
+          if (anyVisible) activeCorridors.push(cor);
+          else dimmedCorridors.push(cor);
+        }
+
+        const ordered = [
+          { list: activeCorridors, active: true },
+          { list: dimmedCorridors, active: false },
+        ];
+
+        // At street-level zooms (z17+), prefer true mid-block placements first so
+        // labels stay centered between intersections rather than straddling corners.
+        if (z >= 17) {
+          for (let g = 0; g < ordered.length; g++) {
+            const list = ordered[g].list;
+            const isActive = ordered[g].active;
+            for (let i = 0; i < list.length; i++) {
+              const cor = list[i];
+              const textW = measureLabelWidth(cor.name, false);
+              for (let b = 0; b < cor.blockIds.length; b++) {
+                const blk = blockById.get(cor.blockIds[b]);
+                if (!blk || !blk.c || blk.c.length < 2) continue;
+                const blkPts = projectCoords(blk.c);
+                const blkCandidates = M.samplePolylineLabels(blkPts, {
+                  minX: marginX,
+                  maxX: width - marginX,
+                  minY: marginY,
+                  maxY: height - marginY,
+                  labelWidth: textW,
+                  intervalPx: cfg.intervalPx,
+                  minVisibleLenPx: Math.max(cfg.minVisibleLen, textW * 0.72),
+                });
+                for (let c = 0; c < blkCandidates.length; c++) {
+                  tryPlace(cor.name, blkCandidates[c].x, blkCandidates[c].y, blkCandidates[c].angle, isActive, false);
+                }
+              }
+            }
+          }
+        }
+
+        // Corridor-level pass covers z14-16 and any short alley-split blocks at z17+.
+        for (let g = 0; g < ordered.length; g++) {
+          const list = ordered[g].list;
+          const isActive = ordered[g].active;
+          for (let i = 0; i < list.length; i++) {
+            const cor = list[i];
+            const pts = projectCoords(cor.coords);
+            const textW = measureLabelWidth(cor.name, false);
+            const candidates = M.samplePolylineLabels(pts, {
+              minX: marginX,
+              maxX: width - marginX,
+              minY: marginY,
+              maxY: height - marginY,
+              labelWidth: textW,
+              intervalPx: cfg.intervalPx,
+              minVisibleLenPx: cfg.minVisibleLen,
+            });
+            for (let c = 0; c < candidates.length; c++) {
+              tryPlace(cor.name, candidates[c].x, candidates[c].y, candidates[c].angle, isActive, false);
+            }
+          }
+        }
+      },
+    });
+
+    const labelsLayer = new StreetLabelsLayer().addTo(map);
 
     function getBaseWeight() {
       const z = map.getZoom();
@@ -270,6 +552,7 @@
         });
       }
       updateHalo();
+      labelsLayer.redraw();
       renderStatus(visibleCount, safeCount);
     }
 
@@ -657,9 +940,11 @@
         }
 
         const blocks = payload.blocks || [];
+        corridors = M.buildStreetCorridors(blocks);
         for (let i = 0; i < blocks.length; i++) {
           const block = blocks[i];
           blockById.set(block.id, block);
+          blockEntriesById.set(block.id, []);
           const sides = block.sides || [];
           for (let j = 0; j < sides.length; j++) {
             const side = sides[j];
@@ -711,10 +996,16 @@
 
             entries.push(entry);
             entryByKey.set(key, entry);
+            blockEntriesById.get(block.id).push(entry);
           }
         }
 
         refreshAll();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () {
+            labelsLayer.redraw();
+          });
+        }
         window.setInterval(function () {
           state.now = new Date();
           renderStatus(
@@ -734,7 +1025,7 @@
         console.error("[street-cleaning]", err);
       });
 
-    return { map: map, state: state, selectEntry: selectEntry };
+    return { map: map, state: state, selectEntry: selectEntry, labelsLayer: labelsLayer };
   }
 
   window.StreetCleaningMap = { init: init };

@@ -468,6 +468,315 @@
     return shifted;
   }
 
+  function formatStreetLabel(name) {
+    if (!name) return "";
+    return String(name)
+      .trim()
+      .replace(/,\s*Frontage\b.*$/i, "")
+      .replace(/^0(?=\d)/, "");
+  }
+
+  function isFrontageStreet(name) {
+    return /,\s*Frontage\b/i.test(String(name || ""));
+  }
+
+  function polylineLengthMeters(coordsLatLng) {
+    if (!Array.isArray(coordsLatLng) || coordsLatLng.length < 2) return 0;
+    const refLat = coordsLatLng[0][0];
+    const mPerDegLng = METERS_PER_DEG_LAT * Math.cos((refLat * Math.PI) / 180);
+    let total = 0;
+    for (let i = 0; i < coordsLatLng.length - 1; i++) {
+      const dx = (coordsLatLng[i + 1][1] - coordsLatLng[i][1]) * mPerDegLng;
+      const dy = (coordsLatLng[i + 1][0] - coordsLatLng[i][0]) * METERS_PER_DEG_LAT;
+      total += Math.hypot(dx, dy);
+    }
+    return total;
+  }
+
+  function coordsClose(a, b, tolDeg) {
+    return Math.abs(a[0] - b[0]) <= tolDeg && Math.abs(a[1] - b[1]) <= tolDeg;
+  }
+
+  function segmentUnitDir(p0, p1) {
+    const dx = p1[1] - p0[1];
+    const dy = p1[0] - p0[0];
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-9) return [0, 0];
+    return [dx / len, dy / len];
+  }
+
+  /**
+   * Stitch contiguous collinear street blocks sharing a display name into
+   * continuous corridor polylines so alley-split streets still label cleanly
+   * across every zoom level.
+   */
+  function buildStreetCorridors(blocks) {
+    if (!Array.isArray(blocks) || blocks.length === 0) return [];
+    const nonFrontageNames = new Set();
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (!b || !b.s || !Array.isArray(b.c) || b.c.length < 2) continue;
+      if (!isFrontageStreet(b.s)) {
+        nonFrontageNames.add(formatStreetLabel(b.s));
+      }
+    }
+
+    const groups = new Map();
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (!b || !b.s || !Array.isArray(b.c) || b.c.length < 2) continue;
+      const label = formatStreetLabel(b.s);
+      if (!label) continue;
+      if (isFrontageStreet(b.s) && nonFrontageNames.has(label)) continue;
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(b);
+    }
+
+    const tol = 0.00014;
+    const corridors = [];
+
+    groups.forEach(function (groupBlocks, label) {
+      // Deduplicate dual-carriageway blocks that share identical endpoints.
+      const deduped = [];
+      for (let i = 0; i < groupBlocks.length; i++) {
+        const b = groupBlocks[i];
+        const first = b.c[0];
+        const last = b.c[b.c.length - 1];
+        let dup = null;
+        for (let j = 0; j < deduped.length; j++) {
+          const ex = deduped[j];
+          const ef = ex.coords[0];
+          const el = ex.coords[ex.coords.length - 1];
+          if ((coordsClose(first, ef, 1e-5) && coordsClose(last, el, 1e-5)) || (coordsClose(first, el, 1e-5) && coordsClose(last, ef, 1e-5))) {
+            dup = ex;
+            break;
+          }
+        }
+        if (dup) {
+          dup.blockIds.push(b.id);
+        } else {
+          deduped.push({ coords: b.c.slice(), blockIds: [b.id] });
+        }
+      }
+
+      const used = new Array(deduped.length).fill(false);
+      for (let i = 0; i < deduped.length; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        let chain = deduped[i].coords.slice();
+        const blockIds = deduped[i].blockIds.slice();
+
+        let extended = true;
+        while (extended) {
+          extended = false;
+          const head = chain[0];
+          const headDir = segmentUnitDir(chain[1], chain[0]);
+          const tail = chain[chain.length - 1];
+          const tailDir = segmentUnitDir(chain[chain.length - 2], tail);
+
+          let bestIdx = -1;
+          let bestAttach = null;
+          let bestDot = 0.5;
+
+          for (let j = 0; j < deduped.length; j++) {
+            if (used[j]) continue;
+            const seg = deduped[j].coords;
+            const sFirst = seg[0];
+            const sLast = seg[seg.length - 1];
+            const sFwd = segmentUnitDir(sFirst, seg[1]);
+            const sRev = segmentUnitDir(sLast, seg[seg.length - 2]);
+
+            if (coordsClose(tail, sFirst, tol)) {
+              const dot = tailDir[0] * sFwd[0] + tailDir[1] * sFwd[1];
+              if (dot > bestDot) {
+                bestDot = dot;
+                bestIdx = j;
+                bestAttach = "tail-fwd";
+              }
+            }
+            if (coordsClose(tail, sLast, tol)) {
+              const dot = tailDir[0] * sRev[0] + tailDir[1] * sRev[1];
+              if (dot > bestDot) {
+                bestDot = dot;
+                bestIdx = j;
+                bestAttach = "tail-rev";
+              }
+            }
+            if (coordsClose(head, sLast, tol)) {
+              const dot = headDir[0] * sRev[0] + headDir[1] * sRev[1];
+              if (dot > bestDot) {
+                bestDot = dot;
+                bestIdx = j;
+                bestAttach = "head-fwd";
+              }
+            }
+            if (coordsClose(head, sFirst, tol)) {
+              const dot = headDir[0] * sFwd[0] + headDir[1] * sFwd[1];
+              if (dot > bestDot) {
+                bestDot = dot;
+                bestIdx = j;
+                bestAttach = "head-rev";
+              }
+            }
+          }
+
+          if (bestIdx !== -1) {
+            used[bestIdx] = true;
+            const seg = deduped[bestIdx].coords;
+            for (let k = 0; k < deduped[bestIdx].blockIds.length; k++) {
+              blockIds.push(deduped[bestIdx].blockIds[k]);
+            }
+            if (bestAttach === "tail-fwd") {
+              chain = chain.concat(seg.slice(1));
+            } else if (bestAttach === "tail-rev") {
+              chain = chain.concat(seg.slice(0, -1).reverse());
+            } else if (bestAttach === "head-fwd") {
+              chain = seg.slice(0, -1).concat(chain);
+            } else if (bestAttach === "head-rev") {
+              chain = seg.slice(1).reverse().concat(chain);
+            }
+            extended = true;
+          }
+        }
+
+        corridors.push({
+          name: label,
+          coords: chain,
+          blockIds: blockIds,
+          lengthMeters: polylineLengthMeters(chain),
+        });
+      }
+    });
+
+    corridors.sort(function (a, b) {
+      return b.lengthMeters - a.lengthMeters || a.name.localeCompare(b.name);
+    });
+    return corridors;
+  }
+
+  function normalizeUprightAngle(rad) {
+    let a = rad;
+    while (a > Math.PI / 2) a -= Math.PI;
+    while (a <= -Math.PI / 2) a += Math.PI;
+    return a;
+  }
+
+  /**
+   * Separating Axis Theorem overlap test for two oriented rectangles
+   * { cx, cy, halfW, halfH, cos, sin }.
+   */
+  function orientedBoxesOverlap(a, b) {
+    const dx = b.cx - a.cx;
+    const dy = b.cy - a.cy;
+    const axes = [
+      [a.cos, a.sin],
+      [-a.sin, a.cos],
+      [b.cos, b.sin],
+      [-b.sin, b.cos],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const ax = axes[i][0];
+      const ay = axes[i][1];
+      const dist = Math.abs(dx * ax + dy * ay);
+      const projA = a.halfW * Math.abs(a.cos * ax + a.sin * ay) + a.halfH * Math.abs(-a.sin * ax + a.cos * ay);
+      const projB = b.halfW * Math.abs(b.cos * ax + b.sin * ay) + b.halfH * Math.abs(-b.sin * ax + b.cos * ay);
+      if (dist > projA + projB) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Sample upright label positions along a screen-space polyline [{ x, y }, ...]
+   * clipped to the visible viewport bounds.
+   */
+  function samplePolylineLabels(screenPts, opts) {
+    if (!Array.isArray(screenPts) || screenPts.length < 2) return [];
+    const o = opts || {};
+    const minX = o.minX != null ? o.minX : 0;
+    const maxX = o.maxX != null ? o.maxX : 1000;
+    const minY = o.minY != null ? o.minY : 0;
+    const maxY = o.maxY != null ? o.maxY : 1000;
+    const labelWidth = o.labelWidth || 50;
+    const intervalPx = o.intervalPx || 200;
+    const minVisibleLenPx = o.minVisibleLenPx != null ? o.minVisibleLenPx : 36;
+
+    const cum = [0];
+    for (let i = 0; i < screenPts.length - 1; i++) {
+      const dx = screenPts[i + 1].x - screenPts[i].x;
+      const dy = screenPts[i + 1].y - screenPts[i].y;
+      cum.push(cum[i] + Math.hypot(dx, dy));
+    }
+    const totalLen = cum[cum.length - 1];
+    if (totalLen < minVisibleLenPx) return [];
+
+    function pointAt(dist) {
+      const d = Math.max(0, Math.min(totalLen, dist));
+      for (let i = 0; i < cum.length - 1; i++) {
+        if (cum[i + 1] >= d || i === cum.length - 2) {
+          const segLen = cum[i + 1] - cum[i];
+          const t = segLen > 1e-6 ? (d - cum[i]) / segLen : 0;
+          return {
+            x: screenPts[i].x + (screenPts[i + 1].x - screenPts[i].x) * t,
+            y: screenPts[i].y + (screenPts[i + 1].y - screenPts[i].y) * t,
+          };
+        }
+      }
+      return screenPts[screenPts.length - 1];
+    }
+
+    function inside(p) {
+      return p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY;
+    }
+
+    // Walk in 12px steps to locate contiguous runs inside the viewport.
+    const step = 12;
+    const runs = [];
+    let runStart = null;
+    for (let d = 0; d <= totalLen; d += step) {
+      const p = pointAt(d);
+      if (inside(p)) {
+        if (runStart === null) runStart = d;
+      } else if (runStart !== null) {
+        runs.push([runStart, d - step]);
+        runStart = null;
+      }
+    }
+    if (runStart !== null) {
+      runs.push([runStart, totalLen]);
+    }
+
+    const out = [];
+    const span = Math.max(20, labelWidth * 0.65);
+
+    for (let r = 0; r < runs.length; r++) {
+      const a = runs[r][0];
+      const b = runs[r][1];
+      const runLen = b - a;
+      if (runLen < minVisibleLenPx) continue;
+
+      const count = Math.max(1, Math.floor(runLen / intervalPx));
+      const stride = runLen / count;
+      for (let k = 0; k < count; k++) {
+        const d = a + stride * (k + 0.5);
+        const pt = pointAt(d);
+        if (!inside(pt)) continue;
+        const p0 = pointAt(d - span * 0.5);
+        const p1 = pointAt(d + span * 0.5);
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        if (Math.hypot(dx, dy) < 2) continue;
+        out.push({
+          x: pt.x,
+          y: pt.y,
+          angle: normalizeUprightAngle(Math.atan2(dy, dx)),
+          visibleLen: runLen,
+        });
+      }
+    }
+
+    return out;
+  }
+
   return {
     SF_TIMEZONE: SF_TIMEZONE,
     DAYS: DAYS,
@@ -491,5 +800,10 @@
     formatDuration: formatDuration,
     formatNextSweepLabel: formatNextSweepLabel,
     offsetPolyline: offsetPolyline,
+    formatStreetLabel: formatStreetLabel,
+    buildStreetCorridors: buildStreetCorridors,
+    normalizeUprightAngle: normalizeUprightAngle,
+    orientedBoxesOverlap: orientedBoxesOverlap,
+    samplePolylineLabels: samplePolylineLabels,
   };
 });
