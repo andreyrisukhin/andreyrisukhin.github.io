@@ -1,211 +1,1242 @@
-// Short envelopes on noise and resonant tones, plus a gentle holiday music box
-// medley, all driven by simulation time/events.
+// Hearth fire audio + spatialized vintage tabletop radio with 1950s Elvis
+// crooner ballads, blazing fire-zone rockabilly, window-zone chamber classical,
+// and cozy corner music-box lullabies — all responsive to radio L/R position,
+// room zone, and the active holiday on the wall calendar.
 
 const MIDI_TO_HZ = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
-// Public-domain winter/holiday medley: [midiNoteOrNull, beats, bassChordMidiArray?]
-// Kept in a warm middle register (C4-F5) so it stays soft behind the hearth crackle.
-const HOLIDAY_SUITE = [
-  // Silent Night (C major, 6/8; 1 beat = 0.36s)
+const STATION_LABELS = {
+  elvis: {
+    dec: "1957 Elvis Christmas",
+    oct: "1950s Haunted Crooner",
+    feb: "1950s Elvis Love Ballad",
+    jul: "1950s Memphis Summer Shuffle",
+  },
+  fire: {
+    dec: "Hot Fire Rockabilly",
+    oct: "Blazing Devil Boogie",
+    feb: "Burning Love Rockabilly",
+    jul: "Fireworks Rockabilly Boogie",
+  },
+  classical: {
+    dec: "Winter Chamber Classical",
+    oct: "Autumn Nocturne Strings",
+    feb: "Moonlit Harp Nocturne",
+    jul: "Summer Night Serenade",
+  },
+  lullaby: {
+    dec: "Tree-Side Holiday Music Box",
+    oct: "Pumpkin Lantern Lullaby",
+    feb: "Rosewood Music Box",
+    jul: "Firefly Acoustic Lullaby",
+  },
+};
+
+// --- 1. ELVIS 1950s HOLIDAY BALLAD SUITE (center / hearth zone) ---
+const ELVIS_CHRISTMAS = [
   {
-    beatSec: 0.36,
-    notes: [
-      [67, 1.5, [48, 55, 60]],
-      [69, 0.5],
-      [67, 1],
-      [64, 3, [48, 55]],
-      [67, 1.5, [48, 55, 60]],
-      [69, 0.5],
-      [67, 1],
-      [64, 3, [48, 55]],
-      [74, 2, [43, 50, 55]],
-      [74, 1],
-      [71, 3, [43, 53]],
-      [72, 2, [48, 55, 60]],
-      [72, 1],
-      [67, 3, [48, 52]],
-      [69, 2, [45, 53, 57]],
-      [69, 1],
-      [72, 1.5, [45, 53]],
-      [71, 0.5],
-      [69, 1],
-      [67, 1.5, [48, 55, 60]],
-      [69, 0.5],
-      [67, 1],
-      [64, 3, [48, 55]],
-      [69, 2, [45, 53, 57]],
-      [69, 1],
-      [72, 1.5, [45, 53]],
-      [71, 0.5],
-      [69, 1],
-      [67, 1.5, [48, 55, 60]],
-      [69, 0.5],
-      [67, 1],
-      [64, 3, [48, 55]],
-      [74, 2, [43, 50, 55]],
-      [74, 1],
-      [77, 1.5, [43, 53]],
-      [74, 0.5],
-      [71, 1],
-      [72, 3, [48, 55, 60]],
-      [76, 3, [48, 55]],
-      [72, 1.5, [48, 55]],
-      [67, 0.5],
-      [64, 1],
-      [67, 1.5, [43, 53]],
-      [65, 0.5],
-      [62, 1],
-      [60, 5, [48, 52, 55]],
-      [null, 3],
+    style: "elvis",
+    stepSec: 0.21,
+    stepsPerBar: 12,
+    brush: [0, 3, 6, 9],
+    backbeat: [3, 9],
+    bars: [
+      {
+        bass: [
+          [40, 0],
+          [44, 6],
+          [47, 9],
+        ],
+        guitar: [52, 56, 59, 64],
+        choir: [59, 64, 68],
+        lead: [[59, 9, 3, -0.5]],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [49, 9],
+        ],
+        guitar: [52, 56, 59, 64],
+        choir: [59, 64, 68],
+        lead: [
+          [64, 0, 5, -0.5],
+          [63, 5, 1, 0],
+          [64, 6, 3, -0.3],
+          [61, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [47, 3],
+          [44, 6],
+          [42, 9],
+        ],
+        guitar: [52, 56, 61, 64],
+        choir: [59, 64, 68],
+        lead: [
+          [59, 0, 6, -0.3],
+          [56, 6, 3, -0.4],
+          [59, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [47, 0],
+          [42, 3],
+          [45, 6],
+          [47, 9],
+        ],
+        guitar: [51, 57, 59, 63],
+        choir: [57, 59, 63],
+        lead: [
+          [63, 0, 4, -1],
+          [64, 4, 2, 0],
+          [63, 6, 3, 0],
+          [61, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [47, 0],
+          [46, 3],
+          [45, 6],
+          [42, 9],
+        ],
+        guitar: [51, 57, 59, 63],
+        choir: [57, 59, 63],
+        lead: [
+          [59, 0, 7, -0.3],
+          [59, 9, 3, -0.5],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [50, 9],
+        ],
+        guitar: [52, 56, 62, 64],
+        choir: [56, 62, 64],
+        lead: [
+          [64, 0, 4, -0.5],
+          [67, 4, 2, -0.5],
+          [68, 6, 4, -1],
+          [64, 10, 2, 0],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [49, 3],
+          [52, 6],
+          [49, 9],
+        ],
+        guitar: [52, 57, 61, 64],
+        choir: [57, 61, 64],
+        lead: [
+          [69, 0, 5, -0.5],
+          [68, 5, 1, 0],
+          [66, 6, 3, 0],
+          [64, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [42, 0],
+          [46, 3],
+          [49, 6],
+          [46, 9],
+        ],
+        guitar: [54, 58, 61, 64],
+        choir: [58, 61, 64],
+        lead: [
+          [66, 0, 5, -0.5],
+          [64, 5, 1, 0],
+          [63, 6, 3, 0],
+          [61, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [47, 0],
+          [42, 3],
+          [45, 6],
+          [47, 9],
+        ],
+        guitar: [51, 57, 59, 63],
+        choir: [57, 59, 63],
+        lead: [
+          [59, 0, 6, -0.3],
+          [61, 6, 3, -0.5],
+          [63, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [49, 9],
+        ],
+        guitar: [52, 56, 59, 64],
+        choir: [59, 64, 68],
+        lead: [
+          [64, 0, 5, -0.5],
+          [61, 5, 1, 0],
+          [59, 6, 3, 0],
+          [56, 9, 3, -0.4],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [49, 3],
+          [45, 6],
+          [48, 9],
+        ],
+        guitar: [52, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [
+          [64, 0, 4, -0.3],
+          [66, 4, 2, 0],
+          [64, 6, 3, 0],
+          [60, 9, 3, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [45, 9],
+        ],
+        guitar: [52, 56, 59, 63],
+        choir: [56, 59, 63],
+        lead: [
+          [59, 0, 4, -0.3],
+          [61, 4, 2, 0],
+          [59, 6, 3, 0],
+          [57, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [47, 6],
+          [40, 9],
+        ],
+        guitar: [52, 56, 59, 61],
+        choir: [56, 59, 64],
+        lead: [[56, 0, 9, -0.5]],
+      },
     ],
   },
-  // O Tannenbaum / O Christmas Tree (F major, 3/4; 1 beat = 0.48s)
+  // Silent Night (1957 Elvis slow 12/8 crooner arrangement in C major)
   {
-    beatSec: 0.48,
-    notes: [
-      [60, 1],
-      [65, 1.5, [41, 53, 57]],
-      [65, 0.5],
-      [65, 1],
-      [67, 1, [48, 55]],
-      [69, 1.5, [41, 53, 57]],
-      [69, 0.5],
-      [69, 2],
-      [69, 0.5, [46, 53]],
-      [67, 0.5],
-      [69, 1],
-      [70, 1, [46, 55]],
-      [64, 1, [48, 55]],
-      [67, 1],
-      [65, 2, [41, 53, 57]],
-      [60, 1],
-      [65, 1.5, [41, 53, 57]],
-      [65, 0.5],
-      [65, 1],
-      [67, 1, [48, 55]],
-      [69, 1.5, [41, 53, 57]],
-      [69, 0.5],
-      [69, 2],
-      [69, 0.5, [46, 53]],
-      [67, 0.5],
-      [69, 1],
-      [70, 1, [46, 55]],
-      [64, 1, [48, 55]],
-      [67, 1],
-      [65, 2, [41, 53, 57]],
-      [72, 0.5, [41, 53]],
-      [72, 0.5],
-      [69, 1],
-      [74, 2, [46, 53, 58]],
-      [72, 0.5, [48, 55]],
-      [72, 0.5],
-      [70, 1],
-      [70, 2, [43, 55, 58]],
-      [70, 0.5, [48, 55]],
-      [70, 0.5],
-      [67, 1],
-      [72, 2, [48, 55, 60]],
-      [70, 0.5, [41, 53]],
-      [70, 0.5],
-      [69, 1],
-      [69, 2, [41, 53, 57]],
-      [60, 1],
-      [65, 1.5, [41, 53, 57]],
-      [65, 0.5],
-      [65, 1],
-      [67, 1, [48, 55]],
-      [69, 1.5, [41, 53, 57]],
-      [69, 0.5],
-      [69, 2],
-      [69, 0.5, [46, 53]],
-      [67, 0.5],
-      [69, 1],
-      [70, 1, [46, 55]],
-      [64, 1, [48, 55]],
-      [67, 1],
-      [65, 3, [41, 53, 57]],
-      [null, 3],
-    ],
-  },
-  // Greensleeves / What Child Is This (D minor, 6/8; 1 beat = 0.36s)
-  {
-    beatSec: 0.36,
-    notes: [
-      [62, 1],
-      [65, 2, [50, 57]],
-      [67, 1],
-      [69, 1.5, [50, 57]],
-      [71, 0.5],
-      [69, 1],
-      [67, 2, [48, 55]],
-      [64, 1],
-      [60, 1.5, [48, 55]],
-      [62, 0.5],
-      [64, 1],
-      [65, 2, [50, 57]],
-      [62, 1],
-      [62, 1.5, [50, 57]],
-      [61, 0.5],
-      [62, 1],
-      [64, 2, [45, 52]],
-      [61, 1],
-      [57, 2, [45, 52]],
-      [62, 1],
-      [65, 2, [50, 57]],
-      [67, 1],
-      [69, 1.5, [50, 57]],
-      [71, 0.5],
-      [69, 1],
-      [67, 2, [48, 55]],
-      [64, 1],
-      [60, 1.5, [48, 55]],
-      [62, 0.5],
-      [64, 1],
-      [65, 1.5, [50, 57]],
-      [64, 0.5],
-      [62, 1],
-      [61, 1.5, [45, 52]],
-      [59, 0.5],
-      [61, 1],
-      [62, 5, [50, 57, 62]],
-      [null, 1],
-      [72, 3, [48, 55, 60]],
-      [72, 1.5],
-      [71, 0.5],
-      [69, 1],
-      [67, 2, [48, 55]],
-      [64, 1],
-      [60, 1.5, [48, 55]],
-      [62, 0.5],
-      [64, 1],
-      [65, 2, [50, 57]],
-      [62, 1],
-      [62, 1.5, [50, 57]],
-      [61, 0.5],
-      [62, 1],
-      [64, 2, [45, 52]],
-      [61, 1],
-      [57, 3, [45, 52]],
-      [72, 3, [48, 55, 60]],
-      [72, 1.5],
-      [71, 0.5],
-      [69, 1],
-      [67, 2, [48, 55]],
-      [64, 1],
-      [60, 1.5, [48, 55]],
-      [62, 0.5],
-      [64, 1],
-      [65, 1.5, [50, 57]],
-      [64, 0.5],
-      [62, 1],
-      [61, 1.5, [45, 52]],
-      [59, 0.5],
-      [61, 1],
-      [62, 5, [50, 57, 62]],
-      [null, 4],
+    style: "elvis",
+    stepSec: 0.22,
+    stepsPerBar: 12,
+    brush: [0, 3, 6, 9],
+    backbeat: [3, 9],
+    bars: [
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [55, 60, 64],
+        lead: [
+          [60, 0, 3, -0.4],
+          [62, 3, 1, 0],
+          [60, 4, 2, 0],
+          [57, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [55, 60, 64],
+        lead: [
+          [60, 0, 3, -0.4],
+          [62, 3, 1, 0],
+          [60, 4, 2, 0],
+          [57, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [43, 0],
+          [47, 6],
+          [50, 9],
+        ],
+        guitar: [47, 50, 53, 55],
+        choir: [53, 55, 59],
+        lead: [
+          [67, 0, 4, -0.5],
+          [67, 4, 2, 0],
+          [64, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+          [48, 9],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [55, 60, 64],
+        lead: [
+          [65, 0, 4, -0.3],
+          [65, 4, 2, 0],
+          [60, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [41, 0],
+          [45, 6],
+        ],
+        guitar: [48, 53, 57, 60],
+        choir: [53, 57, 60],
+        lead: [
+          [62, 0, 4, -0.4],
+          [62, 4, 2, 0],
+          [65, 6, 3, -0.3],
+          [64, 9, 1, 0],
+          [62, 10, 2, 0],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [55, 60, 64],
+        lead: [
+          [60, 0, 3, -0.3],
+          [62, 3, 1, 0],
+          [60, 4, 2, 0],
+          [57, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [43, 0],
+          [47, 6],
+        ],
+        guitar: [47, 50, 53, 55],
+        choir: [53, 55, 59],
+        lead: [
+          [67, 0, 4, -0.5],
+          [67, 4, 2, 0],
+          [70, 6, 3, -0.5],
+          [67, 9, 1, 0],
+          [64, 10, 2, 0],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [45, 6],
+          [43, 9],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [55, 60, 64],
+        lead: [
+          [65, 0, 6, -0.3],
+          [69, 6, 6, -0.4],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+        ],
+        guitar: [48, 52, 55, 60],
+        choir: [52, 55, 60],
+        lead: [
+          [65, 0, 3, 0],
+          [60, 3, 1, 0],
+          [57, 4, 2, 0],
+          [60, 6, 3, -0.3],
+          [58, 9, 1, 0],
+          [55, 10, 2, 0],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 6],
+          [48, 9],
+        ],
+        guitar: [48, 52, 55, 57],
+        choir: [52, 55, 60],
+        lead: [[53, 0, 10, -0.4]],
+      },
     ],
   },
 ];
+
+const ELVIS_HALLOWEEN = [
+  {
+    style: "elvis",
+    stepSec: 0.2,
+    stepsPerBar: 12,
+    brush: [0, 3, 6, 9],
+    backbeat: [3, 9],
+    bars: [
+      {
+        bass: [
+          [45, 0],
+          [48, 3],
+          [52, 6],
+          [51, 9],
+        ],
+        guitar: [52, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [
+          [64, 0, 5, -0.6],
+          [63, 5, 1, 0],
+          [64, 6, 3, -0.4],
+          [60, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [48, 3],
+          [47, 6],
+          [45, 9],
+        ],
+        guitar: [52, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [
+          [57, 0, 6, -0.4],
+          [60, 6, 3, -0.5],
+          [64, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [50, 0],
+          [53, 3],
+          [57, 6],
+          [53, 9],
+        ],
+        guitar: [53, 57, 62, 65],
+        choir: [57, 62, 65],
+        lead: [
+          [65, 0, 5, -0.5],
+          [64, 5, 1, 0],
+          [62, 6, 3, 0],
+          [60, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [44, 9],
+        ],
+        guitar: [52, 56, 59, 62],
+        choir: [56, 59, 64],
+        lead: [
+          [64, 0, 4, -0.8],
+          [62, 4, 2, 0],
+          [59, 6, 6, -0.4],
+        ],
+      },
+      {
+        bass: [
+          [41, 0],
+          [45, 3],
+          [48, 6],
+          [47, 9],
+        ],
+        guitar: [53, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [
+          [69, 0, 5, -0.5],
+          [68, 5, 1, 0],
+          [64, 6, 3, 0],
+          [60, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [44, 9],
+        ],
+        guitar: [52, 56, 59, 62],
+        choir: [56, 59, 62],
+        lead: [
+          [62, 0, 4, -0.5],
+          [60, 4, 2, 0],
+          [59, 6, 3, 0],
+          [56, 9, 3, -0.4],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [48, 3],
+          [45, 6],
+          [40, 9],
+        ],
+        guitar: [52, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [[57, 0, 9, -0.5]],
+      },
+    ],
+  },
+];
+
+const ELVIS_VALENTINE = [
+  {
+    style: "elvis",
+    stepSec: 0.225,
+    stepsPerBar: 12,
+    brush: [0, 3, 6, 9],
+    backbeat: [3, 9],
+    bars: [
+      {
+        bass: [
+          [41, 0],
+          [45, 3],
+          [48, 6],
+          [45, 9],
+        ],
+        guitar: [53, 57, 60, 65],
+        choir: [57, 60, 65],
+        lead: [
+          [60, 0, 6, -0.4],
+          [65, 6, 4, -0.5],
+          [64, 10, 2, 0],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [48, 3],
+          [52, 6],
+          [48, 9],
+        ],
+        guitar: [52, 57, 60, 64],
+        choir: [57, 60, 64],
+        lead: [
+          [62, 0, 6, -0.3],
+          [60, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [46, 0],
+          [50, 3],
+          [53, 6],
+          [50, 9],
+        ],
+        guitar: [53, 58, 62, 65],
+        choir: [58, 62, 65],
+        lead: [
+          [62, 0, 4, -0.4],
+          [64, 4, 2, 0],
+          [65, 6, 3, -0.3],
+          [62, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [43, 3],
+          [46, 6],
+          [48, 9],
+        ],
+        guitar: [52, 55, 58, 64],
+        choir: [55, 58, 64],
+        lead: [
+          [60, 0, 8, -0.4],
+          [60, 9, 3, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [43, 0],
+          [46, 3],
+          [50, 6],
+          [48, 9],
+        ],
+        guitar: [53, 58, 62, 67],
+        choir: [58, 62, 65],
+        lead: [
+          [67, 0, 5, -0.5],
+          [65, 5, 1, 0],
+          [64, 6, 3, 0],
+          [62, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [41, 0],
+          [48, 6],
+          [41, 9],
+        ],
+        guitar: [53, 57, 60, 62],
+        choir: [57, 60, 65],
+        lead: [[65, 0, 9, -0.4]],
+      },
+    ],
+  },
+];
+
+const ELVIS_SUMMER = [
+  {
+    style: "elvis",
+    stepSec: 0.19,
+    stepsPerBar: 12,
+    brush: [0, 3, 6, 9],
+    backbeat: [3, 9],
+    bars: [
+      {
+        bass: [
+          [43, 0],
+          [47, 3],
+          [50, 6],
+          [52, 9],
+        ],
+        guitar: [55, 59, 62, 67],
+        choir: [59, 62, 67],
+        lead: [
+          [67, 0, 4, -0.5],
+          [64, 4, 2, 0],
+          [62, 6, 3, -0.3],
+          [59, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [48, 0],
+          [52, 3],
+          [55, 6],
+          [52, 9],
+        ],
+        guitar: [55, 60, 64, 67],
+        choir: [60, 64, 67],
+        lead: [
+          [64, 0, 5, -0.4],
+          [62, 5, 1, 0],
+          [60, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [43, 0],
+          [47, 3],
+          [50, 6],
+          [47, 9],
+        ],
+        guitar: [55, 59, 62, 67],
+        choir: [59, 62, 67],
+        lead: [
+          [62, 0, 4, -0.4],
+          [64, 4, 2, 0],
+          [67, 6, 6, -0.4],
+        ],
+      },
+      {
+        bass: [
+          [50, 0],
+          [45, 3],
+          [48, 6],
+          [50, 9],
+        ],
+        guitar: [54, 57, 60, 66],
+        choir: [57, 60, 66],
+        lead: [
+          [66, 0, 5, -0.5],
+          [64, 5, 1, 0],
+          [62, 6, 6, -0.3],
+        ],
+      },
+      {
+        bass: [
+          [43, 0],
+          [50, 6],
+          [43, 9],
+        ],
+        guitar: [55, 59, 62, 64],
+        choir: [59, 62, 67],
+        lead: [[67, 0, 9, -0.5]],
+      },
+    ],
+  },
+];
+
+// --- 2. HOT FIRE ROCKABILLY BOOGIE (inside the firebox!) ---
+const HOT_ROCKABILLY = [
+  {
+    style: "fire",
+    stepSec: 0.135,
+    stepsPerBar: 12,
+    brush: [0, 2, 3, 5, 6, 8, 9, 11],
+    backbeat: [3, 9],
+    bars: [
+      // Driving 12-bar E rockabilly boogie ("Burning Love / Great Balls of Fire" energy)
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [49, 9],
+        ],
+        guitar: [52, 56, 59, 64],
+        lead: [
+          [64, 0, 2, -1],
+          [67, 2, 1, 0],
+          [68, 3, 3, -0.5],
+          [64, 6, 2, 0],
+          [67, 8, 1, 0],
+          [68, 9, 3, -0.5],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [50, 9],
+        ],
+        guitar: [52, 56, 62, 64],
+        lead: [
+          [71, 0, 3, -0.5],
+          [68, 3, 3, 0],
+          [67, 6, 2, -0.5],
+          [64, 8, 4, 0],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [49, 3],
+          [52, 6],
+          [54, 9],
+        ],
+        guitar: [52, 57, 61, 64],
+        lead: [
+          [69, 0, 2, -1],
+          [72, 2, 1, 0],
+          [73, 3, 3, -0.5],
+          [69, 6, 3, 0],
+          [64, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [49, 3],
+          [52, 6],
+          [49, 9],
+        ],
+        guitar: [52, 57, 61, 64],
+        lead: [
+          [72, 0, 3, -0.5],
+          [69, 3, 3, 0],
+          [67, 6, 2, 0],
+          [64, 8, 4, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [44, 3],
+          [47, 6],
+          [49, 9],
+        ],
+        guitar: [52, 56, 59, 64],
+        lead: [
+          [68, 0, 3, -1],
+          [64, 3, 3, 0],
+          [62, 6, 2, 0],
+          [64, 8, 4, -0.5],
+        ],
+      },
+      {
+        bass: [
+          [47, 0],
+          [51, 3],
+          [54, 6],
+          [51, 9],
+        ],
+        guitar: [51, 57, 59, 63],
+        lead: [
+          [71, 0, 3, -0.5],
+          [70, 3, 3, 0],
+          [69, 6, 3, 0],
+          [67, 9, 3, -0.5],
+        ],
+      },
+      {
+        bass: [
+          [45, 0],
+          [49, 3],
+          [52, 6],
+          [49, 9],
+        ],
+        guitar: [52, 57, 61, 64],
+        lead: [
+          [69, 0, 3, -0.5],
+          [67, 3, 2, 0],
+          [64, 5, 4, 0],
+          [62, 9, 3, 0],
+        ],
+      },
+      {
+        bass: [
+          [40, 0],
+          [47, 3],
+          [45, 6],
+          [47, 9],
+        ],
+        guitar: [52, 56, 59, 63],
+        lead: [
+          [64, 0, 4, -0.5],
+          [67, 4, 2, 0],
+          [68, 6, 2, -0.5],
+          [71, 8, 4, 0],
+        ],
+      },
+    ],
+  },
+];
+
+// --- 3. WINDOW-SIDE CHAMBER CLASSICAL (near the winter/seasonal window!) ---
+const CLASSICAL_BY_HOLIDAY = {
+  dec: [
+    // Crystalline winter chamber baroque waltz (D minor -> A7 -> Dm -> C -> F -> A7 -> Dm)
+    {
+      style: "classical",
+      stepSec: 0.24,
+      stepsPerBar: 9,
+      bars: [
+        {
+          bass: [[50, 0]],
+          guitar: [57, 62, 65, 69],
+          choir: [57, 62, 65],
+          lead: [
+            [69, 0, 3, 0],
+            [72, 3, 3, 0],
+            [70, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[45, 0]],
+          guitar: [57, 61, 64, 69],
+          choir: [57, 61, 64],
+          lead: [
+            [69, 0, 4, 0],
+            [67, 4, 2, 0],
+            [64, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[46, 0]],
+          guitar: [58, 62, 65, 70],
+          choir: [58, 62, 65],
+          lead: [
+            [65, 0, 3, 0],
+            [67, 3, 3, 0],
+            [69, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[45, 0]],
+          guitar: [55, 61, 64, 67],
+          choir: [55, 61, 64],
+          lead: [
+            [67, 0, 3, 0],
+            [65, 3, 2, 0],
+            [64, 5, 4, 0],
+          ],
+        },
+        {
+          bass: [[50, 0]],
+          guitar: [57, 62, 65, 69],
+          choir: [57, 62, 65],
+          lead: [
+            [74, 0, 3, 0],
+            [72, 3, 3, 0],
+            [70, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[48, 0]],
+          guitar: [55, 60, 64, 67],
+          choir: [55, 60, 64],
+          lead: [
+            [69, 0, 3, 0],
+            [67, 3, 3, 0],
+            [65, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[45, 0]],
+          guitar: [57, 61, 64, 67],
+          choir: [57, 61, 64],
+          lead: [
+            [64, 0, 4, 0],
+            [65, 4, 2, 0],
+            [61, 6, 3, 0],
+          ],
+        },
+        { bass: [[50, 0]], guitar: [57, 62, 65, 69], choir: [57, 62, 65], lead: [[62, 0, 8, 0]] },
+      ],
+    },
+  ],
+  oct: [
+    // Gothic autumnal strings & cello minor waltz (A minor)
+    {
+      style: "classical",
+      stepSec: 0.25,
+      stepsPerBar: 9,
+      bars: [
+        {
+          bass: [[45, 0]],
+          guitar: [52, 57, 60, 64],
+          choir: [57, 60, 64],
+          lead: [
+            [64, 0, 3, 0],
+            [69, 3, 3, 0],
+            [68, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[40, 0]],
+          guitar: [52, 56, 59, 64],
+          choir: [56, 59, 64],
+          lead: [
+            [64, 0, 6, 0],
+            [59, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[41, 0]],
+          guitar: [53, 57, 60, 65],
+          choir: [57, 60, 65],
+          lead: [
+            [65, 0, 3, 0],
+            [64, 3, 3, 0],
+            [60, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[40, 0]],
+          guitar: [52, 56, 59, 62],
+          choir: [56, 59, 62],
+          lead: [
+            [59, 0, 6, 0],
+            [56, 6, 3, 0],
+          ],
+        },
+        { bass: [[45, 0]], guitar: [52, 57, 60, 64], choir: [57, 60, 64], lead: [[57, 0, 8, 0]] },
+      ],
+    },
+  ],
+  feb: [
+    // Moonlit Romantic Harp & Strings Nocturne (F major)
+    {
+      style: "classical",
+      stepSec: 0.26,
+      stepsPerBar: 9,
+      bars: [
+        {
+          bass: [[41, 0]],
+          guitar: [53, 57, 60, 65],
+          choir: [57, 60, 65],
+          lead: [
+            [69, 0, 4, 0],
+            [67, 4, 2, 0],
+            [65, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[45, 0]],
+          guitar: [52, 57, 60, 64],
+          choir: [57, 60, 64],
+          lead: [
+            [64, 0, 6, 0],
+            [62, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[46, 0]],
+          guitar: [53, 58, 62, 65],
+          choir: [58, 62, 65],
+          lead: [
+            [62, 0, 3, 0],
+            [65, 3, 3, 0],
+            [67, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[48, 0]],
+          guitar: [55, 60, 64, 67],
+          choir: [55, 60, 64],
+          lead: [
+            [64, 0, 6, 0],
+            [60, 6, 3, 0],
+          ],
+        },
+        { bass: [[41, 0]], guitar: [53, 57, 60, 65], choir: [57, 60, 65], lead: [[65, 0, 8, 0]] },
+      ],
+    },
+  ],
+  jul: [
+    // Summer Night Pastoral Serenade (G major)
+    {
+      style: "classical",
+      stepSec: 0.24,
+      stepsPerBar: 9,
+      bars: [
+        {
+          bass: [[43, 0]],
+          guitar: [55, 59, 62, 67],
+          choir: [59, 62, 67],
+          lead: [
+            [71, 0, 3, 0],
+            [69, 3, 3, 0],
+            [67, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[48, 0]],
+          guitar: [55, 60, 64, 67],
+          choir: [60, 64, 67],
+          lead: [
+            [64, 0, 6, 0],
+            [67, 6, 3, 0],
+          ],
+        },
+        {
+          bass: [[50, 0]],
+          guitar: [57, 62, 66, 69],
+          choir: [57, 62, 66],
+          lead: [
+            [69, 0, 4, 0],
+            [67, 4, 2, 0],
+            [66, 6, 3, 0],
+          ],
+        },
+        { bass: [[43, 0]], guitar: [55, 59, 62, 67], choir: [59, 62, 67], lead: [[67, 0, 8, 0]] },
+      ],
+    },
+  ],
+};
+
+// --- 4. LEFT CORNER BY THE TREE / DECOR (cozy music-box & harp carol) ---
+const LULLABY_BY_HOLIDAY = {
+  dec: [
+    // Greensleeves / What Child Is This on warm celesta music-box
+    {
+      style: "lullaby",
+      stepSec: 0.24,
+      stepsPerBar: 6,
+      bars: [
+        {
+          guitar: [50, 57, 62],
+          lead: [
+            [62, 0, 1, 0],
+            [65, 1, 2, 0],
+            [67, 3, 1, 0],
+            [69, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [48, 55, 60],
+          lead: [
+            [71, 0, 1, 0],
+            [69, 1, 1, 0],
+            [67, 2, 2, 0],
+            [64, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [50, 57, 62],
+          lead: [
+            [60, 0, 2, 0],
+            [62, 2, 1, 0],
+            [64, 3, 1, 0],
+            [65, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [45, 52, 57],
+          lead: [
+            [62, 0, 2, 0],
+            [61, 2, 2, 0],
+            [62, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [48, 55, 60],
+          lead: [
+            [72, 0, 3, 0],
+            [72, 3, 1, 0],
+            [71, 4, 1, 0],
+            [69, 5, 1, 0],
+          ],
+        },
+        {
+          guitar: [48, 55, 60],
+          lead: [
+            [67, 0, 2, 0],
+            [64, 2, 2, 0],
+            [60, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [45, 52, 57],
+          lead: [
+            [65, 0, 2, 0],
+            [64, 2, 1, 0],
+            [62, 3, 1, 0],
+            [61, 4, 2, 0],
+          ],
+        },
+        { guitar: [50, 57, 62], lead: [[62, 0, 6, 0]] },
+      ],
+    },
+  ],
+  oct: [
+    {
+      style: "lullaby",
+      stepSec: 0.25,
+      stepsPerBar: 6,
+      bars: [
+        {
+          guitar: [57, 60, 64],
+          lead: [
+            [69, 0, 2, 0],
+            [64, 2, 2, 0],
+            [69, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [53, 57, 60],
+          lead: [
+            [72, 0, 2, 0],
+            [71, 2, 2, 0],
+            [69, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [52, 56, 59],
+          lead: [
+            [68, 0, 3, 0],
+            [64, 3, 3, 0],
+          ],
+        },
+        { guitar: [57, 60, 64], lead: [[69, 0, 6, 0]] },
+      ],
+    },
+  ],
+  feb: [
+    {
+      style: "lullaby",
+      stepSec: 0.26,
+      stepsPerBar: 6,
+      bars: [
+        {
+          guitar: [53, 57, 60],
+          lead: [
+            [65, 0, 2, 0],
+            [69, 2, 2, 0],
+            [72, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [58, 62, 65],
+          lead: [
+            [74, 0, 3, 0],
+            [72, 3, 3, 0],
+          ],
+        },
+        {
+          guitar: [55, 60, 64],
+          lead: [
+            [70, 0, 2, 0],
+            [69, 2, 2, 0],
+            [67, 4, 2, 0],
+          ],
+        },
+        { guitar: [53, 57, 60], lead: [[65, 0, 6, 0]] },
+      ],
+    },
+  ],
+  jul: [
+    {
+      style: "lullaby",
+      stepSec: 0.24,
+      stepsPerBar: 6,
+      bars: [
+        {
+          guitar: [55, 59, 62],
+          lead: [
+            [67, 0, 2, 0],
+            [71, 2, 2, 0],
+            [74, 4, 2, 0],
+          ],
+        },
+        {
+          guitar: [60, 64, 67],
+          lead: [
+            [76, 0, 3, 0],
+            [74, 3, 3, 0],
+          ],
+        },
+        {
+          guitar: [57, 62, 66],
+          lead: [
+            [72, 0, 2, 0],
+            [71, 2, 2, 0],
+            [69, 4, 2, 0],
+          ],
+        },
+        { guitar: [55, 59, 62], lead: [[67, 0, 6, 0]] },
+      ],
+    },
+  ],
+};
+
+function getSuite(zone, holiday) {
+  if (zone === "fire") return HOT_ROCKABILLY;
+  if (zone === "classical") return CLASSICAL_BY_HOLIDAY[holiday] || CLASSICAL_BY_HOLIDAY.dec;
+  if (zone === "lullaby") return LULLABY_BY_HOLIDAY[holiday] || LULLABY_BY_HOLIDAY.dec;
+  if (holiday === "oct") return ELVIS_HALLOWEEN;
+  if (holiday === "feb") return ELVIS_VALENTINE;
+  if (holiday === "jul") return ELVIS_SUMMER;
+  return ELVIS_CHRISTMAS;
+}
+
+function makeTubeCurve(drive = 1.45) {
+  const n = 256;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.tanh(x * drive);
+  }
+  return curve;
+}
 
 export function createHearthSound() {
   let ctx,
@@ -214,102 +1245,401 @@ export function createHearthSound() {
     roar,
     musicBus,
     musicGain,
+    musicPanner,
     nextCrackle = 0,
     musicOn = true,
+    radioPan = 0,
+    radioZone = "elvis",
+    radioHoliday = "dec",
     pieceIndex = 0,
-    noteIndex = 0,
-    nextNoteTime = 0;
+    barIndex = 0,
+    stepInBar = 0,
+    nextStepTime = 0,
+    lastBeatAt = 0,
+    beatStrength = 0;
   const last = new Map();
 
   function setupMusicBus() {
     musicGain = ctx.createGain();
-    musicGain.gain.value = musicOn ? 0.17 : 0;
+    musicGain.gain.value = musicOn ? 0.21 : 0;
+
     musicBus = ctx.createBiquadFilter();
     musicBus.type = "lowpass";
-    musicBus.frequency.value = 2100;
-    musicBus.Q.value = 0.5;
-    musicBus.connect(musicGain).connect(mix);
+    musicBus.frequency.value = 2800;
+    musicBus.Q.value = 0.6;
 
-    // Subtle warm room echo for the music box.
+    let dryOut = musicBus;
+    if (typeof ctx.createWaveShaper === "function") {
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeTubeCurve(1.45);
+      musicBus.connect(shaper);
+      dryOut = shaper;
+    }
+
+    // Spatial L/R stereo panner tracks where the vintage radio sits in the room!
+    let finalOut = mix;
+    if (typeof ctx.createStereoPanner === "function") {
+      musicPanner = ctx.createStereoPanner();
+      musicPanner.pan.value = radioPan;
+      musicPanner.connect(mix);
+      finalOut = musicPanner;
+    }
+    dryOut.connect(musicGain).connect(finalOut);
+
+    // Classic 1950s Sun/RCA slapback tape echo (~118ms) + warm studio room bloom (~285ms).
     if (typeof ctx.createDelay === "function") {
-      const delay = ctx.createDelay(0.5);
-      delay.delayTime.value = 0.24;
-      const echoFilter = ctx.createBiquadFilter();
-      echoFilter.type = "lowpass";
-      echoFilter.frequency.value = 1250;
-      const feedback = ctx.createGain();
-      feedback.gain.value = 0.22;
-      const wet = ctx.createGain();
-      wet.gain.value = 0.24;
-      musicBus.connect(delay);
-      delay.connect(echoFilter);
-      echoFilter.connect(feedback);
-      feedback.connect(delay);
-      echoFilter.connect(wet);
-      wet.connect(musicGain);
+      const slap = ctx.createDelay(0.5);
+      slap.delayTime.value = 0.118;
+      const slapFilter = ctx.createBiquadFilter();
+      slapFilter.type = "lowpass";
+      slapFilter.frequency.value = 1450;
+      const slapFeedback = ctx.createGain();
+      slapFeedback.gain.value = 0.15;
+      const slapWet = ctx.createGain();
+      slapWet.gain.value = 0.26;
+      dryOut.connect(slap);
+      slap.connect(slapFilter);
+      slapFilter.connect(slapFeedback);
+      slapFeedback.connect(slap);
+      slapFilter.connect(slapWet);
+      slapWet.connect(musicGain);
+
+      const room = ctx.createDelay(0.6);
+      room.delayTime.value = 0.285;
+      const roomFilter = ctx.createBiquadFilter();
+      roomFilter.type = "lowpass";
+      roomFilter.frequency.value = 950;
+      const roomFeedback = ctx.createGain();
+      roomFeedback.gain.value = 0.18;
+      const roomWet = ctx.createGain();
+      roomWet.gain.value = 0.19;
+      dryOut.connect(room);
+      room.connect(roomFilter);
+      roomFilter.connect(roomFeedback);
+      roomFeedback.connect(room);
+      roomFilter.connect(roomWet);
+      roomWet.connect(musicGain);
     }
   }
 
-  function scheduleVoice(midi, startTime, duration, level, harmonic) {
+  function scheduleCrooner(midi, startTime, duration, level, scoopSemi = -0.35, hot = false) {
+    if (!musicBus || !ctx) return;
+    const targetHz = MIDI_TO_HZ(midi);
+    const startHz = MIDI_TO_HZ(midi + scoopSemi);
+    const scoopEnd = startTime + Math.min(hot ? 0.045 : 0.085, duration * 0.22);
+    const release = Math.min(0.32, Math.max(0.12, duration * 0.28));
+    const endTime = startTime + duration + release;
+
+    const main = ctx.createOscillator();
+    const chest = ctx.createOscillator();
+    const formant = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+
+    main.type = hot ? "sawtooth" : "triangle";
+    chest.type = "sawtooth";
+    main.frequency.setValueAtTime(startHz, startTime);
+    main.frequency.exponentialRampToValueAtTime(targetHz, scoopEnd);
+    chest.frequency.setValueAtTime(startHz * 0.5, startTime);
+    chest.frequency.exponentialRampToValueAtTime(targetHz * 0.5, scoopEnd);
+
+    formant.type = "lowpass";
+    formant.frequency.setValueAtTime(hot ? 1750 : 1180, startTime);
+    formant.frequency.linearRampToValueAtTime(hot ? 2200 : 1480, startTime + Math.min(0.22, duration * 0.4));
+    formant.frequency.linearRampToValueAtTime(hot ? 1100 : 920, endTime);
+    formant.Q.value = hot ? 2.1 : 1.6;
+
+    const chestGain = ctx.createGain();
+    chestGain.gain.value = hot ? 0.28 : 0.22;
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + (hot ? 0.018 : 0.045));
+    env.gain.setValueAtTime(level * 0.88, startTime + Math.max(0.04, duration * 0.82));
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+
+    let vib = null;
+    let vibGain = null;
+    if (duration >= 0.32) {
+      vib = ctx.createOscillator();
+      vibGain = ctx.createGain();
+      vib.type = "sine";
+      vib.frequency.value = hot ? 6.1 : 5.2;
+      const depthHz = targetHz * (hot ? 0.01 : 0.0085);
+      vibGain.gain.setValueAtTime(0.00001, startTime);
+      vibGain.gain.setValueAtTime(0.00001, startTime + 0.13);
+      vibGain.gain.linearRampToValueAtTime(depthHz, startTime + Math.min(duration * 0.7, 0.32));
+      vib.connect(vibGain);
+      vibGain.connect(main.frequency);
+      vib.start(startTime);
+      vib.stop(endTime + 0.02);
+    }
+
+    main.connect(formant);
+    chest.connect(chestGain).connect(formant);
+    formant.connect(env).connect(musicBus);
+
+    main.onended = () => {
+      main.disconnect();
+      chest.disconnect();
+      chestGain.disconnect();
+      formant.disconnect();
+      env.disconnect();
+      if (vib) vib.disconnect();
+      if (vibGain) vibGain.disconnect();
+    };
+    main.start(startTime);
+    chest.start(startTime);
+    main.stop(endTime + 0.02);
+    chest.stop(endTime + 0.02);
+  }
+
+  function scheduleStringLead(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
     const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
     const env = ctx.createGain();
+    const endTime = startTime + duration + 0.35;
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(hz, startTime);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1350, startTime);
+    lp.frequency.linearRampToValueAtTime(1750, startTime + duration * 0.45);
+    lp.frequency.linearRampToValueAtTime(980, endTime);
+    lp.Q.value = 1.2;
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + Math.min(0.14, duration * 0.32));
+    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.82);
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+
+    osc.connect(lp).connect(env).connect(musicBus);
+    osc.onended = () => {
+      osc.disconnect();
+      lp.disconnect();
+      env.disconnect();
+    };
+    osc.start(startTime);
+    osc.stop(endTime + 0.02);
+  }
+
+  function scheduleBell(midi, startTime, duration, level) {
+    if (!musicBus || !ctx) return;
+    const hz = MIDI_TO_HZ(midi);
+    const osc = ctx.createOscillator();
+    const over = ctx.createOscillator();
+    const overGain = ctx.createGain();
+    const env = ctx.createGain();
+    const release = Math.min(2.1, Math.max(0.5, duration * 1.6));
+
     osc.type = "sine";
     osc.frequency.setValueAtTime(hz, startTime);
+    over.type = "triangle";
+    over.frequency.setValueAtTime(hz * 2, startTime);
+    overGain.gain.setValueAtTime(0.00001, startTime);
+    overGain.gain.linearRampToValueAtTime(level * 0.22, startTime + 0.008);
+    overGain.gain.exponentialRampToValueAtTime(0.00001, startTime + Math.min(0.4, release * 0.45));
 
-    const release = Math.min(2.6, Math.max(0.45, duration * 1.45));
-    const peak = Math.max(0.0001, level);
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(peak, startTime + 0.014);
-    env.gain.exponentialRampToValueAtTime(peak * 0.35, startTime + Math.min(duration * 0.65, 0.32));
+    env.gain.linearRampToValueAtTime(level, startTime + 0.012);
+    env.gain.exponentialRampToValueAtTime(level * 0.35, startTime + 0.22);
     env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
 
     osc.connect(env).connect(musicBus);
-    let overtone = null;
-    let overGain = null;
-    if (harmonic > 0) {
-      overtone = ctx.createOscillator();
-      overGain = ctx.createGain();
-      overtone.type = "triangle";
-      overtone.frequency.setValueAtTime(hz * 2, startTime);
-      overGain.gain.setValueAtTime(0.00001, startTime);
-      overGain.gain.linearRampToValueAtTime(peak * harmonic, startTime + 0.008);
-      overGain.gain.exponentialRampToValueAtTime(0.00001, startTime + Math.min(0.45, release * 0.45));
-      overtone.connect(overGain).connect(musicBus);
-      overtone.start(startTime);
-      overtone.stop(startTime + Math.min(0.5, release * 0.5) + 0.02);
-    }
+    over.connect(overGain).connect(musicBus);
     osc.onended = () => {
       osc.disconnect();
+      over.disconnect();
+      overGain.disconnect();
       env.disconnect();
-      if (overtone) overtone.disconnect();
-      if (overGain) overGain.disconnect();
     };
     osc.start(startTime);
-    osc.stop(startTime + release + 0.03);
+    over.start(startTime);
+    osc.stop(startTime + release + 0.02);
+    over.stop(startTime + Math.min(0.45, release * 0.5) + 0.02);
+  }
+
+  function scheduleGuitar(midi, startTime, duration, level, twang = false) {
+    if (!musicBus || !ctx) return;
+    const hz = MIDI_TO_HZ(midi);
+    const osc = ctx.createOscillator();
+    const body = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    const release = Math.min(1.1, Math.max(0.28, duration * 1.35));
+
+    osc.type = twang ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(hz, startTime);
+    body.type = "lowpass";
+    body.frequency.setValueAtTime(twang ? 2600 : 1950, startTime);
+    body.frequency.exponentialRampToValueAtTime(twang ? 980 : 760, startTime + release);
+    body.Q.value = twang ? 1.8 : 1.1;
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.008);
+    env.gain.exponentialRampToValueAtTime(level * 0.34, startTime + 0.13);
+    env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
+
+    osc.connect(body).connect(env).connect(musicBus);
+    osc.onended = () => {
+      osc.disconnect();
+      body.disconnect();
+      env.disconnect();
+    };
+    osc.start(startTime);
+    osc.stop(startTime + release + 0.02);
+  }
+
+  function scheduleBass(midi, startTime, duration, level, slap = false) {
+    if (!musicBus || !ctx) return;
+    const hz = MIDI_TO_HZ(midi);
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    const release = Math.min(0.85, Math.max(0.26, duration));
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(hz * (slap ? 1.04 : 1.015), startTime);
+    osc.frequency.exponentialRampToValueAtTime(hz, startTime + 0.024);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(slap ? 620 : 420, startTime);
+    lp.frequency.exponentialRampToValueAtTime(190, startTime + release);
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.01);
+    env.gain.exponentialRampToValueAtTime(level * 0.45, startTime + 0.11);
+    env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
+
+    osc.connect(lp).connect(env).connect(musicBus);
+    osc.onended = () => {
+      osc.disconnect();
+      lp.disconnect();
+      env.disconnect();
+    };
+    osc.start(startTime);
+    osc.stop(startTime + release + 0.02);
+  }
+
+  function schedulePad(chord, startTime, duration, level, strings = false) {
+    if (!musicBus || !ctx || !chord || !chord.length) return;
+    const endTime = startTime + duration + 0.28;
+    for (let i = 0; i < chord.length; i++) {
+      const hz = MIDI_TO_HZ(chord[i]);
+      const osc = ctx.createOscillator();
+      const vowel = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+      osc.type = strings ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(hz * (1 + (i - 1) * 0.0024), startTime);
+      vowel.type = "lowpass";
+      vowel.frequency.value = strings ? 1150 : 860;
+      const voiceLevel = level / chord.length;
+      env.gain.setValueAtTime(0.00001, startTime);
+      env.gain.linearRampToValueAtTime(voiceLevel, startTime + Math.min(0.28, duration * 0.25));
+      env.gain.setValueAtTime(voiceLevel * 0.85, startTime + duration * 0.78);
+      env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+      osc.connect(vowel).connect(env).connect(musicBus);
+      osc.onended = () => {
+        osc.disconnect();
+        vowel.disconnect();
+        env.disconnect();
+      };
+      osc.start(startTime);
+      osc.stop(endTime + 0.02);
+    }
+  }
+
+  function scheduleBrush(startTime, backbeat, hot = false) {
+    if (!musicBus || !ctx || !noise) return;
+    const src = ctx.createBufferSource();
+    const bp = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    const dur = backbeat ? (hot ? 0.11 : 0.14) : 0.06;
+    src.buffer = noise;
+    bp.type = "bandpass";
+    bp.frequency.value = backbeat ? (hot ? 1850 : 1550) : 2850;
+    bp.Q.value = backbeat ? 0.9 : 1.5;
+    const peak = backbeat ? (hot ? 0.095 : 0.055) : hot ? 0.036 : 0.022;
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(peak, startTime + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.00001, startTime + dur);
+    src.connect(bp).connect(env).connect(musicBus);
+    src.onended = () => {
+      src.disconnect();
+      bp.disconnect();
+      env.disconnect();
+    };
+    src.start(startTime, Math.random());
+    src.stop(startTime + dur + 0.02);
   }
 
   function stepMusic() {
     if (!ctx || !musicBus || ctx.state !== "running" || !musicOn) return;
     const now = ctx.currentTime;
-    if (nextNoteTime < now - 0.1 || nextNoteTime === 0) nextNoteTime = now + 0.06;
-    while (nextNoteTime < now + 0.18) {
-      const piece = HOLIDAY_SUITE[pieceIndex];
-      const [midi, beats, chord] = piece.notes[noteIndex];
-      const dur = beats * piece.beatSec;
-      if (midi !== null) scheduleVoice(midi, nextNoteTime, dur, 0.28, 0.18);
-      if (chord) {
-        const chordDur = Math.max(dur, piece.beatSec * 2.5);
-        for (let i = 0; i < chord.length; i++) {
-          scheduleVoice(chord[i], nextNoteTime + i * 0.028, chordDur, 0.095, 0.04);
+    if (nextStepTime < now - 0.1 || nextStepTime === 0) nextStepTime = now + 0.05;
+    while (nextStepTime < now + 0.18) {
+      const suite = getSuite(radioZone, radioHoliday);
+      if (pieceIndex >= suite.length) pieceIndex = 0;
+      const piece = suite[pieceIndex];
+      if (barIndex >= piece.bars.length) barIndex = 0;
+      const bar = piece.bars[barIndex];
+      const stepSec = piece.stepSec;
+      const t = nextStepTime;
+      const hot = piece.style === "fire";
+      const classical = piece.style === "classical";
+      const lullaby = piece.style === "lullaby";
+
+      // Record visual beat energy so the vintage radio visibly shakes in time with the groove!
+      if (stepInBar % 3 === 0 || (hot && stepInBar % 2 === 0)) {
+        lastBeatAt = t;
+        beatStrength = hot ? 1 : stepInBar === 0 ? 0.85 : 0.62;
+      }
+
+      if (bar.guitar && bar.guitar.length) {
+        const pattern = [0, 1, 2, 3, 2, 1];
+        const idx = pattern[stepInBar % pattern.length] % bar.guitar.length;
+        const accent = stepInBar % 3 === 0 ? (hot ? 0.14 : 0.115) : hot ? 0.1 : 0.08;
+        if (lullaby) {
+          if (stepInBar === 0) {
+            for (let k = 0; k < bar.guitar.length; k++) scheduleBell(bar.guitar[k], t + k * 0.03, stepSec * 4.5, 0.09);
+          }
+        } else {
+          scheduleGuitar(bar.guitar[idx], t, stepSec * (classical ? 2.8 : 2.1), classical ? accent * 0.75 : accent, hot);
         }
       }
-      nextNoteTime += dur;
-      noteIndex++;
-      if (noteIndex >= piece.notes.length) {
-        noteIndex = 0;
-        pieceIndex = (pieceIndex + 1) % HOLIDAY_SUITE.length;
+
+      if (bar.bass) {
+        for (const [bMidi, bStep] of bar.bass) {
+          if (bStep === stepInBar) scheduleBass(bMidi, t, stepSec * (classical ? 6.5 : 3.0), hot ? 0.28 : 0.22, hot);
+        }
+      }
+
+      if (stepInBar === 0 && bar.choir) {
+        schedulePad(bar.choir, t + 0.02, stepSec * (piece.stepsPerBar - 0.8), classical ? 0.16 : 0.13, classical);
+      }
+
+      if (piece.backbeat && piece.backbeat.includes(stepInBar)) {
+        scheduleBrush(t, true, hot);
+      } else if (piece.brush && piece.brush.includes(stepInBar)) {
+        scheduleBrush(t, false, hot);
+      }
+
+      if (bar.lead) {
+        for (const [lMidi, lStep, lLen, lScoop = -0.35] of bar.lead) {
+          if (lStep === stepInBar) {
+            if (classical) scheduleStringLead(lMidi, t, lLen * stepSec, 0.22);
+            else if (lullaby) scheduleBell(lMidi, t, lLen * stepSec, 0.26);
+            else scheduleCrooner(lMidi, t, lLen * stepSec, hot ? 0.24 : 0.26, lScoop, hot);
+          }
+        }
+      }
+
+      nextStepTime += stepSec;
+      stepInBar++;
+      if (stepInBar >= piece.stepsPerBar) {
+        stepInBar = 0;
+        barIndex++;
+        if (barIndex >= piece.bars.length) {
+          barIndex = 0;
+          pieceIndex = (pieceIndex + 1) % suite.length;
+        }
       }
     }
   }
@@ -371,7 +1701,7 @@ export function createHearthSound() {
   function play(type) {
     if (!mix || ctx.state !== "running") return;
     const t = ctx.currentTime;
-    if (t - (last.get(type) ?? -Infinity) < (type === "hiss" ? 0.55 : 0.18)) return;
+    if (t - (last.get(type) ?? -Infinity) < (type === "hiss" ? 0.55 : 0.14)) return;
     last.set(type, t);
     switch (type) {
       case "impact":
@@ -409,19 +1739,65 @@ export function createHearthSound() {
       case "pour":
         pulse(1450, 0.35, 0.1, 0, false, 0.035);
         break;
+      case "tune":
+        // Authentic vintage AM dial tuning static burst when the radio moves into a new zone.
+        pulse(1900, 0.09, 0.12, 0, false, 0.01);
+        pulse(3400, 0.07, 0.07, 0.04, false, 0.01);
+        break;
+      case "page":
+        // Crisp paper wall-calendar page flip.
+        pulse(2400, 0.08, 0.11, 0, false, 0.008);
+        break;
     }
   }
 
   function setMusicEnabled(enabled) {
     musicOn = Boolean(enabled);
     if (musicGain && ctx) {
-      musicGain.gain.setTargetAtTime(musicOn ? 0.17 : 0, ctx.currentTime, 0.12);
+      musicGain.gain.setTargetAtTime(musicOn ? 0.21 : 0, ctx.currentTime, 0.1);
       if (musicOn && ctx.state === "running") {
-        nextNoteTime = Math.max(nextNoteTime, ctx.currentTime + 0.05);
+        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.04);
         stepMusic();
       }
     }
     return musicOn;
+  }
+
+  function setRadioState({ pan, zone, holiday } = {}) {
+    if (typeof pan === "number" && Number.isFinite(pan)) {
+      radioPan = Math.max(-0.95, Math.min(0.95, pan));
+      if (musicPanner && ctx) {
+        musicPanner.pan.setTargetAtTime(radioPan, ctx.currentTime, 0.05);
+      }
+    }
+    let changed = false;
+    if (zone && STATION_LABELS[zone] && zone !== radioZone) {
+      radioZone = zone;
+      changed = true;
+    }
+    if (holiday && STATION_LABELS.elvis[holiday] && holiday !== radioHoliday) {
+      radioHoliday = holiday;
+      changed = true;
+    }
+    if (changed) {
+      pieceIndex = 0;
+      barIndex = 0;
+      stepInBar = 0;
+      if (ctx && ctx.state === "running") {
+        nextStepTime = ctx.currentTime + 0.09;
+        if (musicOn) play("tune");
+      }
+    }
+    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas";
+  }
+
+  function musicPulse() {
+    if (!musicOn) return 0;
+    if (ctx && ctx.state === "running") {
+      const elapsed = Math.max(0, ctx.currentTime - lastBeatAt);
+      return Math.max(0, beatStrength * Math.exp(-elapsed * 8.5));
+    }
+    return 0;
   }
 
   return {
@@ -432,6 +1808,9 @@ export function createHearthSound() {
     },
     musicEnabled: () => musicOn,
     setMusicEnabled,
+    setRadioState,
+    radioStationLabel: () => (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas",
+    musicPulse,
     isRunning: () => Boolean(ctx && ctx.state === "running"),
     tick(events, state) {
       if (!roar || ctx.state !== "running") return;

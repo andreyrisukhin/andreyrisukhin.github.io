@@ -707,6 +707,79 @@ async function runGroup(group, state = null) {
       const snowAfter = countWindowSnow(snowPage.lastFrame());
       assert.ok(snowAfter > snowBefore + 80, "falling snow sticks and accumulates on the window ledges and pines");
 
+      // Wall calendar cycles the 4 holidays (DEC -> OCT -> FEB -> JUL -> DEC) and retunes the radio.
+      const radioStates = [];
+      let radioMusicOn = true;
+      let radioRunning = true;
+      const roomPage = mount({
+        sound: {
+          wake: () => {
+            radioRunning = true;
+          },
+          pause: () => {
+            radioRunning = false;
+          },
+          tick() {},
+          play() {},
+          isRunning: () => radioRunning,
+          musicEnabled: () => radioMusicOn,
+          setMusicEnabled: (next) => (radioMusicOn = Boolean(next)),
+          musicPulse: () => (radioMusicOn && radioRunning ? 0.8 : 0),
+          radioStationLabel: () =>
+            radioStates.length ? `${radioStates[radioStates.length - 1].zone}:${radioStates[radioStates.length - 1].holiday}` : "elvis:dec",
+          setRadioState: (s) => {
+            radioStates.push({ ...s });
+            return `${s.zone}:${s.holiday}`;
+          },
+        },
+      });
+      assert.equal(radioStates[radioStates.length - 1].holiday, "dec", "room starts on DEC Christmas");
+      assert.equal(radioStates[radioStates.length - 1].zone, "elvis", "radio starts in the hearth Elvis zone");
+      assert.ok(radioStates[radioStates.length - 1].pan > 0.3, "radio starts right of center in stereo");
+      const frameDec = new Uint8ClampedArray(roomPage.lastFrame().data);
+      // Click the wall calendar at (82, 48).
+      roomPage.canvas.events.pointerdown(at(82, 48));
+      assert.equal(radioStates[radioStates.length - 1].holiday, "oct", "clicking calendar switches to OCT Halloween");
+      assert.match(roomPage.elements["hearth-status"].textContent, /OCT 31/);
+      const frameOct = new Uint8ClampedArray(roomPage.lastFrame().data);
+      let diffPixels = 0;
+      for (let i = 0; i < frameDec.length; i += 4) {
+        if (frameDec[i] !== frameOct[i] || frameDec[i + 1] !== frameOct[i + 1] || frameDec[i + 2] !== frameOct[i + 2]) diffPixels++;
+      }
+      assert.ok(diffPixels > 4000, "switching holidays transforms the room decor, rug, and window");
+      roomPage.canvas.events.pointerdown(at(82, 48));
+      assert.equal(radioStates[radioStates.length - 1].holiday, "feb", "second click switches to FEB Valentine's Day");
+      roomPage.canvas.events.pointerdown(at(82, 48));
+      assert.equal(radioStates[radioStates.length - 1].holiday, "jul", "third click switches to JUL 4th of July");
+      roomPage.canvas.events.keydown({ key: "h", preventDefault() {} });
+      assert.equal(radioStates[radioStates.length - 1].holiday, "dec", "pressing H cycles back to DEC Christmas");
+
+      // Vintage radio: clicking toggles audio; dragging and throwing changes stereo pan and music zone.
+      roomPage.canvas.events.pointermove(at(358, 290));
+      assert.equal(roomPage.canvas.style.cursor, "grab", "radio can be grabbed");
+      roomPage.canvas.events.pointerdown(at(358, 290));
+      roomPage.canvas.events.pointerup(at(358, 290));
+      assert.equal(radioMusicOn, false, "clicking the radio mutes audio");
+      roomPage.canvas.events.pointerdown(at(358, 290));
+      roomPage.canvas.events.pointerup(at(358, 290));
+      assert.equal(radioMusicOn, true, "clicking the radio again turns audio back on");
+
+      // Drag the radio into the firebox -> hot rockabilly zone, near center pan.
+      roomPage.canvas.events.pointerdown(at(358, 290));
+      roomPage.canvas.events.pointermove(at(240, 210));
+      assert.equal(radioStates[radioStates.length - 1].zone, "fire", "radio inside firebox switches to hot rockabilly");
+      assert.ok(Math.abs(radioStates[radioStates.length - 1].pan) < 0.1, "radio in center firebox pans to center");
+      // Move radio to the right window -> classical zone, hard right stereo pan.
+      roomPage.canvas.events.pointermove(at(430, 170));
+      assert.equal(radioStates[radioStates.length - 1].zone, "classical", "radio by the window switches to classical");
+      assert.ok(radioStates[radioStates.length - 1].pan > 0.7, "radio by the window pans right");
+      // Move radio to the left tree corner -> lullaby zone, hard left stereo pan.
+      roomPage.canvas.events.pointermove(at(55, 220));
+      assert.equal(radioStates[radioStates.length - 1].zone, "lullaby", "radio in left corner switches to lullaby");
+      assert.ok(radioStates[radioStates.length - 1].pan < -0.7, "radio on left pans left");
+      roomPage.canvas.events.pointerup(at(55, 220));
+      for (let step = 1; step <= 40; step++) roomPage.step(step * 30);
+
       const unsupported = mount({ supported: false });
       assert.match(unsupported.elements["hearth-status"].textContent, /cannot draw/);
       return {};

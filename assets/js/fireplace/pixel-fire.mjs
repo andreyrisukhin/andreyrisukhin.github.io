@@ -9,7 +9,7 @@ import { EMBER_COLUMNS, MATERIALS, STEP, SUPPLIES, World, flameStrength, inHeart
 
 export { MATERIALS, STEP, SUPPLIES };
 export const HIGHLIGHT = "#ffd994";
-export const FIRE_COLORS = [null, "#8e241c", "#c33619", "#e65316", "#f67c1d", "#ffa52a", "#ffc345", "#ffda65", "#ffe990", "#fff3be"];
+export const FIRE_COLORS = [null, "#7b1810", "#b82c12", "#e05212", "#f67d1a", "#ffa62b", "#ffca4e", "#ffe382", "#fff3bd", "#fffce6"];
 const BARK = ["#3c271a", "#563826", "#70492f", "#895c3a", "#a47449"];
 const TWIG = ["#483223", "#654730", "#825d3e", "#9e774f", "#b99262"];
 const CHAR = ["#161210", "#221a16", "#30231d", "#402f26", "#523c30"];
@@ -28,7 +28,7 @@ const STEAM = ["#5a5550", "#857e76", "#b3aba1"];
 const VISIBLE = 0.1;
 const CELLS_W = SCENE.width / SCENE.pixel;
 const CELLS_H = SCENE.height / SCENE.pixel;
-const FLAME_LIMIT = 2600;
+const FLAME_LIMIT = 3200;
 const FLAME_EDGE = 0.16;
 // A cell already showing flame stays lit down to this, so edges do not blink on and off.
 const FLAME_HOLD = 0.12;
@@ -78,7 +78,8 @@ export function fireOptions(overrides = {}) {
 
 export function heatIndex(heat) {
   if (!(heat >= VISIBLE)) return 0;
-  return Math.min(FIRE_COLORS.length - 1, 1 + Math.floor(((heat - VISIBLE) / (1 - VISIBLE)) * (FIRE_COLORS.length - 1)));
+  const norm = clamp((heat - VISIBLE) / (1 - VISIBLE), 0, 1);
+  return Math.min(FIRE_COLORS.length - 1, 1 + Math.floor(Math.pow(norm, 0.82) * (FIRE_COLORS.length - 1)));
 }
 
 const smooth = (low, high, value) => {
@@ -146,8 +147,8 @@ function itemColor(item, s, v, along, len, light, time, gx, gy) {
   const key = item.seed;
   const gu = Math.floor(along / 2);
   const gv = Math.floor((v + 1) * item.r * 0.5);
-  const pulse = 0.5 + 0.5 * Math.sin(time * 1.7 + gu * 0.9 + gv * 2.1);
-  const ember = (amount) => FIRE_COLORS[1 + Math.floor(pulse * 3.99 * clamp(amount, 0, 1))];
+  const pulse = 0.45 + 0.35 * Math.sin(time * 1.8 + gu * 0.85 + gv * 2.1) + 0.2 * Math.sin(time * 4.3 + gu * 1.7 - gv * 1.3);
+  const ember = (amount) => FIRE_COLORS[1 + Math.min(6, Math.floor((0.35 + 0.65 * pulse) * 5.8 * clamp(amount, 0, 1)))];
   if (item.kind === "paper") {
     if (Math.abs(v) > 0.55 && hash(gx * 3 + key, gy * 7) < 0.22) return null;
     const grain = hash(gx + key, gy * 5 + 3);
@@ -171,22 +172,27 @@ function itemColor(item, s, v, along, len, light, time, gx, gy) {
     if ((burning || coal > 0.15) && char > 0.55 && ring < 0.5) return ember(glow);
     return GRAIN[clamp(level - (Math.floor(ring * 4) % 2), 0, 4)];
   }
-  // Bark flakes off a burning log in patches, showing the paler inner wood, which chars into glowing cracks.
+  // Bark flakes off a burning log in patches, showing paler inner wood that splits into glowing alligator char.
   if (item.kind === "log" && hash(key + (gu >> 1) * 5, (gv >> 1) * 11 + 7) >= item.bark[k]) {
-    const deep = clamp((char - 0.2) * 1.6, 0, 1);
-    if (hash(gu * 11 + key, gv * 3 + 5) < deep * 1.25 - (v + 1) * 0.15) {
+    const deep = clamp((char - 0.18) * 1.65, 0, 1);
+    if (hash(gu * 11 + key, gv * 3 + 5) < deep * 1.3 - (v + 1) * 0.15) {
       const crack = gu % 3 === 0 || (gv + Math.floor(gu / 3)) % 3 === 0;
-      if (glow > 0.15 && crack) return ember(Math.max(glow, 0.5));
-      return CHAR[level];
+      if (glow > 0.12 && crack) return ember(Math.max(glow * 1.15, 0.55));
+      return CHAR[clamp(v < -0.5 ? level + 1 : level, 0, 4)];
     }
-    return GRAIN[clamp(level - (hash(gv * 13 + key, gu >> 3) < 0.3 ? 1 : 0), 0, 4)];
+    return GRAIN[clamp(level + (v < -0.55 ? 1 : 0) - (hash(gv * 13 + key, gu >> 3) < 0.3 ? 1 : 0), 0, 4)];
   }
   if (hash(gu * 7 + key, gv * 13) < char * 1.35 - (v + 1) * 0.3 + 0.1) {
-    // Hot char glows even after its flame has died.
-    if (glow > 0.15 && hash(gu * 3 + key, gv * 5 + 1) < (0.25 + 0.3 * coal) * char) return ember(glow);
-    return CHAR[level];
+    // Hot char glows along fissure seams even after its flame has died.
+    const seam = (gu + gv) % 3 === 0;
+    if (glow > 0.12 && (seam ? hash(gu * 3 + key, gv * 5 + 1) < (0.42 + 0.35 * coal) * char : hash(gu * 3 + key, gv * 5 + 1) < 0.18 * char)) {
+      return ember(Math.max(glow, burning ? 0.55 : 0));
+    }
+    return CHAR[clamp(v < -0.55 && burning ? Math.min(4, level + 1) : level, 0, 4)];
   }
-  const index = hash(key + (gu >> 2), gv * 7 + 3) < 0.3 ? Math.max(0, level - 1) : level;
+  // Fire-facing rim highlight gives logs cylindrical 3D depth in the firelight.
+  const rim = v < -0.58 && light > 0.25 ? 1 : v > 0.55 ? -1 : 0;
+  const index = clamp(level + rim - (hash(key + (gu >> 2), gv * 7 + 3) < 0.3 ? 1 : 0), 0, 4);
   return (item.kind === "stick" ? TWIG : BARK)[index];
 }
 
@@ -299,11 +305,14 @@ export function createFire(overrides = {}, savedState = null) {
       if (j < 0) continue;
       const py = fluid.y + (Math.floor(i / w) + 0.5) * fluid.cell;
       const rise = clamp((low[k] - py) / Math.max(24, low[k] - high[k]), 0, 1);
-      const jet = item.kind === "paper" ? 1 : smooth(0.3, 0.68, noise(along[i] * 0.085 + (item.seed % 89), time * 0.55));
-      const pulse = 0.62 + 0.38 * Math.sin(phase + along[i] * 0.06 + item.seed);
-      const value = Math.min(1.05, strength * (1 - 0.5 * rise) * (0.16 + 0.84 * jet) * pulse);
+      // Flame sheets crawl and surge upward along the wood grain instead of pulsing in place.
+      const travel = along[i] * 0.095 - time * 1.45;
+      const grainWave = 0.65 * noise(travel + (item.seed % 89), time * 0.65) + 0.35 * noise(travel * 2.05 + 17, time * 1.3);
+      const jet = item.kind === "paper" ? 1 : smooth(0.24, 0.66, grainWave);
+      const pulse = 0.62 + 0.38 * Math.sin(phase + along[i] * 0.075 - time * 1.9 + item.seed);
+      const value = Math.min(1.05, strength * (1 - 0.48 * rise) * (0.18 + 0.82 * jet) * pulse);
       fluid.add(j, value * 0.7, (value * 2) / fluid.cell);
-      if (random() < 0.6 * (0.25 + 0.75 * jet)) emit(fluid, j, Math.min(1, value * 1.25), isInner, depth[i] + (random() * 2 - 1) * item.r);
+      if (random() < 0.64 * (0.28 + 0.72 * jet)) emit(fluid, j, Math.min(1, value * 1.25), isInner, depth[i] + (random() * 2 - 1) * item.r);
     }
     if (!isInner) {
       // Burning floorboards give off low, flickering flame.
@@ -389,16 +398,21 @@ export function createFire(overrides = {}, savedState = null) {
     });
   }
 
-  function moveFlames() {
+  function moveFlames(time) {
     let kept = 0;
     for (const parcel of flames) {
       const fluid = parcel.inner ? inner : outer;
       const gx = (parcel.x - fluid.x) / fluid.cell - 0.5;
       const gy = (parcel.y - fluid.y) / fluid.cell - 0.5;
-      // Turbulence wanders smoothly over a parcel's life rather than jolting it each step.
-      const wander = noise(parcel.wobble, parcel.age * 0.3) - 0.5;
-      parcel.vx += (fluid.sample(fluid.u, gx, gy) * fluid.cell - parcel.vx) * 0.35 + (wander * 0.7 + (random() - 0.5) * 0.15) * options.turbulence;
-      parcel.vy += (fluid.sample(fluid.v, gx, gy) * fluid.cell - parcel.vy) * 0.04 - 0.3 * parcel.heat;
+      // Rising fire tongues curl in smooth upward-traveling S-waves and converge toward the chimney flue.
+      const wander = noise(parcel.wobble, parcel.age * 0.28) - 0.5;
+      const ribbonCurl = Math.sin(parcel.y * 0.095 + time * 4.6 + parcel.wobble * 0.025) * 0.26 * (0.45 + 0.55 * clamp(parcel.age / 10, 0, 1));
+      const draftPull = parcel.inner ? (HEARTH.center - parcel.x) * 0.0082 * clamp((242 - parcel.y) / 85, 0, 1) : 0;
+      parcel.vx +=
+        (fluid.sample(fluid.u, gx, gy) * fluid.cell - parcel.vx) * 0.32 +
+        draftPull +
+        (wander * 0.58 + ribbonCurl + (random() - 0.5) * 0.1) * options.turbulence;
+      parcel.vy += (fluid.sample(fluid.v, gx, gy) * fluid.cell - parcel.vy) * 0.045 - 0.31 * parcel.heat;
       parcel.vx = clamp(parcel.vx, -6, 6);
       parcel.vy = clamp(parcel.vy, -9, 3);
       parcel.px = parcel.x;
@@ -478,7 +492,7 @@ export function createFire(overrides = {}, savedState = null) {
     };
     inner.step({ ...gas, buoyancy: 0.3 });
     outer.step({ ...gas, buoyancy: 0.15 });
-    moveFlames();
+    moveFlames(time);
     expose(exposure);
     world.burn(STEP, exposure);
     world.updateDrops(STEP);
@@ -676,7 +690,20 @@ export function createFire(overrides = {}, savedState = null) {
     const count = rasterSolids(solids);
     for (let i = 0; i < light.length; i++) light[i] = lightBefore[i] + (lightAfter[i] - lightBefore[i]) * blend;
 
-    const layers = { back: [], bed: [], flames: [], front: [], floor: [], room: [], outer: [], sparks: [], water: [], steam: [] };
+    const layers = {
+      back: [],
+      bed: [],
+      flames: [],
+      front: [],
+      floor: [],
+      room: [],
+      outer: [],
+      sparks: [],
+      water: [],
+      steam: [],
+      smoke: [],
+      blue: [],
+    };
     innerGrid.fill(0);
     outerGrid.fill(0);
     flameZ.fill(Infinity);
@@ -723,25 +750,64 @@ export function createFire(overrides = {}, savedState = null) {
         }
       }
     }
+    // Subtle rising chimney smoke wisps from warm cooling gas above the flames.
+    const innerRoot = roots.get(innerGrid);
+    const flueLeft = HEARTH.left / SCENE.pixel;
+    const flueTop = 100 / SCENE.pixel;
+    for (let gy = 0; gy < inner.h; gy++) {
+      for (let gx = 0; gx < inner.w; gx++) {
+        const fi = gy * inner.w + gx;
+        const temp = inner.t[fi];
+        if (temp < 0.035 || temp > 0.24 || inner.block[fi]) continue;
+        const cx = flueLeft + gx;
+        const cy = flueTop + gy;
+        const ci = cy * CELLS_W + cx;
+        if (innerGrid[ci] >= FLAME_EDGE) continue;
+        const wisp = noise(cx * 0.24, cy * 0.18 + time * 1.65);
+        if (wisp > 0.56) {
+          const density = clamp(((wisp - 0.56) / 0.44) * Math.min(1, temp * 7), 0, 1);
+          layers.smoke.push(cx, cy, density);
+        }
+      }
+    }
+    // Delicate oxygen-rich blue wood-gas pyrolysis kisses along the bottom base of active flame roots.
+    for (let i = CELLS_W; i < innerGrid.length - CELLS_W; i++) {
+      if (!innerRoot[i] || innerGrid[i] < 0.36) continue;
+      if (innerGrid[i + CELLS_W] >= FLAME_EDGE) continue;
+      const gx = i % CELLS_W;
+      const gy = (i / CELLS_W) | 0;
+      if (noise(gx * 0.65, time * 3.1 + gy * 0.4) > 0.52) {
+        layers.blue.push(gx, gy, clamp(innerGrid[i], 0, 1));
+      }
+    }
+    // Deep glowing coal mound with breathing orange-gold core and pale ash crust under the grate.
     const left = HEARTH.left / SCENE.pixel;
     const floorRow = Math.floor(HEARTH.floor / SCENE.pixel);
     for (let c = 0; c < EMBER_COLUMNS; c++) {
       const glow = world.embers[c];
       const ash = world.ash[c];
       if (glow < 0.02 && ash < 0.03) continue;
-      const height = 1 + Math.round(glow * 2.5 + ash * 1.5);
+      const centerBoost = 1 - Math.abs(c - EMBER_COLUMNS * 0.5) / (EMBER_COLUMNS * 0.55);
+      const height = 1 + Math.round(glow * 3.2 + ash * 1.7 + Math.max(0, centerBoost) * glow * 1.1);
       for (let k = 0; k < height; k++) {
-        if (k === height - 1 && k > 0 && hash(c, 11 + k) > 0.6) continue;
-        const heat = glow * (0.35 + 0.65 * noise(c * 0.7 + k * 3, time * 0.9)) * (k ? 0.8 : 1);
+        if (k === height - 1 && k > 0 && hash(c, 11 + k) > 0.62) continue;
+        const draft = 0.42 + 0.58 * noise(c * 0.55 + k * 2.3, time * 1.05);
+        const heat = glow * draft * (k === 0 ? 1.18 : k === 1 ? 0.96 : 0.72);
         const level = clamp(Math.floor(lightAt(light, (left + c) * 2, (floorRow - k) * 2) * 3), 0, 2);
-        layers.bed.push(left + c, floorRow - k, heat > 0.18 ? FIRE_COLORS[Math.min(5, 1 + Math.floor((heat - 0.18) * 7))] : ASH[level]);
+        layers.bed.push(left + c, floorRow - k, heat > 0.14 ? FIRE_COLORS[Math.min(7, 1 + Math.floor((heat - 0.14) * 9))] : ASH[level]);
       }
     }
     for (const spark of world.sparks) {
-      const left = 1 - spark.age / spark.life;
+      const lifeLeft = 1 - spark.age / spark.life;
       const sx = spark.px + (spark.x - spark.px) * blend;
       const sy = spark.py + (spark.y - spark.py) * blend;
-      layers.sparks.push(Math.floor(sx / 2), Math.floor(sy / 2), FIRE_COLORS[left > 0.7 ? 8 : left > 0.45 ? 6 : left > 0.25 ? 4 : 2]);
+      const gx = Math.floor(sx / 2);
+      const gy = Math.floor(sy / 2);
+      layers.sparks.push(gx, gy, FIRE_COLORS[lifeLeft > 0.75 ? 9 : lifeLeft > 0.5 ? 7 : lifeLeft > 0.28 ? 5 : 2]);
+      const speed = Math.hypot(spark.x - spark.px, spark.y - spark.py);
+      if (speed > 1.4 && lifeLeft > 0.35) {
+        layers.sparks.push(Math.floor(spark.px / 2), Math.floor(spark.py / 2), FIRE_COLORS[lifeLeft > 0.65 ? 4 : 2]);
+      }
     }
     // Scorched and burning floorboards.
     const { fire: boardFire, char: boardChar } = world.boards;
@@ -773,29 +839,45 @@ export function createFire(overrides = {}, savedState = null) {
     return layers;
   }
 
-  // A parcel paints a soft disc, hotter ones larger, plus a trail one step long behind it.
-  // Between steps it is drawn part way along its last move.
+  // A parcel paints an upward-tapering teardrop plume stretched along its rising draft,
+  // so flames pinch into licking tongues and merge into incandescent white-yellow cores.
   function splat(grid, parcel, blend) {
     const dx = parcel.x - parcel.px;
     const dy = parcel.y - parcel.py;
     const hx = parcel.px + dx * blend;
     const hy = parcel.py + dy * blend;
     const now = parcel.ph + (parcel.heat - parcel.ph) * blend;
-    const radius = 0.7 + now * 1.7;
+    const ageFade = 1 - clamp(parcel.age / 18, 0, 0.42);
+    const rxBase = (0.58 + now * 1.28) * ageFade;
+    const ryBase = 0.92 + now * 2.05;
     const moved = Math.hypot(dx, dy) / SCENE.pixel;
-    const samples = Math.min(4, Math.ceil(moved / radius));
+    const samples = Math.min(5, Math.ceil(moved / Math.max(0.65, rxBase)));
     for (let k = 0; k <= samples; k++) {
       const f = samples ? k / samples : 1;
       const cx = (hx - dx * (1 - f)) / SCENE.pixel;
       const cy = (hy - dy * (1 - f)) / SCENE.pixel;
-      const heat = now * (0.8 + 0.2 * f);
-      for (let gy = Math.max(0, Math.floor(cy - radius)); gy <= Math.min(CELLS_H - 1, Math.floor(cy + radius)); gy++) {
-        for (let gx = Math.max(0, Math.floor(cx - radius)); gx <= Math.min(CELLS_W - 1, Math.floor(cx + radius)); gx++) {
-          const d = Math.hypot(gx + 0.5 - cx, gy + 0.5 - cy) / radius;
-          if (d >= 1) continue;
+      const heat = now * (0.78 + 0.22 * f);
+      const rx = rxBase * (0.85 + 0.15 * f);
+      const ry = ryBase * (0.88 + 0.12 * f);
+      // Shear each teardrop along the parcel's horizontal lean so curling tongues bend smoothly into the draft.
+      const lean = clamp(dx / Math.max(1.2, Math.abs(dy) + 0.8), -0.95, 0.95);
+      for (let gy = Math.max(0, Math.floor(cy - ry)); gy <= Math.min(CELLS_H - 1, Math.floor(cy + ry)); gy++) {
+        const relY = gy + 0.5 - cy;
+        const ny = relY / ry;
+        if (ny <= -1 || ny >= 1) continue;
+        // Pinch the upper half sharply so flame tongues taper into sinuous pointed tips.
+        const taper = ny < 0 ? Math.max(0.22, 1 + ny * 0.64) : 1 - ny * 0.14;
+        const effRx = rx * taper;
+        const rowCx = cx - ny * lean * ry * 0.42;
+        for (let gx = Math.max(0, Math.floor(rowCx - effRx)); gx <= Math.min(CELLS_W - 1, Math.floor(rowCx + effRx)); gx++) {
+          const nx = (gx + 0.5 - rowCx) / effRx;
+          const d2 = nx * nx + ny * ny;
+          if (d2 >= 1) continue;
           const i = gy * CELLS_W + gx;
-          const value = heat * (1 - d * d);
-          grid[i] = Math.min(1, Math.max(grid[i], value) + value * 0.08);
+          const falloff = (1 - d2) * (1 - 0.18 * d2);
+          const value = heat * falloff;
+          // Overlapping buoyant plumes build real core incandescence inside the heart of the fire.
+          grid[i] = Math.min(1, Math.max(grid[i], value) + value * 0.16);
           if (value > FLAME_EDGE && parcel.z < flameZ[i]) flameZ[i] = parcel.z;
           if (value > FLAME_EDGE && parcel.age < 3) roots.get(grid)[i] = 1;
         }
