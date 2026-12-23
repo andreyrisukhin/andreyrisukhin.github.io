@@ -129,10 +129,9 @@ if (!output || !ctx) {
     [224, 233, 240],
   ];
   const GAIN = 2.35;
-  const CUE_COLOR = "#c8a062";
   // Matches live in a box on the mantel. The mug of water sits on the floor to the right.
   const MATCHBOX = { x: 171, y: 71, width: 16, height: 8 };
-  const MUG = { x: 370, y: 244, width: 30, height: 23 };
+  const MUG = { x: 374, y: 249, width: 22, height: 17 };
   const LOG_PILE = { x: 14, y: 268, width: 88, height: 26 };
   // Tall living-room picture window on the right wall, cropping off the top and right edges in 2x2 cell units.
   const WIN = { gx0: 188, gy0: 0, gx1: 240, gy1: 104, mullionGx: 223, mullionGy: 50 };
@@ -326,23 +325,23 @@ if (!output || !ctx) {
     rect(MATCHBOX.x + 10, MATCHBOX.y, 5, 2, 215);
 
     if (!withMug) return;
-    // A mug of water.
-    rect(370, 264, 29, 2, 135);
-    ctx.strokeStyle = gray(225);
-    ctx.lineWidth = 3;
+    // A ceramic mug of water on a small saucer, proportioned to the hearth.
+    rect(375, 264, 20, 2, 140);
+    ctx.strokeStyle = gray(220);
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(394, 253, 5, -Math.PI / 2, Math.PI / 2);
+    ctx.arc(391, 256, 3.5, -Math.PI / 2, Math.PI / 2);
     ctx.stroke();
     polygon(
       [
-        [374, 245],
-        [392, 245],
-        [390, 261],
-        [377, 261],
+        [378, 250],
+        [391, 250],
+        [389, 263],
+        [380, 263],
       ],
       232
     );
-    rect(376, 245, 14, 2, 72);
+    rect(380, 250, 9, 2, 72);
   }
 
   // The room with the mug in its place, and without it while it is in hand.
@@ -884,7 +883,53 @@ if (!output || !ctx) {
     drawStocking(163, 46, false);
     drawStocking(175, 46, false);
 
-    // 5. Full-scale tall winter window with close-up snowy evergreen boughs and falling/sticking snow.
+    // 5. Full-scale woven hearth rug on the 2x2 cell grid (drawn before layers.floor so embers/char appear on top).
+    const rGx0 = (RUG.col0 * BOARDS.width) >> 1;
+    const rGx1 = ((RUG.col1 + 1) * BOARDS.width) >> 1;
+    const rGy0 = (BOARDS.top + RUG.row0 * BOARDS.height) >> 1;
+    const rGy1 = (BOARDS.top + (RUG.row1 + 1) * BOARDS.height) >> 1;
+    const rMidX = (rGx0 + rGx1 - 1) / 2;
+    const rMidY = (rGy0 + rGy1 - 1) / 2;
+    const centers = [-30, -15, 0, 15, 30];
+    for (let gy = rGy0; gy < rGy1; gy++) {
+      // Woven cream fringe along the left and right edges.
+      if ((gy - rGy0) % 2 === 0) {
+        litCell(rGx0 - 2, gy, RAMP.cream, 0.72);
+        litCell(rGx0 - 1, gy, RAMP.cream, 0.82);
+        litCell(rGx1, gy, RAMP.cream, 0.82);
+        litCell(rGx1 + 1, gy, RAMP.cream, 0.72);
+      }
+      for (let gx = rGx0; gx < rGx1; gx++) {
+        const edgeX = Math.min(gx - rGx0, rGx1 - 1 - gx);
+        const edgeY = Math.min(gy - rGy0, rGy1 - 1 - gy);
+        const edge = Math.min(edgeX, edgeY);
+        if (edge === 0) {
+          litCell(gx, gy, RAMP.red, 0.46);
+        } else if (edge === 1) {
+          litCell(gx, gy, RAMP.gold, 0.82);
+        } else if (edge === 2) {
+          litCell(gx, gy, RAMP.red, 0.38);
+        } else if (edge === 3) {
+          litCell(gx, gy, (gx + gy) % 2 === 0 ? RAMP.cream : RAMP.gold, 0.68);
+        } else {
+          // Five symmetrically centered kilim diamond medallions across the hearth rug.
+          const relX = gx - rMidX;
+          let dx = 99;
+          for (const c of centers) {
+            const dist = Math.abs(relX - c);
+            if (dist < dx) dx = dist;
+          }
+          const dy = Math.abs(gy - rMidY);
+          const d = dx + dy * 1.35;
+          if (d < 2.2) litCell(gx, gy, RAMP.cream, 0.88);
+          else if (d < 4.4) litCell(gx, gy, RAMP.gold, 0.82);
+          else if (d < 5.8) litCell(gx, gy, RAMP.pine, 0.56);
+          else litCell(gx, gy, RAMP.red, (gx + gy) % 3 === 0 ? 0.66 : 0.54);
+        }
+      }
+    }
+
+    // 6. Full-scale tall winter window with close-up snowy evergreen boughs and falling/sticking snow.
     drawWindow(nowTime);
   }
 
@@ -930,9 +975,62 @@ if (!output || !ctx) {
       lit(x + dx, y + dy, 0.75);
   }
 
+  // Shape-hugging 2x2-cell silhouette outline for interactive stations (matches pixel-fire's native log outlines).
+  function outlineStation(kind) {
+    let gx0, gy0, gx1, gy1, inside;
+    if (kind === "matches") {
+      gx0 = 85;
+      gy0 = 35;
+      gx1 = 94;
+      gy1 = 40;
+      inside = (gx, gy) => (gx >= 85 && gx <= 93 && gy >= 36 && gy <= 39) || (gx >= 90 && gx <= 92 && gy === 35);
+    } else if (kind === "mug") {
+      if (holdingMug) return;
+      gx0 = 187;
+      gy0 = 124;
+      gx1 = 198;
+      gy1 = 134;
+      inside = (gx, gy) =>
+        (gx >= 189 && gx <= 195 && gy >= 125 && gy <= 131) ||
+        (gx >= 187 && gx <= 197 && gy === 132) ||
+        (gx >= 196 && gx <= 197 && gy >= 126 && gy <= 130);
+    } else if (kind === "paper") {
+      gx0 = 204;
+      gy0 = 139;
+      gx1 = 226;
+      gy1 = 148;
+      inside = (gx, gy) => gx >= 205 && gx <= 224 && gy >= 140 && gy <= 146;
+    } else if (kind === "stick") {
+      gx0 = 34;
+      gy0 = 104;
+      gx1 = 55;
+      gy1 = 133;
+      inside = (gx, gy) => {
+        if (gy >= 120 && gy <= 132) {
+          const t = (gy - 120) / 12;
+          return gx >= 35 + t * 3 && gx <= 54 - t * 3;
+        }
+        if (gy >= 105 && gy < 120) {
+          return (gy >= 107 && gx >= 35 && gx <= 40) || (gy >= 105 && gx >= 41 && gx <= 46) || (gy >= 109 && gx >= 46 && gx <= 51);
+        }
+        return false;
+      };
+    } else return;
+    for (let gy = gy0 - 1; gy <= gy1 + 1; gy++) {
+      for (let gx = gx0 - 1; gx <= gx1 + 1; gx++) {
+        if (inside(gx, gy)) continue;
+        if (inside(gx - 1, gy) || inside(gx + 1, gy) || inside(gx, gy - 1) || inside(gx, gy + 1)) {
+          cellHex(gx, gy, HIGHLIGHT);
+        }
+      }
+    }
+  }
+
   let layers = null;
   function draw(nowTime) {
-    layers = fire.render(hovered?.type === "item" ? hovered.id : 0, fire.blend());
+    const spotLogId = spotlight === "logs" ? fire.items().find((item) => item.kind === "log" && !item.inHearth)?.id ?? 0 : 0;
+    const highlightId = hovered?.type === "item" ? hovered.id : spotLogId;
+    layers = fire.render(highlightId, fire.blend());
     const albedo = albedos[holdingMug ? 0 : 1];
     for (let gy = 0; gy < CH; gy++) {
       for (let gx = 0; gx < CW; gx++) cellLight[gy * CW + gx] = lightAt(layers.light, gx * 2 + 1, gy * 2 + 1) * GAIN;
@@ -963,28 +1061,18 @@ if (!output || !ctx) {
     cells(layers.sparks, false);
     cells(layers.water, false);
     cells(layers.steam, false);
-    const drawCorners = (target, size, color) => {
-      for (const [cx, cy, dx, dy] of [
-        [target.x - 2, target.y - 2, 1, 1],
-        [target.x + target.width + 1, target.y - 2, -1, 1],
-        [target.x - 2, target.y + target.height + 1, 1, -1],
-        [target.x + target.width + 1, target.y + target.height + 1, -1, -1],
-      ]) {
-        for (let k = 0; k < size; k++) {
-          pixel(cx + k * dx, cy, color);
-          pixel(cx, cy + k * dy, color);
-        }
-      }
-    };
-    // Subtle resting cues so interactive stations stay discoverable in a bright room.
-    for (const target of [LOG_PILE, SUPPLIES.stick, SUPPLIES.paper, MATCHBOX, ...(holdingMug ? [] : [MUG])]) {
-      drawCorners(target, 2, CUE_COLOR);
-    }
-    // Supplies, the matchbox, the mug, and spotlighted guide items show crisp gold brackets.
-    const spotBox = spotlight && SPOTS[spotlight] ? SPOTS[spotlight].box : null;
-    const box =
-      hovered?.type === "supply" ? SUPPLIES[hovered.kind] : hovered?.type === "matches" ? MATCHBOX : hovered?.type === "mug" ? MUG : spotBox;
-    if (box) drawCorners(box, 5, HIGHLIGHT);
+    // Hovered or spotlighted stations show a crisp 2x2-cell silhouette outline matching hovered wood.
+    const activeStation =
+      hovered?.type === "supply"
+        ? hovered.kind
+        : hovered?.type === "matches"
+          ? "matches"
+          : hovered?.type === "mug"
+            ? "mug"
+            : spotlight && spotlight !== "logs"
+              ? spotlight
+              : null;
+    if (activeStation) outlineStation(activeStation);
     // An unstruck match follows the pointer while it is in hand.
     if (holdingMatch && pointer) {
       const x = Math.round(pointer.x);

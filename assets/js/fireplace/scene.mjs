@@ -11,7 +11,7 @@ export const SHELF = Object.freeze({ left: 100, right: 380, y: 79, back: -4, fro
 // Floorboards burn in patches of 8 by 4 screen pixels, from just in front of the hearth to the bottom edge.
 export const BOARDS = Object.freeze({ top: 272, width: 8, height: 4, cols: 60, rows: 12, z: -16 });
 // A rug on the boards in front of the hearth, in floor patches.
-export const RUG = Object.freeze({ col0: 23, col1: 37, row0: 0, row1: 6 });
+export const RUG = Object.freeze({ col0: 19, col1: 40, row0: 0, row1: 11 });
 export const CANDLE_FLAME = Object.freeze({ x: 155, y: 41 });
 
 export function archTopAt(x) {
