@@ -659,11 +659,21 @@ async function runGroup(group, state = null) {
       assert.equal(quiet.frames.size, 0, "reduced motion starts with a still frame");
       quiet.document.events.visibilitychange();
       assert.equal(quiet.frames.size, 0);
-      // Holiday background music toggle button and keyboard shortcut.
+      // Holiday background music toggle button, keyboard shortcut, and per-holiday suites across all 4 zones.
       const defaultSound = mods.soundModule.createHearthSound();
       assert.equal(defaultSound.musicEnabled(), true, "holiday music defaults to enabled");
       assert.equal(defaultSound.setMusicEnabled(false), false);
       assert.equal(defaultSound.setMusicEnabled(true), true);
+      for (const zone of ["elvis", "fire", "classical", "lullaby"]) {
+        const signatures = new Set(["dec", "oct", "feb", "jul"].map((holiday) => JSON.stringify(mods.soundModule.getRadioSuite(zone, holiday))));
+        assert.equal(signatures.size, 4, `zone "${zone}" plays a distinct suite for each holiday`);
+      }
+      assert.deepEqual(
+        mods.soundModule.getRadioSuite("elvis", "feb").map((piece) => piece.title),
+        ["Weight of Love", "Don't Speak"],
+        "Valentine's Day hearth playlist includes Weight of Love and Don't Speak"
+      );
+      assert.equal(defaultSound.setRadioState({ zone: "elvis", holiday: "feb" }), "Weight of Love · Don't Speak");
       let musicState = true;
       let audioRunning = false;
       const musicPage = mount({
