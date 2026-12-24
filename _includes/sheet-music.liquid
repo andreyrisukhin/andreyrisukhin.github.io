@@ -114,6 +114,7 @@
         {% if include.playback %}
           <button id="osmd-bracket-toggle" class="music-share-btn" type="button" data-pressed="false" aria-pressed="false" hidden>Select bars</button>
         {% endif %}
+        <button id="osmd-fingering-toggle" class="music-share-btn" type="button" data-pressed="false" aria-pressed="false" hidden>Fingerings</button>
         {% unless include.playback %}
           <p class="sheet-music-readonly">Read-only score: no playback for this piece.</p>
         {% endunless %}
@@ -262,6 +263,7 @@
 {% if include.playback %}
   <script defer src="{{ '/assets/js/sheet-music/spotlight.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endif %}
+<script defer src="{{ '/assets/js/sheet-music/fingerings.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% if include.local_file %}
   <script defer src="{{ '/assets/js/sheet-music/correction-model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/js/sheet-music/corrections.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

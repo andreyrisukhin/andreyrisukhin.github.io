@@ -9,6 +9,7 @@ window.SheetPracticePlayer = (function () {
     let state = "paused";
     let loop = { enabled: false, start: 1, end: Math.min(4, score.starts.length) };
     let mutedStaves = new Set();
+    let mutedRoles = new Set();
     let context, instrument, instrumentPromise, audio, recording, timingPromise, audioPromise, audioUrl;
     let disposed = false;
     const instruments = options.instruments || ["accordion", "church_organ", "acoustic_grand_piano", "string_ensemble_1"];
@@ -37,6 +38,7 @@ window.SheetPracticePlayer = (function () {
       instrument: instrumentName,
       transpose,
       mutedStaves: [...mutedStaves].sort((a, b) => a - b),
+      mutedRoles: [...mutedRoles].sort(),
       time: now(),
       starts: map().starts,
       duration: map().duration,
@@ -127,6 +129,7 @@ window.SheetPracticePlayer = (function () {
     function schedule(event, start, end) {
       if (end <= start) return;
       if (event.staff !== undefined && mutedStaves.has(event.staff)) return;
+      if (event.role && mutedRoles.has(event.role)) return;
       const midi = event.midi + transpose;
       if (midi < 0 || midi > 127) return;
       const settings = {
@@ -268,6 +271,7 @@ window.SheetPracticePlayer = (function () {
         if (value === "recording") {
           transpose = 0;
           mutedStaves.clear();
+          mutedRoles.clear();
         }
         place(map().starts[measure - 1]);
       }, false);
@@ -311,6 +315,26 @@ window.SheetPracticePlayer = (function () {
       else next.add(id);
       setMutedStaves([...next]);
     }
+    function setMutedRoles(roles) {
+      const next = new Set((Array.isArray(roles) ? roles : []).filter((r) => r === "bass" || r === "chord"));
+      if (next.size === mutedRoles.size && [...next].every((r) => mutedRoles.has(r))) return;
+      const measure = measureAt(now());
+      const fraction = (now() - map().starts[measure - 1]) / (map().ends[measure - 1] - map().starts[measure - 1]);
+      change(() => {
+        mutedRoles = next;
+        if (mutedRoles.size > 0 && mode === "recording") {
+          mode = "live";
+          place(score.starts[measure - 1] + fraction * (score.ends[measure - 1] - score.starts[measure - 1]));
+        }
+      });
+    }
+    function toggleRoleMute(role) {
+      if (role !== "bass" && role !== "chord") return;
+      const next = new Set(mutedRoles);
+      if (next.has(role)) next.delete(role);
+      else next.add(role);
+      setMutedRoles([...next]);
+    }
     return {
       play,
       pause,
@@ -322,6 +346,8 @@ window.SheetPracticePlayer = (function () {
       setTranspose,
       setMutedStaves,
       toggleStaffMute,
+      setMutedRoles,
+      toggleRoleMute,
       snapshot,
       toggle: () => (state === "paused" ? play() : pause()),
       restart: () => {

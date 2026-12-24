@@ -171,5 +171,58 @@ assert.deepEqual(plain(score.events.map((e) => [e.staff, e.midi])), [
     [48],
     "Muted Voice and RH staves must not schedule audio events"
   );
+
+  // 8. Stradella Bass / Chords role mute filtering end-to-end.
+  const stradellaOsmd = {
+    Sheet: {
+      Staves: [staffVoice, staffRH, staffLH],
+      SourceMeasures: [
+        {
+          StaffLinkedExpressions: [],
+          VerticalSourceStaffEntryContainers: [
+            {
+              Timestamp: { RealValue: 0 },
+              StaffEntries: [
+                { ParentStaff: staffRH, VoiceEntries: [{ Notes: [{ Pitch: pitch(65), Length: { RealValue: 0.25 } }] }] },
+                { ParentStaff: staffLH, VoiceEntries: [{ Notes: [{ Pitch: pitch(41), Length: { RealValue: 0.25 } }] }] }, // F2 bass (< D3=50)
+              ],
+            },
+            {
+              Timestamp: { RealValue: 0.05 },
+              StaffEntries: [
+                { ParentStaff: staffLH, VoiceEntries: [{ Notes: [{ Pitch: pitch(53), Length: { RealValue: 0.25 } }] }] }, // F3 chord (>= D3=50)
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  const stradellaScore = window.SheetScore.build(stradellaOsmd, timeline, { stradellaBass: true });
+  assert.equal(stradellaScore.stradellaStaffId, 2);
+
+  played.length = 0;
+  const sPlayer = window.SheetPracticePlayer.create(stradellaScore, { instrument: "accordion" });
+  sPlayer.toggleRoleMute("chord"); // mute Stradella chords -> RH (65) + F2 bass (41) only
+  assert.deepEqual(plain(sPlayer.snapshot().mutedRoles), ["chord"]);
+  await sPlayer.play();
+  sPlayer.pause();
+  assert.deepEqual(
+    played.map((p) => p.midi),
+    [65, 41],
+    "Muting Stradella chords plays RH + single bass buttons only"
+  );
+
+  played.length = 0;
+  sPlayer.setMutedRoles(["bass"]); // mute single basses -> RH (65) + F major chord triad (53, 57, 60)
+  await sPlayer.play();
+  sPlayer.pause();
+  sPlayer.dispose();
+  assert.deepEqual(
+    played.map((p) => p.midi),
+    [65, 53, 57, 60],
+    "Muting Stradella basses plays RH + chord buttons only"
+  );
+
   console.log("sheet-spotlight-test: all assertions passed");
 })();

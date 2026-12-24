@@ -293,7 +293,7 @@
       if (statusEl) statusEl.textContent = msg;
     };
 
-    const setBracketMode = (onFlag) => {
+    const setBracketMode = (onFlag, { silent = false } = {}) => {
       bracketMode = Boolean(onFlag);
       if (!bracketMode) anchorMeasure = null;
       if (bracketBtn) {
@@ -302,8 +302,15 @@
         bracketBtn.classList.toggle("is-pressed", bracketMode);
       }
       bridge.container.classList.toggle("sheet-music-container--selecting", bracketMode);
-      if (bracketMode) setStatus("Click a start bar on the score, then an end bar (Esc to cancel).");
+      if (bracketMode) {
+        if (!silent) page.dispatchEvent(new CustomEvent("sheet-mode-change", { detail: { mode: "bracket" } }));
+        setStatus("Click a start bar on the score, then an end bar (Esc to cancel).");
+      }
     };
+
+    on(page, "sheet-mode-change", (event) => {
+      if (event.detail?.mode !== "bracket" && bracketMode) setBracketMode(false, { silent: true });
+    });
 
     // Build compact Practice Focus Strip right above #osmd-container.
     const bar = document.createElement("div");
@@ -362,14 +369,43 @@
     }
 
     // 2. Staff / hand mute + dim toggles (shown for multi-staff scores).
+    // On Stradella scores, split the lower staff into Bass and Chords so players
+    // can practice root/counterbass lines without chord buttons.
     const staffDescriptors = Array.isArray(score.staves) && score.staves.length > 1 ? score.staves : [];
+    const stradellaStaffId = Number.isInteger(score.stradellaStaffId) ? score.stradellaStaffId : null;
     const staffButtons = [];
+    const roleButtons = [];
     if (staffDescriptors.length) {
       const staffGroup = document.createElement("div");
       staffGroup.className = "sheet-practice-bar__group";
       staffGroup.setAttribute("role", "group");
       staffGroup.setAttribute("aria-label", "Active staves");
       for (const desc of staffDescriptors) {
+        if (stradellaStaffId !== null && desc.id === stradellaStaffId) {
+          for (const item of [
+            { role: "bass", label: "Bass", title: "Toggle Stradella single bass buttons" },
+            { role: "chord", label: "Chords", title: "Toggle Stradella chord buttons" },
+          ]) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "music-share-btn sheet-practice-staff-btn is-pressed";
+            btn.textContent = item.label;
+            btn.dataset.stradellaRole = item.role;
+            btn.setAttribute("aria-pressed", "true");
+            btn.title = item.title;
+            on(btn, "click", () => {
+              const prevMode = player.snapshot().mode;
+              player.toggleRoleMute(item.role);
+              const next = player.snapshot();
+              if (prevMode === "recording" && next.mode === "live") {
+                setStatus("Isolating parts uses live sound.");
+              }
+            });
+            staffGroup.appendChild(btn);
+            roleButtons.push({ btn, role: item.role });
+          }
+          continue;
+        }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "music-share-btn sheet-practice-staff-btn is-pressed";
@@ -482,7 +518,64 @@
         btn.setAttribute("aria-pressed", String(active));
         btn.classList.toggle("is-pressed", active);
       }
+      const mutedRoleSet = new Set(state.mutedRoles || []);
+      for (const { btn, role } of roleButtons) {
+        const active = !mutedRoleSet.has(role);
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("is-pressed", active);
+      }
       bar.hidden = !sections.length && !staffDescriptors.length && !isSubset;
+    }
+
+    function applyStradellaRoleDimming(mutedRoles) {
+      bridge.container.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => {
+        el.classList.remove("sheet-stradella-dimmed");
+      });
+      const roles = new Set(mutedRoles || []);
+      // When both bass and chord are muted, the staff veil dims the entire LH band.
+      if (!roles.size || (roles.has("bass") && roles.has("chord"))) return;
+      if (!score.stradellaReadings || !score.stradellaReadings.size) return;
+      const graphic = osmd.GraphicSheet || osmd.graphic;
+      const byElement = new Map();
+      for (const musicPage of (graphic && graphic.MusicPages) || []) {
+        for (const system of musicPage.MusicSystems || []) {
+          for (const line of system.StaffLines || []) {
+            for (const measure of line.Measures || []) {
+              for (const sentry of measure.staffEntries || []) {
+                for (const gve of sentry.graphicalVoiceEntries || []) {
+                  for (const gn of gve.notes || []) {
+                    const sn = gn.sourceNote || gn.SourceNote;
+                    const reading = sn && score.stradellaReadings.get(sn);
+                    if (!reading) continue;
+                    const vf = Array.isArray(gn.vfnote) ? gn.vfnote[0] : gn.vfnote;
+                    const id = vf && vf.attrs && vf.attrs.id;
+                    const el = id && (document.getElementById("vf-" + id) || document.getElementById(id));
+                    if (!el || !bridge.container.contains(el)) continue;
+                    let entry = byElement.get(el);
+                    if (!entry) {
+                      entry = { total: 0, mutedHeads: [] };
+                      byElement.set(el, entry);
+                    }
+                    entry.total++;
+                    if (roles.has(reading.role)) {
+                      const heads = el.querySelectorAll(".vf-notehead");
+                      entry.mutedHeads.push(heads[gn.vfnoteIndex || 0] || null);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      for (const [el, entry] of byElement.entries()) {
+        if (!entry.mutedHeads.length) continue;
+        if (entry.mutedHeads.length === entry.total) {
+          el.classList.add("sheet-stradella-dimmed");
+        } else {
+          for (const head of entry.mutedHeads) head?.classList.add("sheet-stradella-dimmed");
+        }
+      }
     }
 
     function renderOverlay() {
@@ -512,11 +605,22 @@
       const sy = hasViewBox ? svgRect.height / vb.height : 1;
 
       const state = player.snapshot();
+      const mutedRoles = state.mutedRoles || [];
+      const effectiveMutedStaves = [...(state.mutedStaves || [])];
+      if (
+        stradellaStaffId !== null &&
+        mutedRoles.includes("bass") &&
+        mutedRoles.includes("chord") &&
+        !effectiveMutedStaves.includes(stradellaStaffId)
+      ) {
+        effectiveMutedStaves.push(stradellaStaffId);
+      }
       const layout = computeSpotlightLayout(list, {
         unit,
         loop: state.loop,
-        mutedStaves: state.mutedStaves,
+        mutedStaves: effectiveMutedStaves,
       });
+      applyStradellaRoleDimming(mutedRoles);
       cachedBoxes = layout.boxes;
 
       const frag = document.createDocumentFragment();
@@ -617,7 +721,9 @@
 
     let lastKey = "";
     const unsubscribe = player.subscribe((state) => {
-      const key = `${state.loop.enabled}:${state.loop.start}:${state.loop.end}:${(state.mutedStaves || []).join(",")}`;
+      const key = `${state.loop.enabled}:${state.loop.start}:${state.loop.end}:${(state.mutedStaves || []).join(",")}:r:${(
+        state.mutedRoles || []
+      ).join(",")}`;
       if (key === lastKey) return;
       lastKey = key;
       syncBarVisibility(state);
@@ -640,6 +746,7 @@
       unsubscribe();
       ro?.disconnect();
       setBracketMode(false);
+      bridge.container.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => el.classList.remove("sheet-stradella-dimmed"));
       layer.remove();
       bar.remove();
     };

@@ -127,6 +127,7 @@ const PRECACHE_URLS = [
   '/assets/js/sheet-music/page.js',
   '/assets/js/sheet-music/excerpts.js',
   '/assets/js/sheet-music/spotlight.js',
+  '/assets/js/sheet-music/fingerings.js',
   '/assets/js/sheet-music/local-file.js',
   '/assets/js/sheet-music/correction-model.js',
   '/assets/js/sheet-music/corrections.js',

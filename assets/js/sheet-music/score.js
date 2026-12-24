@@ -384,6 +384,7 @@ window.SheetScore = (function () {
     };
     // Source note -> {role, suffix, tones}, for hover labels.
     const stradellaReadings = new Map();
+    const stradellaStaffIds = new Set();
     for (const [measureIdx, measure] of measures.entries()) {
       const beatStart = realBeatStarts[measureIdx];
       if (options.stradellaBass) {
@@ -441,6 +442,7 @@ window.SheetScore = (function () {
               const durationSec = Math.max(0.05, secondsAt(beatStart + tsBeats + lenBeats) - startSec);
               let reading = null;
               if (stradellaStaff) {
+                stradellaStaffIds.add(staffId);
                 const quality = midi >= STRADELLA_CHORD_MIN_MIDI ? chordQualityFor(midi % 12, startSec, measureIdx) : null;
                 reading = quality ? { role: "chord", suffix: quality.suffix, tones: quality.tones } : { role: "bass" };
                 for (const n of tied ? tieNotes : [note]) stradellaReadings.set(n, reading);
@@ -474,6 +476,7 @@ window.SheetScore = (function () {
         .map((event) => ({ gate: DEFAULT_GATE, ...event, start: event.startSec, end: event.startSec + event.durationSec }))
         .sort((a, b) => a.start - b.start),
       stradellaReadings,
+      stradellaStaffId: stradellaStaffIds.size ? [...stradellaStaffIds][0] : null,
       staves: staffDescriptors,
     };
   }
