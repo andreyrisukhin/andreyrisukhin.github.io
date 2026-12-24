@@ -4,7 +4,7 @@ title: "We Will All Go Together When We Go"
 permalink: /music/sheet/we-will-all-go-together/
 ---
 
-Words and music by Tom Lehrer (1959), from his public-domain songbook. Opens in F major and F minor, then climbs through G-flat, G, and E major with a waltz interlude and recitative.
+Words and music by Tom Lehrer (1959), from his public-domain songbook. Opens in F major and F minor, then climbs through G-flat, G, and E major with a waltz interlude and recitative. Also available as a [bayan arrangement](/music/sheet/we-will-all-go-together-bayan/) with hands separated for Stradella bass.
 
 {% include sheet-music.liquid
   slug="we-will-all-go-together"

@@ -51,6 +51,7 @@ const PRECACHE_URLS = [
   '/music/sheet/new-math/',
   '/music/sheet/the-vatican-rag/',
   '/music/sheet/we-will-all-go-together/',
+  '/music/sheet/we-will-all-go-together-bayan/',
 
   '/manifest.webmanifest',
   '/assets/img/pwa/icon-192.png',

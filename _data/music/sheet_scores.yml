@@ -54,3 +54,8 @@ we-will-all-go-together:
   url: /assets/music/sheet-music/we-will-all-go-together/we-will-all-go-together.musicxml
   instrument: acoustic_grand_piano
   key_mode: major
+we-will-all-go-together-bayan:
+  url: /assets/music/sheet-music/we-will-all-go-together/we-will-all-go-together-bayan.musicxml
+  instrument: accordion
+  key_mode: major
+  stradella: true
