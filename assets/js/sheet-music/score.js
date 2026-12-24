@@ -312,6 +312,36 @@ window.SheetScore = (function () {
     return fallbackIndex === 1;
   }
 
+  function buildStaffDescriptors(sheet) {
+    const rawStaves = (sheet && (sheet.Staves || sheet.staves)) || [];
+    if (!rawStaves.length) return { descriptors: [], indexByStaff: new Map() };
+    const indexByStaff = new Map();
+    const multiStaffInstruments = new Set();
+    for (const staff of rawStaves) {
+      const inst = staff && (staff.ParentInstrument || staff.parentInstrument);
+      const instStaves = inst && (inst.Staves || inst.staves);
+      if (instStaves && instStaves.length > 1) multiStaffInstruments.add(inst);
+    }
+    const descriptors = rawStaves.map((staff, idx) => {
+      indexByStaff.set(staff, idx);
+      const inst = staff && (staff.ParentInstrument || staff.parentInstrument);
+      const instStaves = (inst && (inst.Staves || inst.staves)) || [];
+      const rawName = String((inst && (inst.Name || inst.name || inst.nameLabel?.text)) || "").trim();
+      let label;
+      if (instStaves.length === 2) {
+        const hand = instStaves[0] === staff ? "RH" : "LH";
+        label = multiStaffInstruments.size > 1 && rawName ? `${rawName} ${hand}` : hand;
+      } else if (instStaves.length > 2) {
+        const pos = instStaves.indexOf(staff) + 1;
+        label = rawName ? `${rawName} ${pos}` : `Staff ${idx + 1}`;
+      } else {
+        label = rawName || `Staff ${idx + 1}`;
+      }
+      return { id: idx, label };
+    });
+    return { descriptors, indexByStaff };
+  }
+
   function noteToMidi(pitch) {
     try {
       if (typeof pitch.getHalfTone === "function") {
@@ -335,6 +365,7 @@ window.SheetScore = (function () {
     if (measures.length !== timeline.starts.length) throw new Error("Score timing does not match the notation.");
     const secondsAt = timeline.secondsAt;
     const realBeatStarts = timeline.beatStarts;
+    const { descriptors: staffDescriptors, indexByStaff } = buildStaffDescriptors(sheet);
     const events = [];
     let degradeCount = 0;
     const chordWords = [];
@@ -378,6 +409,13 @@ window.SheetScore = (function () {
         const staffEntries = c.StaffEntries || c.staffEntries || [];
         for (const [staffIdx, sse] of staffEntries.entries()) {
           if (!sse) continue;
+          const parentStaff = sse.ParentStaff || sse.parentStaff;
+          const staffId =
+            parentStaff && indexByStaff.has(parentStaff)
+              ? indexByStaff.get(parentStaff)
+              : typeof parentStaff?.idInMusicSheet === "number"
+                ? parentStaff.idInMusicSheet
+                : staffIdx;
           const stradellaStaff = options.stradellaBass && isLowerInstrumentStaff(sse, staffIdx);
           const voiceEntries = sse.VoiceEntries || sse.voiceEntries || [];
           for (const ve of voiceEntries) {
@@ -409,10 +447,18 @@ window.SheetScore = (function () {
               }
               if (reading && reading.role === "chord") {
                 for (const [interval] of reading.tones) {
-                  events.push({ midi: midi + interval, startSec, durationSec, gain: STRADELLA_CHORD_TONE_GAIN, role: "chord", ...articulation });
+                  events.push({
+                    midi: midi + interval,
+                    startSec,
+                    durationSec,
+                    gain: STRADELLA_CHORD_TONE_GAIN,
+                    role: "chord",
+                    staff: staffId,
+                    ...articulation,
+                  });
                 }
               } else {
-                events.push({ midi, startSec, durationSec, role: reading ? "bass" : undefined, ...articulation });
+                events.push({ midi, startSec, durationSec, role: reading ? "bass" : undefined, staff: staffId, ...articulation });
               }
             }
           }
@@ -428,6 +474,7 @@ window.SheetScore = (function () {
         .map((event) => ({ gate: DEFAULT_GATE, ...event, start: event.startSec, end: event.startSec + event.durationSec }))
         .sort((a, b) => a.start - b.start),
       stradellaReadings,
+      staves: staffDescriptors,
     };
   }
 

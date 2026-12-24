@@ -111,6 +111,9 @@
           Stradella
         </button>
         <button id="osmd-focus-toggle" class="music-share-btn" type="button" data-pressed="false" aria-pressed="false">Focus</button>
+        {% if include.playback %}
+          <button id="osmd-bracket-toggle" class="music-share-btn" type="button" data-pressed="false" aria-pressed="false" hidden>Select bars</button>
+        {% endif %}
         {% unless include.playback %}
           <p class="sheet-music-readonly">Read-only score: no playback for this piece.</p>
         {% endunless %}
@@ -256,6 +259,9 @@
 {% endif %}
 <script defer src="{{ '/assets/js/sheet-music/page.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/js/sheet-music/excerpts.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% if include.playback %}
+  <script defer src="{{ '/assets/js/sheet-music/spotlight.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% endif %}
 {% if include.local_file %}
   <script defer src="{{ '/assets/js/sheet-music/correction-model.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/js/sheet-music/corrections.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

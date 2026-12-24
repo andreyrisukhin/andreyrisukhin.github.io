@@ -8,6 +8,7 @@ window.SheetPracticePlayer = (function () {
     let position = 0;
     let state = "paused";
     let loop = { enabled: false, start: 1, end: Math.min(4, score.starts.length) };
+    let mutedStaves = new Set();
     let context, instrument, instrumentPromise, audio, recording, timingPromise, audioPromise, audioUrl;
     let disposed = false;
     const instruments = options.instruments || ["accordion", "church_organ", "acoustic_grand_piano", "string_ensemble_1"];
@@ -35,6 +36,7 @@ window.SheetPracticePlayer = (function () {
       count: score.starts.length,
       instrument: instrumentName,
       transpose,
+      mutedStaves: [...mutedStaves].sort((a, b) => a - b),
       time: now(),
       starts: map().starts,
       duration: map().duration,
@@ -124,6 +126,7 @@ window.SheetPracticePlayer = (function () {
     }
     function schedule(event, start, end) {
       if (end <= start) return;
+      if (event.staff !== undefined && mutedStaves.has(event.staff)) return;
       const midi = event.midi + transpose;
       if (midi < 0 || midi > 127) return;
       const settings = {
@@ -262,7 +265,10 @@ window.SheetPracticePlayer = (function () {
       const measure = measureAt(now());
       change(() => {
         mode = value;
-        if (value === "recording") transpose = 0;
+        if (value === "recording") {
+          transpose = 0;
+          mutedStaves.clear();
+        }
         place(map().starts[measure - 1]);
       }, false);
     }
@@ -285,6 +291,26 @@ window.SheetPracticePlayer = (function () {
         }
       });
     }
+    function setMutedStaves(ids) {
+      const next = new Set((Array.isArray(ids) ? ids : []).filter((id) => Number.isInteger(id) && id >= 0));
+      if (next.size === mutedStaves.size && [...next].every((id) => mutedStaves.has(id))) return;
+      const measure = measureAt(now());
+      const fraction = (now() - map().starts[measure - 1]) / (map().ends[measure - 1] - map().starts[measure - 1]);
+      change(() => {
+        mutedStaves = next;
+        if (mutedStaves.size > 0 && mode === "recording") {
+          mode = "live";
+          place(score.starts[measure - 1] + fraction * (score.ends[measure - 1] - score.starts[measure - 1]));
+        }
+      });
+    }
+    function toggleStaffMute(id) {
+      if (!Number.isInteger(id) || id < 0) return;
+      const next = new Set(mutedStaves);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      setMutedStaves([...next]);
+    }
     return {
       play,
       pause,
@@ -294,6 +320,8 @@ window.SheetPracticePlayer = (function () {
       setMode,
       setInstrument,
       setTranspose,
+      setMutedStaves,
+      toggleStaffMute,
       snapshot,
       toggle: () => (state === "paused" ? play() : pause()),
       restart: () => {
