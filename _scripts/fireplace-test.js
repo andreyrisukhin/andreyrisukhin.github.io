@@ -818,6 +818,159 @@ async function runGroup(group, state = null) {
       assert.equal(defaultSound.activeTapeId(), "feb-dont-speak");
       assert.equal(defaultSound.setRadioState({ tapeId: null }), "Don't Speak · Weight of Love");
 
+      // Turning music off or switching tapes must immediately stop active & lookahead notes,
+      // and every voice style must play exact note lengths proportional to lLen * stepSec.
+      {
+        const prevAudioContext = globalThis.AudioContext;
+        class MockParam {
+          constructor(v = 0) {
+            this.value = v;
+            this.events = [];
+          }
+          setValueAtTime(v, t) {
+            this.value = v;
+            this.events.push(["set", v, t]);
+            return this;
+          }
+          linearRampToValueAtTime(v, t) {
+            this.value = v;
+            this.events.push(["lin", v, t]);
+            return this;
+          }
+          exponentialRampToValueAtTime(v, t) {
+            this.value = v;
+            this.events.push(["exp", v, t]);
+            return this;
+          }
+          setTargetAtTime(v, t, tc) {
+            this.value = v;
+            this.events.push(["target", v, t, tc]);
+            return this;
+          }
+          cancelScheduledValues(t) {
+            this.events.push(["cancel", t]);
+            return this;
+          }
+        }
+        class MockNode {
+          constructor() {
+            this.gain = new MockParam(1);
+            this.frequency = new MockParam(440);
+            this.Q = new MockParam(1);
+            this.pan = new MockParam(0);
+            this.delayTime = new MockParam(0);
+            this.startedAt = null;
+            this.stoppedAt = null;
+          }
+          connect(dest) {
+            return dest;
+          }
+          disconnect() {}
+          start(t = 0) {
+            this.startedAt = t;
+          }
+          stop(t = 0) {
+            this.stoppedAt = t;
+          }
+        }
+        class MockAudioContext {
+          constructor() {
+            this.state = "running";
+            this.sampleRate = 44100;
+            this.currentTime = 0;
+            this.destination = new MockNode();
+            this.oscillators = [];
+          }
+          resume() {
+            this.state = "running";
+            return Promise.resolve();
+          }
+          suspend() {
+            this.state = "suspended";
+            return Promise.resolve();
+          }
+          createDynamicsCompressor() {
+            return new MockNode();
+          }
+          createBuffer(ch, len) {
+            return { getChannelData: () => new Float32Array(len) };
+          }
+          createBufferSource() {
+            return new MockNode();
+          }
+          createBiquadFilter() {
+            return new MockNode();
+          }
+          createGain() {
+            return new MockNode();
+          }
+          createWaveShaper() {
+            return new MockNode();
+          }
+          createDelay() {
+            return new MockNode();
+          }
+          createStereoPanner() {
+            return new MockNode();
+          }
+          createOscillator() {
+            const osc = new MockNode();
+            this.oscillators.push(osc);
+            return osc;
+          }
+        }
+        try {
+          const mockCtx = new MockAudioContext();
+          globalThis.AudioContext = function () {
+            return mockCtx;
+          };
+          const liveSound = mods.soundModule.createHearthSound();
+          const silentFire = { burning: 0, floor: 0, output: 0, barkBurning: false };
+          liveSound.wake();
+          liveSound.setRadioState({ holiday: "jul", tapeId: "jul-stars-and-stripes" });
+          const marchPiece = mods.soundModule.getCassettePiece("jul-stars-and-stripes");
+          while (mockCtx.currentTime < marchPiece.stepsPerBar * marchPiece.stepSec * 2 + 0.1) {
+            mockCtx.currentTime += 0.04;
+            liveSound.tick([], silentFire);
+          }
+          // Verify exact half-note (len=4) vs quarter-note (len=2) gate durations in Stars and Stripes Forever.
+          const [c5Midi, c5Step, c5Len] = marchPiece.bars[0].lead[0];
+          const [bb4Midi, bb4Step, bb4Len] = marchPiece.bars[0].lead[1];
+          const hzOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+          const findDur = (midi, step) => {
+            const expectedStart = 0.05 + step * marchPiece.stepSec;
+            const osc = mockCtx.oscillators.find(
+              (o) => Math.abs(o.startedAt - expectedStart) < 0.005 && o.frequency.events.some((e) => Math.abs(e[1] - hzOf(midi)) < 2)
+            );
+            assert.ok(osc, "scheduled lead oscillator exists at expected step");
+            return osc.stoppedAt - osc.startedAt - 0.01;
+          };
+          const halfDur = findDur(c5Midi, c5Step);
+          const quarterDur = findDur(bb4Midi, bb4Step);
+          assert.ok(halfDur <= c5Len * marchPiece.stepSec + 0.005, "half note does not overrun its written length");
+          assert.ok(quarterDur <= bb4Len * marchPiece.stepSec + 0.005, "quarter note does not overrun its written length");
+          assert.ok(Math.abs(halfDur / quarterDur - c5Len / bb4Len) < 0.05, "half note lasts twice as long as quarter note");
+
+          // Verify turning music off immediately stops all active & lookahead oscillators.
+          const offAt = mockCtx.currentTime;
+          liveSound.setMusicEnabled(false);
+          assert.equal(
+            mockCtx.oscillators.filter((o) => o.stoppedAt > offAt + 0.025).length,
+            0,
+            "all active and lookahead notes stop immediately when music is turned off"
+          );
+          assert.equal(liveSound.musicPulse(), 0, "musicPulse drops to 0 immediately when off");
+          const oscCountAtOff = mockCtx.oscillators.length;
+          for (let i = 0; i < 6; i++) {
+            mockCtx.currentTime += 0.1;
+            liveSound.tick([], silentFire);
+          }
+          assert.equal(mockCtx.oscillators.length, oscCountAtOff, "no new music notes schedule while music is off");
+        } finally {
+          globalThis.AudioContext = prevAudioContext;
+        }
+      }
+
       // Switch roomPage to FEB Valentine's Day, click Don't Speak tape on shelf (slot 0 at 416.5, 236), then eject via empty slot.
       roomPage.canvas.events.pointerdown(at(82, 48)); // dec -> oct
       roomPage.canvas.events.pointerdown(at(82, 48)); // oct -> feb

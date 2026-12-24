@@ -2125,36 +2125,30 @@ if (!output || !ctx) {
     if (!radio.held && radio.zone !== prevZone && !loadedTapeId) {
       say(`Radio ${radioZonePlace(radio.zone)}: ${station}.`);
     }
-    // Floating music notes on beat hits (plus hot sparks when tossed inside a lit fire).
+    // Floating music notes on beat hits — immediately stop & clear when the radio is off.
     const musicActive = (sound.musicEnabled ? sound.musicEnabled() : true) && !paused && Boolean(sound.isRunning?.());
     const beat = musicActive ? sound.musicPulse?.() ?? 0 : 0;
-    if (musicActive && beat > 0.38 && radio.noteCooldown <= 0) {
-      radio.notes.push({
-        x: radio.x + Math.sin(nowTime * 11) * 7,
-        y: radio.y - radio.hh - 3,
-        vy: 14 + beat * 8,
-        phase: nowTime * 3,
-        life: 1,
-        hot: radio.zone === "fire",
-      });
-      radio.noteCooldown = 0.28;
-    } else if (radio.zone === "fire" && fire.stats().burning > 0 && radio.noteCooldown <= 0) {
-      radio.notes.push({
-        x: radio.x + Math.sin(nowTime * 17) * 8,
-        y: radio.y - radio.hh - 2,
-        vy: 20,
-        phase: nowTime * 5,
-        life: 0.7,
-        hot: true,
-      });
-      radio.noteCooldown = 0.22;
-    }
-    for (let i = radio.notes.length - 1; i >= 0; i--) {
-      const note = radio.notes[i];
-      note.y -= note.vy * elapsed;
-      note.x += Math.sin(nowTime * 4 + note.phase) * 9 * elapsed;
-      note.life -= elapsed * 0.9;
-      if (note.life <= 0) radio.notes.splice(i, 1);
+    if (!musicActive) {
+      radio.notes.length = 0;
+    } else {
+      if (beat > 0.38 && radio.noteCooldown <= 0) {
+        radio.notes.push({
+          x: radio.x + Math.sin(nowTime * 11) * 7,
+          y: radio.y - radio.hh - 3,
+          vy: 14 + beat * 8,
+          phase: nowTime * 3,
+          life: 1,
+          hot: radio.zone === "fire",
+        });
+        radio.noteCooldown = 0.28;
+      }
+      for (let i = radio.notes.length - 1; i >= 0; i--) {
+        const note = radio.notes[i];
+        note.y -= note.vy * elapsed;
+        note.x += Math.sin(nowTime * 4 + note.phase) * 9 * elapsed;
+        note.life -= elapsed * 0.9;
+        if (note.life <= 0) radio.notes.splice(i, 1);
+      }
     }
   }
 

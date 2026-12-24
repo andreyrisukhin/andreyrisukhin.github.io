@@ -587,7 +587,7 @@ const ELVIS_HALLOWEEN = [
           ["Bb4", 1, 1, 0],
           ["Bb4", 2, 1, 0],
           ["A4", 3, 1, 0],
-          ["G4", 4, 4, -0.25],
+          ["G4", 4, 3, -0.25],
         ],
       }),
       makeBar({
@@ -604,7 +604,7 @@ const ELVIS_HALLOWEEN = [
           ["Bb4", 1, 1, 0],
           ["Bb4", 2, 1, 0],
           ["A4", 3, 1, 0],
-          ["G4", 4, 4, -0.25],
+          ["G4", 4, 3, -0.25],
         ],
       }),
       // "Pumpkins scream in the dead of night!" (Bb F F Eb Db C G G)
@@ -1327,7 +1327,7 @@ const FIRE_BY_HOLIDAY = {
       brush: [0, 2, 4, 6],
       backbeat: [2, 6],
       bars: [
-        // "Jingle bell, jingle bell, jingle bell rock" (D D D | C# C# C# | B C# B F#)
+        // "Jingle bell, jingle bell, jingle bell rock" (eighth, eighth, quarter)
         makeBar({
           bass: [
             ["D2", 0],
@@ -1337,12 +1337,12 @@ const FIRE_BY_HOLIDAY = {
           ],
           guitar: ["D3", "F#3", "A3", "D4"],
           lead: [
-            ["D5", 0, 2, -0.3],
-            ["D5", 2, 1, 0],
-            ["D5", 3, 1, 0],
-            ["C#5", 4, 2, -0.3],
-            ["C#5", 6, 1, 0],
-            ["C#5", 7, 1, 0],
+            ["D5", 0, 1, 0],
+            ["D5", 1, 1, 0],
+            ["D5", 2, 2, -0.25],
+            ["C#5", 4, 1, 0],
+            ["C#5", 5, 1, 0],
+            ["C#5", 6, 2, -0.25],
           ],
         }),
         makeBar({
@@ -1354,9 +1354,9 @@ const FIRE_BY_HOLIDAY = {
           ],
           guitar: ["D3", "F#3", "B3", "D4"],
           lead: [
-            ["B4", 0, 2, -0.3],
-            ["C#5", 2, 1, 0],
-            ["B4", 3, 1, 0],
+            ["B4", 0, 1, 0],
+            ["C#5", 1, 1, 0],
+            ["B4", 2, 2, -0.2],
             ["F#4", 4, 4, -0.3],
           ],
         }),
@@ -2474,50 +2474,16 @@ const LULLABY_BY_HOLIDAY = {
     {
       title: "Greensleeves",
       style: "lullaby",
-      stepSec: 0.23,
+      stepSec: 0.24,
       stepsPerBar: 6,
       bars: [
         makeBar({
           guitar: ["D3", "A3", "D4"],
           lead: [
-            ["D4", 0, 1, 0],
-            ["F4", 1, 2, 0],
-            ["G4", 3, 1, 0],
-            ["A4", 4, 2, 0],
-          ],
-        }),
-        makeBar({
-          guitar: ["C3", "G3", "C4"],
-          lead: [
-            ["B4", 0, 1, 0],
-            ["A4", 1, 1, 0],
-            ["G4", 2, 2, 0],
-            ["E4", 4, 2, 0],
-          ],
-        }),
-        makeBar({
-          guitar: ["D3", "A3", "D4"],
-          lead: [
-            ["C4", 0, 2, 0],
-            ["D4", 2, 1, 0],
-            ["E4", 3, 1, 0],
-            ["F4", 4, 2, 0],
-          ],
-        }),
-        makeBar({
-          guitar: ["A2", "E3", "A3"],
-          lead: [
-            ["D4", 0, 2, 0],
-            ["C#4", 2, 2, 0],
-            ["D4", 4, 2, 0],
-          ],
-        }),
-        makeBar({
-          guitar: ["F3", "C4", "F4"],
-          lead: [
-            ["C5", 0, 3, 0],
-            ["C5", 3, 1, 0],
-            ["B4", 4, 1, 0],
+            ["F4", 0, 2, 0],
+            ["G4", 2, 1, 0],
+            ["A4", 3, 1.5, 0],
+            ["B4", 4.5, 0.5, 0],
             ["A4", 5, 1, 0],
           ],
         }),
@@ -2525,22 +2491,67 @@ const LULLABY_BY_HOLIDAY = {
           guitar: ["C3", "G3", "C4"],
           lead: [
             ["G4", 0, 2, 0],
-            ["E4", 2, 2, 0],
-            ["C4", 4, 2, 0],
+            ["E4", 2, 1, 0],
+            ["C4", 3, 1.5, 0],
+            ["D4", 4.5, 0.5, 0],
+            ["E4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["D3", "A3", "D4"],
+          lead: [
+            ["F4", 0, 2, 0],
+            ["D4", 2, 1, 0],
+            ["D4", 3, 1.5, 0],
+            ["C#4", 4.5, 0.5, 0],
+            ["D4", 5, 1, 0],
           ],
         }),
         makeBar({
           guitar: ["A2", "E3", "A3"],
           lead: [
-            ["F4", 0, 2, 0],
+            ["E4", 0, 2, 0],
+            ["C#4", 2, 1, 0],
+            ["A3", 3, 2, 0],
+            ["D4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["F3", "C4", "F4"],
+          lead: [
+            ["C5", 0, 3, 0],
+            ["C5", 3, 1.5, 0],
+            ["B4", 4.5, 0.5, 0],
+            ["A4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["C3", "G3", "C4"],
+          lead: [
+            ["G4", 0, 2, 0],
             ["E4", 2, 1, 0],
-            ["D4", 3, 1, 0],
-            ["C#4", 4, 2, 0],
+            ["C4", 3, 1.5, 0],
+            ["D4", 4.5, 0.5, 0],
+            ["E4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["A2", "E3", "A3"],
+          lead: [
+            ["F4", 0, 1.5, 0],
+            ["E4", 1.5, 0.5, 0],
+            ["D4", 2, 1, 0],
+            ["C#4", 3, 1.5, 0],
+            ["B3", 4.5, 0.5, 0],
+            ["C#4", 5, 1, 0],
           ],
         }),
         makeBar({
           guitar: ["D3", "A3", "D4"],
-          lead: [["D4", 0, 6, 0]],
+          lead: [
+            ["D4", 0, 5, 0],
+            ["D4", 5, 1, 0],
+          ],
         }),
       ],
     },
@@ -2624,70 +2635,74 @@ const LULLABY_BY_HOLIDAY = {
     },
   ],
   feb: [
-    // Elvis Presley — "Can't Help Falling in Love" (1961, F major music box lullaby)
+    // Elvis Presley — "Can't Help Falling in Love" (1961, F major 12/8 music box lullaby)
     {
       title: "Can't Help Falling in Love",
       style: "lullaby",
-      stepSec: 0.25,
-      stepsPerBar: 6,
+      stepSec: 0.175,
+      stepsPerBar: 12,
       bars: [
-        // "Wise men say" (F4 -> C5 -> F4)
+        // "Wise (6) men (6)"
         makeBar({
           guitar: ["F3", "A3", "C4"],
           lead: [
-            ["F4", 0, 4, 0],
-            ["C5", 4, 2, 0],
+            ["F4", 0, 6, 0],
+            ["C5", 6, 6, 0],
           ],
         }),
+        // "say (6) on-(3) ly(3)"
         makeBar({
           guitar: ["A3", "C4", "E4"],
           lead: [
-            ["F4", 0, 3, 0],
-            ["G4", 3, 1, 0],
-            ["A4", 4, 2, 0],
+            ["F4", 0, 6, 0],
+            ["G4", 6, 3, 0],
+            ["A4", 9, 3, 0],
           ],
         }),
-        // "only fools rush in" (Bb4 -> A4 -> G4)
+        // "fools (6) rush (6)"
         makeBar({
           guitar: ["Bb3", "D4", "F4"],
           lead: [
-            ["Bb4", 0, 3, 0],
-            ["A4", 3, 3, 0],
+            ["Bb4", 0, 6, 0],
+            ["A4", 6, 6, 0],
           ],
         }),
+        // "in (11)"
         makeBar({
           guitar: ["C3", "G3", "C4"],
-          lead: [["G4", 0, 6, 0]],
+          lead: [["G4", 0, 11, 0]],
         }),
-        // "But I can't help" (C4 D4 E4 | F4 G4 A4)
+        // "but (3) I (3) can't (3) help (3)"
         makeBar({
           guitar: ["Bb3", "D4", "F4"],
           lead: [
-            ["C4", 0, 2, 0],
-            ["D4", 2, 2, 0],
-            ["E4", 4, 2, 0],
+            ["C4", 0, 3, 0],
+            ["D4", 3, 3, 0],
+            ["E4", 6, 3, 0],
+            ["F4", 9, 3, 0],
           ],
         }),
+        // "fall-(6) ing(3) in(3)"
         makeBar({
           guitar: ["F3", "A3", "C4"],
           lead: [
-            ["F4", 0, 2, 0],
-            ["G4", 2, 2, 0],
-            ["A4", 4, 2, 0],
+            ["G4", 0, 6, 0],
+            ["A4", 6, 3, 0],
+            ["Bb4", 9, 3, 0],
           ],
         }),
-        // "falling in love with you" (Bb4 A4 G4 | F4)
+        // "love (6) with (6)"
         makeBar({
           guitar: ["C3", "G3", "Bb3"],
           lead: [
-            ["Bb4", 0, 2, 0],
-            ["A4", 2, 2, 0],
-            ["G4", 4, 2, 0],
+            ["A4", 0, 6, 0],
+            ["G4", 6, 6, 0],
           ],
         }),
+        // "you (11)"
         makeBar({
           guitar: ["F3", "A3", "C4"],
-          lead: [["F4", 0, 6, 0]],
+          lead: [["F4", 0, 11, 0]],
         }),
       ],
     },
@@ -3065,8 +3080,10 @@ export function createHearthSound() {
     mix,
     roar,
     musicBus,
+    musicDryOut,
     musicGain,
     musicPanner,
+    delayNodes = [],
     nextCrackle = 0,
     musicOn = true,
     radioPan = 0,
@@ -3080,6 +3097,123 @@ export function createHearthSound() {
     lastBeatAt = 0,
     beatStrength = 0;
   const last = new Map();
+  const activeVoices = new Set();
+
+  function registerVoice(sources, env, nodes, startTime = 0) {
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      activeVoices.delete(voice);
+      for (const node of nodes) {
+        try {
+          node.disconnect();
+        } catch {
+          /* Ignore already-disconnected nodes. */
+        }
+      }
+    };
+    const voice = {
+      stop(now, fadeSec = 0.015) {
+        if (cleaned) return;
+        activeVoices.delete(voice);
+        const notStartedYet = startTime > now;
+        const stopAt = notStartedYet ? now : now + fadeSec + 0.004;
+        if (env && env.gain) {
+          try {
+            if (typeof env.gain.cancelScheduledValues === "function") env.gain.cancelScheduledValues(now);
+            if (notStartedYet) {
+              env.gain.setValueAtTime(0.00001, now);
+            } else {
+              const cur = Math.max(0.00001, Number.isFinite(env.gain.value) ? env.gain.value : 0.00001);
+              env.gain.setValueAtTime(cur, now);
+              env.gain.linearRampToValueAtTime(0.00001, now + fadeSec);
+            }
+          } catch {
+            /* Ignore param ramp errors on ended voices. */
+          }
+        }
+        for (const src of sources) {
+          if (!src) continue;
+          try {
+            src.stop(stopAt);
+          } catch {
+            /* Ignore already-stopped sources. */
+          }
+        }
+        if (notStartedYet) cleanup();
+      },
+    };
+    activeVoices.add(voice);
+    if (sources[0]) sources[0].onended = cleanup;
+    return voice;
+  }
+
+  function clearDelays() {
+    for (const node of delayNodes) {
+      try {
+        node.disconnect();
+      } catch {
+        /* Ignore already-disconnected nodes. */
+      }
+    }
+    delayNodes = [];
+  }
+
+  function ensureDelays() {
+    if (delayNodes.length || !ctx || !musicDryOut || !musicGain || typeof ctx.createDelay !== "function") return;
+    // Subtle vintage room & slapback sheen — low enough that individual note lengths stay crisp.
+    const slap = ctx.createDelay(0.5);
+    slap.delayTime.value = 0.118;
+    const slapFilter = ctx.createBiquadFilter();
+    slapFilter.type = "lowpass";
+    slapFilter.frequency.value = 1400;
+    const slapFeedback = ctx.createGain();
+    slapFeedback.gain.value = 0.06;
+    const slapWet = ctx.createGain();
+    slapWet.gain.value = 0.08;
+    musicDryOut.connect(slap);
+    slap.connect(slapFilter);
+    slapFilter.connect(slapFeedback);
+    slapFeedback.connect(slap);
+    slapFilter.connect(slapWet);
+    slapWet.connect(musicGain);
+
+    const room = ctx.createDelay(0.6);
+    room.delayTime.value = 0.285;
+    const roomFilter = ctx.createBiquadFilter();
+    roomFilter.type = "lowpass";
+    roomFilter.frequency.value = 920;
+    const roomFeedback = ctx.createGain();
+    roomFeedback.gain.value = 0.05;
+    const roomWet = ctx.createGain();
+    roomWet.gain.value = 0.07;
+    musicDryOut.connect(room);
+    room.connect(roomFilter);
+    roomFilter.connect(roomFeedback);
+    roomFeedback.connect(room);
+    roomFilter.connect(roomWet);
+    roomWet.connect(musicGain);
+
+    delayNodes = [slap, slapFilter, slapFeedback, slapWet, room, roomFilter, roomFeedback, roomWet];
+  }
+
+  function stopMusicVoices(fadeSec = 0.015) {
+    lastBeatAt = 0;
+    beatStrength = 0;
+    nextStepTime = 0;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const voice of [...activeVoices]) voice.stop(now, fadeSec);
+    activeVoices.clear();
+    clearDelays();
+    if (musicGain && musicGain.gain) {
+      if (typeof musicGain.gain.cancelScheduledValues === "function") musicGain.gain.cancelScheduledValues(now);
+      const cur = Number.isFinite(musicGain.gain.value) ? musicGain.gain.value : 0;
+      musicGain.gain.setValueAtTime(cur, now);
+      musicGain.gain.linearRampToValueAtTime(0, now + fadeSec);
+    }
+  }
 
   function setupMusicBus() {
     musicGain = ctx.createGain();
@@ -3097,6 +3231,7 @@ export function createHearthSound() {
       musicBus.connect(shaper);
       dryOut = shaper;
     }
+    musicDryOut = dryOut;
 
     // Spatial L/R stereo panner tracks where the vintage radio sits in the room!
     let finalOut = mix;
@@ -3107,50 +3242,20 @@ export function createHearthSound() {
       finalOut = musicPanner;
     }
     dryOut.connect(musicGain).connect(finalOut);
-
-    // Classic 1950s Sun/RCA slapback tape echo (~118ms) + warm studio room bloom (~285ms).
-    if (typeof ctx.createDelay === "function") {
-      const slap = ctx.createDelay(0.5);
-      slap.delayTime.value = 0.118;
-      const slapFilter = ctx.createBiquadFilter();
-      slapFilter.type = "lowpass";
-      slapFilter.frequency.value = 1450;
-      const slapFeedback = ctx.createGain();
-      slapFeedback.gain.value = 0.15;
-      const slapWet = ctx.createGain();
-      slapWet.gain.value = 0.25;
-      dryOut.connect(slap);
-      slap.connect(slapFilter);
-      slapFilter.connect(slapFeedback);
-      slapFeedback.connect(slap);
-      slapFilter.connect(slapWet);
-      slapWet.connect(musicGain);
-
-      const room = ctx.createDelay(0.6);
-      room.delayTime.value = 0.285;
-      const roomFilter = ctx.createBiquadFilter();
-      roomFilter.type = "lowpass";
-      roomFilter.frequency.value = 950;
-      const roomFeedback = ctx.createGain();
-      roomFeedback.gain.value = 0.18;
-      const roomWet = ctx.createGain();
-      roomWet.gain.value = 0.18;
-      dryOut.connect(room);
-      room.connect(roomFilter);
-      roomFilter.connect(roomFeedback);
-      roomFeedback.connect(room);
-      roomFilter.connect(roomWet);
-      roomWet.connect(musicGain);
-    }
+    if (musicOn) ensureDelays();
   }
 
   function scheduleCrooner(midi, startTime, duration, level, scoopSemi = -0.35, hot = false) {
     if (!musicBus || !ctx) return;
+    const gate = Math.max(0.035, duration * 0.94);
+    const attack = Math.min(hot ? 0.015 : 0.026, gate * 0.22);
+    const release = Math.min(0.055, Math.max(0.016, gate * 0.16));
+    const sustainEnd = Math.max(startTime + attack + 0.004, startTime + gate - release);
+    const endTime = startTime + gate;
+
     const targetHz = MIDI_TO_HZ(midi);
     const startHz = MIDI_TO_HZ(midi + scoopSemi);
-    const scoopEnd = startTime + Math.min(hot ? 0.04 : 0.075, duration * 0.22);
-    const release = Math.min(0.28, Math.max(0.08, duration * 0.25));
-    const endTime = startTime + duration + release;
+    const scoopEnd = startTime + Math.min(hot ? 0.038 : 0.068, gate * 0.22);
 
     const main = ctx.createOscillator();
     const chest = ctx.createOscillator();
@@ -3173,48 +3278,46 @@ export function createHearthSound() {
 
     let vib = null,
       vibGain = null;
-    if (duration > 0.34) {
+    if (gate > 0.36) {
       vib = ctx.createOscillator();
       vibGain = ctx.createGain();
       vib.frequency.value = hot ? 6.1 : 5.3;
       vibGain.gain.setValueAtTime(0, startTime);
-      vibGain.gain.linearRampToValueAtTime(targetHz * (hot ? 0.008 : 0.011), startTime + Math.min(0.28, duration * 0.45));
+      vibGain.gain.linearRampToValueAtTime(targetHz * (hot ? 0.008 : 0.011), startTime + Math.min(0.26, gate * 0.45));
       vib.connect(vibGain);
       vibGain.connect(main.frequency);
     }
 
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + Math.min(hot ? 0.018 : 0.035, duration * 0.2));
-    env.gain.setValueAtTime(level * 0.88, startTime + duration * 0.72);
+    env.gain.linearRampToValueAtTime(level, startTime + attack);
+    env.gain.linearRampToValueAtTime(level * 0.88, sustainEnd);
     env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     main.connect(formant);
     chest.connect(chestGain).connect(formant);
     formant.connect(env).connect(musicBus);
 
-    main.onended = () => {
-      main.disconnect();
-      chest.disconnect();
-      chestGain.disconnect();
-      formant.disconnect();
-      env.disconnect();
-      if (vib) vib.disconnect();
-      if (vibGain) vibGain.disconnect();
-    };
+    const sources = vib ? [main, chest, vib] : [main, chest];
+    const nodes = vib ? [main, chest, chestGain, formant, env, vib, vibGain] : [main, chest, chestGain, formant, env];
+    registerVoice(sources, env, nodes, startTime);
 
     main.start(startTime);
     chest.start(startTime);
     if (vib) vib.start(startTime);
-    main.stop(endTime + 0.02);
-    chest.stop(endTime + 0.02);
-    if (vib) vib.stop(endTime + 0.02);
+    main.stop(endTime + 0.01);
+    chest.stop(endTime + 0.01);
+    if (vib) vib.stop(endTime + 0.01);
   }
 
   function scheduleBrassLead(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
-    const release = Math.min(0.18, Math.max(0.06, duration * 0.22));
-    const endTime = startTime + duration + release;
+    const gate = Math.max(0.035, duration * 0.88);
+    const attack = Math.min(0.015, gate * 0.2);
+    const release = Math.min(0.04, Math.max(0.014, gate * 0.16));
+    const sustainEnd = Math.max(startTime + attack + 0.004, startTime + gate - release);
+    const endTime = startTime + gate;
+
     const osc = ctx.createOscillator();
     const pic = ctx.createOscillator();
     const picGain = ctx.createGain();
@@ -3229,37 +3332,36 @@ export function createHearthSound() {
 
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(950, startTime);
-    filter.frequency.linearRampToValueAtTime(2400, startTime + 0.035);
+    filter.frequency.linearRampToValueAtTime(2400, startTime + Math.min(0.032, gate * 0.3));
     filter.frequency.exponentialRampToValueAtTime(1600, endTime);
     filter.Q.value = 1.6;
 
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + 0.018);
-    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.75);
+    env.gain.linearRampToValueAtTime(level, startTime + attack);
+    env.gain.linearRampToValueAtTime(level * 0.86, sustainEnd);
     env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     osc.connect(filter);
     pic.connect(picGain).connect(filter);
     filter.connect(env).connect(musicBus);
 
-    osc.onended = () => {
-      osc.disconnect();
-      pic.disconnect();
-      picGain.disconnect();
-      filter.disconnect();
-      env.disconnect();
-    };
+    registerVoice([osc, pic], env, [osc, pic, picGain, filter, env], startTime);
+
     osc.start(startTime);
     pic.start(startTime);
-    osc.stop(endTime + 0.02);
-    pic.stop(endTime + 0.02);
+    osc.stop(endTime + 0.01);
+    pic.stop(endTime + 0.01);
   }
 
   function scheduleStringLead(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
-    const release = Math.min(0.38, Math.max(0.14, duration * 0.35));
-    const endTime = startTime + duration + release;
+    const gate = Math.max(0.04, duration * 0.96);
+    const attack = Math.min(0.038, gate * 0.22);
+    const release = Math.min(0.065, Math.max(0.018, gate * 0.18));
+    const sustainEnd = Math.max(startTime + attack + 0.004, startTime + gate - release);
+    const endTime = startTime + gate;
+
     const o1 = ctx.createOscillator();
     const o2 = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
@@ -3271,29 +3373,33 @@ export function createHearthSound() {
     lp.type = "lowpass";
     lp.frequency.value = 1750;
     lp.Q.value = 1.1;
+
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + Math.min(0.06, duration * 0.25));
-    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.78);
+    env.gain.linearRampToValueAtTime(level, startTime + attack);
+    env.gain.linearRampToValueAtTime(level * 0.88, sustainEnd);
     env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+
     o1.connect(lp);
     o2.connect(lp);
     lp.connect(env).connect(musicBus);
-    o1.onended = () => {
-      o1.disconnect();
-      o2.disconnect();
-      lp.disconnect();
-      env.disconnect();
-    };
+
+    registerVoice([o1, o2], env, [o1, o2, lp, env], startTime);
+
     o1.start(startTime);
     o2.start(startTime);
-    o1.stop(endTime + 0.02);
-    o2.stop(endTime + 0.02);
+    o1.stop(endTime + 0.01);
+    o2.stop(endTime + 0.01);
   }
 
   function scheduleBell(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
-    const release = Math.min(1.5, Math.max(0.45, duration * 1.6));
+    const gate = Math.max(0.045, duration * 0.96);
+    const attack = 0.006;
+    const release = Math.min(0.08, Math.max(0.022, gate * 0.2));
+    const sustainEnd = Math.max(startTime + attack + 0.008, startTime + gate - release);
+    const endTime = startTime + gate;
+
     const osc = ctx.createOscillator();
     const over = ctx.createOscillator();
     const overGain = ctx.createGain();
@@ -3306,88 +3412,86 @@ export function createHearthSound() {
     overGain.gain.value = 0.14;
 
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + 0.006);
-    env.gain.exponentialRampToValueAtTime(level * 0.35, startTime + 0.16);
-    env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
+    env.gain.linearRampToValueAtTime(level, startTime + attack);
+    env.gain.exponentialRampToValueAtTime(level * 0.44, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     osc.connect(env);
     over.connect(overGain).connect(env);
     env.connect(musicBus);
-    osc.onended = () => {
-      osc.disconnect();
-      over.disconnect();
-      overGain.disconnect();
-      env.disconnect();
-    };
+
+    registerVoice([osc, over], env, [osc, over, overGain, env], startTime);
+
     osc.start(startTime);
     over.start(startTime);
-    osc.stop(startTime + release + 0.02);
-    over.stop(startTime + Math.min(0.45, release * 0.5) + 0.02);
+    osc.stop(endTime + 0.01);
+    over.stop(Math.min(endTime, startTime + Math.min(0.32, gate * 0.6)) + 0.01);
   }
 
   function scheduleGuitar(midi, startTime, duration, level, twang = false) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
+    const gate = Math.max(0.04, Math.min(duration * 0.9, 0.34));
+    const endTime = startTime + gate;
     const osc = ctx.createOscillator();
     const body = ctx.createBiquadFilter();
     const env = ctx.createGain();
-    const release = Math.min(1.1, Math.max(0.28, duration * 1.35));
 
     osc.type = twang ? "sawtooth" : "triangle";
     osc.frequency.setValueAtTime(hz, startTime);
     body.type = "lowpass";
     body.frequency.setValueAtTime(twang ? 2600 : 1950, startTime);
-    body.frequency.exponentialRampToValueAtTime(twang ? 980 : 760, startTime + release);
+    body.frequency.exponentialRampToValueAtTime(twang ? 980 : 760, endTime);
     body.Q.value = twang ? 1.8 : 1.1;
 
     env.gain.setValueAtTime(0.00001, startTime);
     env.gain.linearRampToValueAtTime(level, startTime + 0.008);
-    env.gain.exponentialRampToValueAtTime(level * 0.34, startTime + 0.13);
-    env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
+    env.gain.exponentialRampToValueAtTime(level * 0.38, startTime + Math.min(0.11, gate * 0.5));
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     osc.connect(body).connect(env).connect(musicBus);
-    osc.onended = () => {
-      osc.disconnect();
-      body.disconnect();
-      env.disconnect();
-    };
+    registerVoice([osc], env, [osc, body, env], startTime);
+
     osc.start(startTime);
-    osc.stop(startTime + release + 0.02);
+    osc.stop(endTime + 0.01);
   }
 
   function scheduleBass(midi, startTime, duration, level, slap = false) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
+    const gate = Math.max(0.05, duration * 0.88);
+    const endTime = startTime + gate;
     const osc = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
     const env = ctx.createGain();
-    const release = Math.min(0.85, Math.max(0.26, duration));
 
     osc.type = "triangle";
     osc.frequency.setValueAtTime(hz * (slap ? 1.04 : 1.015), startTime);
-    osc.frequency.exponentialRampToValueAtTime(hz, startTime + 0.024);
+    osc.frequency.exponentialRampToValueAtTime(hz, startTime + Math.min(0.024, gate * 0.3));
     lp.type = "lowpass";
     lp.frequency.setValueAtTime(slap ? 620 : 420, startTime);
-    lp.frequency.exponentialRampToValueAtTime(190, startTime + release);
+    lp.frequency.exponentialRampToValueAtTime(190, endTime);
 
     env.gain.setValueAtTime(0.00001, startTime);
     env.gain.linearRampToValueAtTime(level, startTime + 0.01);
-    env.gain.exponentialRampToValueAtTime(level * 0.45, startTime + 0.11);
-    env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
+    env.gain.exponentialRampToValueAtTime(level * 0.48, startTime + Math.min(0.11, gate * 0.45));
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     osc.connect(lp).connect(env).connect(musicBus);
-    osc.onended = () => {
-      osc.disconnect();
-      lp.disconnect();
-      env.disconnect();
-    };
+    registerVoice([osc], env, [osc, lp, env], startTime);
+
     osc.start(startTime);
-    osc.stop(startTime + release + 0.02);
+    osc.stop(endTime + 0.01);
   }
 
   function schedulePad(chord, startTime, duration, level, strings = false) {
     if (!musicBus || !ctx || !chord || !chord.length) return;
-    const endTime = startTime + duration + 0.28;
+    const gate = Math.max(0.08, duration);
+    const attack = Math.min(0.22, gate * 0.22);
+    const release = Math.min(0.16, gate * 0.16);
+    const sustainEnd = Math.max(startTime + attack + 0.01, startTime + gate - release);
+    const endTime = startTime + gate;
+
     for (let i = 0; i < chord.length; i++) {
       const hz = MIDI_TO_HZ(chord[i]);
       const osc = ctx.createOscillator();
@@ -3399,17 +3503,13 @@ export function createHearthSound() {
       vowel.frequency.value = strings ? 1150 : 860;
       const voiceLevel = level / chord.length;
       env.gain.setValueAtTime(0.00001, startTime);
-      env.gain.linearRampToValueAtTime(voiceLevel, startTime + Math.min(0.28, duration * 0.25));
-      env.gain.setValueAtTime(voiceLevel * 0.85, startTime + duration * 0.78);
+      env.gain.linearRampToValueAtTime(voiceLevel, startTime + attack);
+      env.gain.linearRampToValueAtTime(voiceLevel * 0.85, sustainEnd);
       env.gain.exponentialRampToValueAtTime(0.00001, endTime);
       osc.connect(vowel).connect(env).connect(musicBus);
-      osc.onended = () => {
-        osc.disconnect();
-        vowel.disconnect();
-        env.disconnect();
-      };
+      registerVoice([osc], env, [osc, vowel, env], startTime);
       osc.start(startTime);
-      osc.stop(endTime + 0.02);
+      osc.stop(endTime + 0.01);
     }
   }
 
@@ -3428,19 +3528,15 @@ export function createHearthSound() {
     env.gain.linearRampToValueAtTime(peak, startTime + 0.01);
     env.gain.exponentialRampToValueAtTime(0.00001, startTime + dur);
     src.connect(bp).connect(env).connect(musicBus);
-    src.onended = () => {
-      src.disconnect();
-      bp.disconnect();
-      env.disconnect();
-    };
+    registerVoice([src], env, [src, bp, env], startTime);
     src.start(startTime, Math.random());
-    src.stop(startTime + dur + 0.02);
+    src.stop(startTime + dur + 0.01);
   }
 
   function stepMusic() {
     if (!ctx || !musicBus || ctx.state !== "running" || !musicOn) return;
     const now = ctx.currentTime;
-    if (nextStepTime < now - 0.1 || nextStepTime === 0) nextStepTime = now + 0.05;
+    if (nextStepTime < now - 0.1 || nextStepTime === 0) nextStepTime = now + 0.04;
     while (nextStepTime < now + 0.18) {
       const tapePiece = activeTapeId ? getCassettePiece(activeTapeId) : null;
       const suite = tapePiece ? [tapePiece] : getSuite(radioZone, radioHoliday);
@@ -3469,21 +3565,31 @@ export function createHearthSound() {
         const accent = stepInBar % beatMod === 0 ? (hot || march ? 0.13 : 0.105) : hot ? 0.09 : 0.072;
         if (lullaby) {
           if (stepInBar === 0) {
-            for (let k = 0; k < bar.guitar.length; k++) scheduleBell(bar.guitar[k], t + k * 0.03, stepSec * 4.5, 0.09);
+            const chordDur = stepSec * piece.stepsPerBar;
+            for (let k = 0; k < bar.guitar.length; k++) {
+              scheduleBell(bar.guitar[k], t + k * 0.03, Math.max(stepSec * 2, chordDur - k * 0.03), 0.085);
+            }
           }
         } else {
-          scheduleGuitar(bar.guitar[idx], t, stepSec * (classical ? 2.8 : 2.1), classical ? accent * 0.72 : accent, hot || rock);
+          scheduleGuitar(bar.guitar[idx], t, stepSec * (classical ? 1.8 : 1.4), classical ? accent * 0.72 : accent, hot || rock);
         }
       }
 
       if (bar.bass) {
-        for (const [bMidi, bStep] of bar.bass) {
-          if (bStep === stepInBar) scheduleBass(bMidi, t, stepSec * (classical ? 6.0 : 3.0), hot || march ? 0.27 : 0.22, hot || march);
+        for (let bi = 0; bi < bar.bass.length; bi++) {
+          const [bMidi, bStep] = bar.bass[bi];
+          const baseStep = Math.floor(bStep);
+          if (baseStep === stepInBar) {
+            const nextStep = bi + 1 < bar.bass.length ? bar.bass[bi + 1][1] : piece.stepsPerBar;
+            const bassDur = Math.max(1, nextStep - bStep) * stepSec;
+            const startAt = t + (bStep - baseStep) * stepSec;
+            scheduleBass(bMidi, startAt, bassDur, hot || march ? 0.27 : 0.22, hot || march);
+          }
         }
       }
 
       if (stepInBar === 0 && bar.choir) {
-        schedulePad(bar.choir, t + 0.02, stepSec * (piece.stepsPerBar - 0.8), classical ? 0.15 : 0.11, classical || march);
+        schedulePad(bar.choir, t + 0.015, stepSec * piece.stepsPerBar - 0.02, classical ? 0.15 : 0.11, classical || march);
       }
 
       if (piece.backbeat && piece.backbeat.includes(stepInBar)) {
@@ -3494,11 +3600,14 @@ export function createHearthSound() {
 
       if (bar.lead) {
         for (const [lMidi, lStep, lLen, lScoop = -0.25] of bar.lead) {
-          if (lStep === stepInBar) {
-            if (classical) scheduleStringLead(lMidi, t, lLen * stepSec, 0.23);
-            else if (lullaby) scheduleBell(lMidi, t, lLen * stepSec, 0.26);
-            else if (march) scheduleBrassLead(lMidi, t, lLen * stepSec, 0.24);
-            else scheduleCrooner(lMidi, t, lLen * stepSec, hot || rock ? 0.25 : 0.26, lScoop, hot || rock);
+          const baseStep = Math.floor(lStep);
+          if (baseStep === stepInBar) {
+            const startAt = t + (lStep - baseStep) * stepSec;
+            const dur = lLen * stepSec;
+            if (classical) scheduleStringLead(lMidi, startAt, dur, 0.23);
+            else if (lullaby) scheduleBell(lMidi, startAt, dur, 0.26);
+            else if (march) scheduleBrassLead(lMidi, startAt, dur, 0.24);
+            else scheduleCrooner(lMidi, startAt, dur, hot || rock ? 0.25 : 0.26, lScoop, hot || rock);
           }
         }
       }
@@ -3537,7 +3646,15 @@ export function createHearthSound() {
         bed.start();
         setupMusicBus();
       }
-      if (ctx.state !== "running") ctx.resume().catch(() => {});
+      const wasSuspended = ctx.state !== "running";
+      if (wasSuspended) ctx.resume().catch(() => {});
+      if (musicOn && musicGain && (wasSuspended || !delayNodes.length)) {
+        ensureDelays();
+        const now = ctx.currentTime;
+        if (typeof musicGain.gain.cancelScheduledValues === "function") musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setValueAtTime(Number.isFinite(musicGain.gain.value) ? musicGain.gain.value : 0, now);
+        musicGain.gain.linearRampToValueAtTime(0.21, now + 0.025);
+      }
     } catch {
       /* Audio is optional; the scene still works. */
     }
@@ -3635,11 +3752,19 @@ export function createHearthSound() {
   }
 
   function setMusicEnabled(enabled) {
-    musicOn = Boolean(enabled);
-    if (musicGain && ctx) {
-      musicGain.gain.setTargetAtTime(musicOn ? 0.21 : 0, ctx.currentTime, 0.1);
-      if (musicOn && ctx.state === "running") {
-        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.04);
+    const next = Boolean(enabled);
+    musicOn = next;
+    if (!next) {
+      stopMusicVoices(0.015);
+    } else if (musicGain && ctx) {
+      ensureDelays();
+      const now = ctx.currentTime;
+      if (typeof musicGain.gain.cancelScheduledValues === "function") musicGain.gain.cancelScheduledValues(now);
+      const cur = Number.isFinite(musicGain.gain.value) ? musicGain.gain.value : 0;
+      musicGain.gain.setValueAtTime(cur, now);
+      musicGain.gain.linearRampToValueAtTime(0.21, now + 0.025);
+      if (ctx.state === "running") {
+        nextStepTime = Math.max(nextStepTime, now + 0.03);
         stepMusic();
       }
     }
@@ -3685,9 +3810,16 @@ export function createHearthSound() {
       pieceIndex = 0;
       barIndex = 0;
       stepInBar = 0;
-      if (ctx && ctx.state === "running") {
-        nextStepTime = ctx.currentTime + 0.09;
-        if (!tapeChanged && musicOn) play("tune");
+      stopMusicVoices(0.015);
+      if (musicOn && musicGain && ctx) {
+        ensureDelays();
+        const now = ctx.currentTime;
+        musicGain.gain.setValueAtTime(0, now + 0.016);
+        musicGain.gain.linearRampToValueAtTime(0.21, now + 0.04);
+        if (ctx.state === "running") {
+          nextStepTime = now + 0.05;
+          if (!tapeChanged) play("tune");
+        }
       }
     }
     return currentStationLabel();
@@ -3706,6 +3838,7 @@ export function createHearthSound() {
     wake,
     play,
     pause() {
+      stopMusicVoices(0.01);
       if (ctx) ctx.suspend().catch(() => {});
     },
     musicEnabled: () => musicOn,
