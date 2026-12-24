@@ -11532,10 +11532,7 @@
         <staff>2</staff>
       </note>
       <note>
-        <pitch>
-          <step>F</step>
-          <octave>3</octave>
-        </pitch>
+        <rest/>
         <duration>60</duration>
         <voice>5</voice>
         <type>quarter</type>
@@ -12290,17 +12287,8 @@
         <type>quarter</type>
         <staff>2</staff>
       </note>
-      <direction placement="above">
-        <direction-type>
-          <words>F</words>
-        </direction-type>
-        <staff>2</staff>
-      </direction>
       <note>
-        <pitch>
-          <step>F</step>
-          <octave>3</octave>
-        </pitch>
+        <rest/>
         <duration>60</duration>
         <voice>5</voice>
         <type>quarter</type>
@@ -13006,11 +12994,7 @@
         <staff>2</staff>
       </note>
       <note>
-        <pitch>
-          <step>G</step>
-          <alter>-1</alter>
-          <octave>3</octave>
-        </pitch>
+        <rest/>
         <duration>60</duration>
         <voice>5</voice>
         <type>quarter</type>
@@ -13701,18 +13685,8 @@
         <type>quarter</type>
         <staff>2</staff>
       </note>
-      <direction placement="above">
-        <direction-type>
-          <words>G♭</words>
-        </direction-type>
-        <staff>2</staff>
-      </direction>
       <note>
-        <pitch>
-          <step>G</step>
-          <alter>-1</alter>
-          <octave>3</octave>
-        </pitch>
+        <rest/>
         <duration>60</duration>
         <voice>5</voice>
         <type>quarter</type>
@@ -17755,10 +17729,7 @@
         <staff>2</staff>
       </note>
       <note>
-        <pitch>
-          <step>F</step>
-          <octave>3</octave>
-        </pitch>
+        <rest/>
         <duration>60</duration>
         <voice>5</voice>
         <type>quarter</type>
