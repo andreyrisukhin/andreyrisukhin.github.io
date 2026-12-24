@@ -1,1617 +1,2774 @@
-// Hearth fire audio + spatialized vintage tabletop radio with 1950s Elvis
-// crooner ballads, blazing fire-zone rockabilly, window-zone chamber classical,
-// and cozy corner music-box lullabies — all responsive to radio L/R position,
-// room zone, and the active holiday on the wall calendar.
+// Hearth fire audio + spatialized vintage tabletop radio playing our Web Audio
+// renders of real seasonal pieces (and 18 decorated cassette tapes across
+// Christmas, Halloween, Valentine's Day, and the 4th of July).
 
 const MIDI_TO_HZ = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
+const NOTE_SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function N(name) {
+  if (typeof name === "number") return name;
+  const match = /^([A-G])([#b]?)(-?\d)$/.exec(name);
+  if (!match) throw new Error(`Invalid note name: ${name}`);
+  const accidental = match[2] === "#" ? 1 : match[2] === "b" ? -1 : 0;
+  return (Number(match[3]) + 1) * 12 + NOTE_SEMI[match[1]] + accidental;
+}
+
+function makeBar({ bass = null, guitar = null, choir = null, lead = null }) {
+  return {
+    bass: bass ? bass.map(([note, step]) => [N(note), step]) : undefined,
+    guitar: guitar ? guitar.map(N) : undefined,
+    choir: choir ? choir.map(N) : undefined,
+    lead: lead ? lead.map(([note, step, len, scoop = -0.25]) => [N(note), step, len, scoop]) : undefined,
+  };
+}
+
 const STATION_LABELS = {
   elvis: {
-    dec: "1957 Elvis Christmas",
-    oct: "1950s Haunted Crooner",
-    feb: "Weight of Love · Don't Speak",
-    jul: "1950s Memphis Summer Shuffle",
+    dec: "Blue Christmas · Silent Night",
+    oct: "This Is Halloween",
+    feb: "Don't Speak · Weight of Love",
+    jul: "Stars and Stripes Forever",
   },
   fire: {
-    dec: "Hot Fire Rockabilly",
-    oct: "Blazing Devil Boogie",
-    feb: "Burning Love Rockabilly",
-    jul: "Fireworks Rockabilly Boogie",
+    dec: "Jingle Bell Rock",
+    oct: "Hall of the Mountain King",
+    feb: "Burning Love",
+    jul: "Yankee Doodle",
   },
   classical: {
-    dec: "Winter Chamber Classical",
-    oct: "Autumn Nocturne Strings",
-    feb: "Moonlit Harp Nocturne",
-    jul: "Summer Night Serenade",
+    dec: "Carol of the Bells",
+    oct: "Into the Unknown (OTGW)",
+    feb: "Clair de Lune",
+    jul: "America the Beautiful",
   },
   lullaby: {
-    dec: "Tree-Side Holiday Music Box",
-    oct: "Pumpkin Lantern Lullaby",
-    feb: "Rosewood Music Box",
-    jul: "Firefly Acoustic Lullaby",
+    dec: "Greensleeves",
+    oct: "Danse Macabre",
+    feb: "Can't Help Falling in Love",
+    jul: "Shenandoah",
   },
 };
 
-// --- 1. ELVIS 1950s HOLIDAY BALLAD SUITE (center / hearth zone) ---
+// ============================================================================
+// 1. HEARTH / MAIN ZONE SUITES
+// ============================================================================
+
 const ELVIS_CHRISTMAS = [
+  // Elvis Presley — "Blue Christmas" (1957, E major, 12/8 slow crooner)
   {
+    title: "Blue Christmas",
     style: "elvis",
-    stepSec: 0.21,
+    stepSec: 0.195,
     stepsPerBar: 12,
     brush: [0, 3, 6, 9],
     backbeat: [3, 9],
     bars: [
-      {
+      // Pickup: "I'll have a" (G#3 B3 B3 -> E4)
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 6],
-          [47, 9],
+          ["E2", 0],
+          ["B2", 6],
         ],
-        guitar: [52, 56, 59, 64],
-        choir: [59, 64, 68],
-        lead: [[59, 9, 3, -0.5]],
-      },
-      {
-        bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [49, 9],
-        ],
-        guitar: [52, 56, 59, 64],
-        choir: [59, 64, 68],
+        guitar: ["E3", "G#3", "B3", "E4"],
+        choir: ["B3", "E4", "G#4"],
         lead: [
-          [64, 0, 5, -0.5],
-          [63, 5, 1, 0],
-          [64, 6, 3, -0.3],
-          [61, 9, 3, 0],
+          ["G#4", 6, 2, -0.3],
+          ["B4", 8, 2, -0.3],
+          ["B4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      // "Blue Christmas without you"
+      makeBar({
         bass: [
-          [40, 0],
-          [47, 3],
-          [44, 6],
-          [42, 9],
+          ["E2", 0],
+          ["G#2", 3],
+          ["B2", 6],
+          ["C#3", 9],
         ],
-        guitar: [52, 56, 61, 64],
-        choir: [59, 64, 68],
+        guitar: ["E3", "G#3", "B3", "E4"],
+        choir: ["B3", "E4", "G#4"],
         lead: [
-          [59, 0, 6, -0.3],
-          [56, 6, 3, -0.4],
-          [59, 9, 3, 0],
+          ["E4", 0, 2, -0.5],
+          ["F#4", 2, 1, 0],
+          ["G#4", 3, 4, -0.4],
+          ["G#4", 7, 1, 0],
+          ["F#4", 8, 1, 0],
+          ["G#4", 9, 3, -0.3],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [47, 0],
-          [42, 3],
-          [45, 6],
-          [47, 9],
+          ["B2", 0],
+          ["F#2", 3],
+          ["A2", 6],
+          ["B2", 9],
         ],
-        guitar: [51, 57, 59, 63],
-        choir: [57, 59, 63],
+        guitar: ["D#3", "A3", "B3", "F#4"],
+        choir: ["A3", "B3", "D#4"],
         lead: [
-          [63, 0, 4, -1],
-          [64, 4, 2, 0],
-          [63, 6, 3, 0],
-          [61, 9, 3, 0],
+          ["E4", 0, 2, 0],
+          ["E4", 2, 1, 0],
+          ["G#4", 3, 2, -0.4],
+          ["F#4", 5, 5, -0.3],
+          ["B3", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      // "I'll be so blue just thinking about you"
+      makeBar({
         bass: [
-          [47, 0],
-          [46, 3],
-          [45, 6],
-          [42, 9],
+          ["B2", 0],
+          ["F#2", 3],
+          ["A2", 6],
+          ["B2", 9],
         ],
-        guitar: [51, 57, 59, 63],
-        choir: [57, 59, 63],
+        guitar: ["D#3", "A3", "B3", "F#4"],
+        choir: ["A3", "B3", "D#4"],
         lead: [
-          [59, 0, 7, -0.3],
-          [59, 9, 3, -0.5],
+          ["D#4", 0, 2, -0.4],
+          ["F#4", 2, 1, 0],
+          ["A4", 3, 4, -0.5],
+          ["A4", 7, 1, 0],
+          ["F#4", 8, 1, 0],
+          ["A4", 9, 3, -0.3],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [50, 9],
+          ["E2", 0],
+          ["G#2", 3],
+          ["B2", 6],
+          ["E2", 9],
         ],
-        guitar: [52, 56, 62, 64],
-        choir: [56, 62, 64],
+        guitar: ["E3", "G#3", "B3", "E4"],
+        choir: ["B3", "E4", "G#4"],
         lead: [
-          [64, 0, 4, -0.5],
-          [67, 4, 2, -0.5],
-          [68, 6, 4, -1],
-          [64, 10, 2, 0],
+          ["E4", 0, 2, 0],
+          ["G#4", 2, 2, -0.3],
+          ["G#4", 4, 5, -0.3],
+          ["G#4", 9, 1, 0],
+          ["A4", 10, 1, 0],
+          ["B4", 11, 1, 0],
         ],
-      },
-      {
+      }),
+      // "Decorations of red on a green Christmas tree"
+      makeBar({
         bass: [
-          [45, 0],
-          [49, 3],
-          [52, 6],
-          [49, 9],
+          ["E2", 0],
+          ["G#2", 3],
+          ["B2", 6],
+          ["D3", 9],
         ],
-        guitar: [52, 57, 61, 64],
-        choir: [57, 61, 64],
+        guitar: ["E3", "G#3", "D4", "E4"],
+        choir: ["G#3", "B3", "D4"],
         lead: [
-          [69, 0, 5, -0.5],
-          [68, 5, 1, 0],
-          [66, 6, 3, 0],
-          [64, 9, 3, 0],
+          ["B4", 0, 3, -0.4],
+          ["A4", 3, 1, 0],
+          ["G#4", 4, 2, 0],
+          ["B4", 6, 3, -0.3],
+          ["A4", 9, 1, 0],
+          ["G#4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [42, 0],
-          [46, 3],
-          [49, 6],
-          [46, 9],
+          ["A2", 0],
+          ["C#3", 3],
+          ["E3", 6],
+          ["C#3", 9],
         ],
-        guitar: [54, 58, 61, 64],
-        choir: [58, 61, 64],
+        guitar: ["E3", "A3", "C#4", "E4"],
+        choir: ["A3", "C#4", "E4"],
         lead: [
-          [66, 0, 5, -0.5],
-          [64, 5, 1, 0],
-          [63, 6, 3, 0],
-          [61, 9, 3, 0],
+          ["F#4", 0, 2, -0.4],
+          ["F#4", 2, 1, 0],
+          ["G#4", 3, 2, 0],
+          ["A4", 5, 5, -0.4],
+          ["F#4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      // "Won't be the same dear, if you're not here with me"
+      makeBar({
         bass: [
-          [47, 0],
-          [42, 3],
-          [45, 6],
-          [47, 9],
+          ["F#2", 0],
+          ["A#2", 3],
+          ["C#3", 6],
+          ["F#2", 9],
         ],
-        guitar: [51, 57, 59, 63],
-        choir: [57, 59, 63],
+        guitar: ["F#3", "A#3", "C#4", "E4"],
+        choir: ["A#3", "C#4", "E4"],
         lead: [
-          [59, 0, 6, -0.3],
-          [61, 6, 3, -0.5],
-          [63, 9, 3, 0],
+          ["A#4", 0, 2, -0.5],
+          ["F#4", 2, 1, 0],
+          ["E4", 3, 1, 0],
+          ["F#4", 4, 2, 0],
+          ["G#4", 6, 2, 0],
+          ["G#4", 8, 1, 0],
+          ["F#4", 9, 3, -0.3],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [49, 9],
+          ["B2", 0],
+          ["A2", 3],
+          ["G#2", 6],
+          ["F#2", 9],
         ],
-        guitar: [52, 56, 59, 64],
-        choir: [59, 64, 68],
+        guitar: ["D#3", "A3", "B3", "F#4"],
+        choir: ["A3", "B3", "D#4"],
         lead: [
-          [64, 0, 5, -0.5],
-          [61, 5, 1, 0],
-          [59, 6, 3, 0],
-          [56, 9, 3, -0.4],
+          ["F#4", 0, 1, 0],
+          ["E4", 1, 1, 0],
+          ["D#4", 2, 2, 0],
+          ["D#4", 4, 2, 0],
+          ["E4", 6, 2, 0],
+          ["E4", 8, 1, 0],
+          ["F#4", 9, 3, -0.3],
         ],
-      },
-      {
+      }),
+      // "You'll be doin' all right with your Christmas of white"
+      makeBar({
         bass: [
-          [45, 0],
-          [49, 3],
-          [45, 6],
-          [48, 9],
+          ["E2", 0],
+          ["G#2", 3],
+          ["B2", 6],
+          ["D3", 9],
         ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
+        guitar: ["E3", "G#3", "D4", "E4"],
+        choir: ["G#3", "B3", "D4"],
         lead: [
-          [64, 0, 4, -0.3],
-          [66, 4, 2, 0],
-          [64, 6, 3, 0],
-          [60, 9, 3, -0.3],
+          ["G#4", 0, 1, 0],
+          ["A4", 1, 1, 0],
+          ["B4", 2, 2, -0.3],
+          ["A4", 4, 1, 0],
+          ["G#4", 5, 1, 0],
+          ["G#4", 6, 1, 0],
+          ["A4", 7, 1, 0],
+          ["B4", 8, 4, -0.4],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [45, 9],
+          ["A2", 0],
+          ["C#3", 3],
+          ["E3", 6],
+          ["A2", 9],
         ],
-        guitar: [52, 56, 59, 63],
-        choir: [56, 59, 63],
+        guitar: ["E3", "A3", "C#4", "E4"],
+        choir: ["A3", "C#4", "E4"],
         lead: [
-          [59, 0, 4, -0.3],
-          [61, 4, 2, 0],
-          [59, 6, 3, 0],
-          [57, 9, 3, 0],
+          ["A4", 0, 1, 0],
+          ["G#4", 1, 1, 0],
+          ["F#4", 2, 2, 0],
+          ["F#4", 4, 1, 0],
+          ["G#4", 5, 1, 0],
+          ["A4", 6, 2, 0],
+          ["B4", 8, 2, 0],
+          ["C#5", 10, 2, -0.4],
         ],
-      },
-      {
+      }),
+      // "But I'll have a blue, blue, blue, blue Christmas"
+      makeBar({
         bass: [
-          [40, 0],
-          [47, 6],
-          [40, 9],
+          ["B2", 0],
+          ["F#2", 3],
+          ["A2", 6],
+          ["B2", 9],
         ],
-        guitar: [52, 56, 59, 61],
-        choir: [56, 59, 64],
-        lead: [[56, 0, 9, -0.5]],
-      },
+        guitar: ["D#3", "A3", "B3", "F#4"],
+        choir: ["A3", "B3", "D#4"],
+        lead: [
+          ["B4", 0, 2, -0.3],
+          ["D#4", 2, 1, 0],
+          ["E4", 3, 1, 0],
+          ["F#4", 4, 2, -0.4],
+          ["G#4", 6, 2, -0.3],
+          ["F#4", 8, 2, 0],
+          ["G#4", 10, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["E2", 0],
+          ["B2", 6],
+          ["E2", 9],
+        ],
+        guitar: ["E3", "G#3", "B3", "E4"],
+        choir: ["B3", "E4", "G#4"],
+        lead: [
+          ["F#4", 0, 2, 0],
+          ["E4", 2, 10, -0.4],
+        ],
+      }),
     ],
   },
-  // Silent Night (1957 Elvis slow 12/8 crooner arrangement in C major)
+  // Franz Gruber — "Silent Night" (C major, 6/8 warm holiday ballad)
   {
+    title: "Silent Night",
     style: "elvis",
-    stepSec: 0.22,
+    stepSec: 0.24,
     stepsPerBar: 12,
     brush: [0, 3, 6, 9],
     backbeat: [3, 9],
     bars: [
-      {
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
+          ["C3", 0],
+          ["G2", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [55, 60, 64],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
         lead: [
-          [60, 0, 3, -0.4],
-          [62, 3, 1, 0],
-          [60, 4, 2, 0],
-          [57, 6, 6, -0.3],
+          ["G4", 0, 3, -0.25],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 2, 0],
+          ["E4", 6, 6, -0.25],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
+          ["C3", 0],
+          ["G2", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [55, 60, 64],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
         lead: [
-          [60, 0, 3, -0.4],
-          [62, 3, 1, 0],
-          [60, 4, 2, 0],
-          [57, 6, 6, -0.3],
+          ["G4", 0, 3, -0.25],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 2, 0],
+          ["E4", 6, 6, -0.25],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [43, 0],
-          [47, 6],
-          [50, 9],
+          ["G2", 0],
+          ["D3", 6],
         ],
-        guitar: [47, 50, 53, 55],
-        choir: [53, 55, 59],
+        guitar: ["G3", "B3", "D4", "F4"],
+        choir: ["F3", "B3", "D4"],
         lead: [
-          [67, 0, 4, -0.5],
-          [67, 4, 2, 0],
-          [64, 6, 6, -0.3],
+          ["D5", 0, 4, -0.3],
+          ["D5", 4, 2, 0],
+          ["B4", 6, 6, -0.2],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
-          [48, 9],
+          ["C3", 0],
+          ["G2", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [55, 60, 64],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
         lead: [
-          [65, 0, 4, -0.3],
-          [65, 4, 2, 0],
-          [60, 6, 6, -0.3],
+          ["C5", 0, 4, -0.25],
+          ["C5", 4, 2, 0],
+          ["G4", 6, 6, -0.2],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [41, 0],
-          [45, 6],
+          ["F2", 0],
+          ["C3", 6],
         ],
-        guitar: [48, 53, 57, 60],
-        choir: [53, 57, 60],
+        guitar: ["F3", "A3", "C4", "F4"],
+        choir: ["F3", "A3", "C4"],
         lead: [
-          [62, 0, 4, -0.4],
-          [62, 4, 2, 0],
-          [65, 6, 3, -0.3],
-          [64, 9, 1, 0],
-          [62, 10, 2, 0],
+          ["A4", 0, 4, -0.25],
+          ["A4", 4, 2, 0],
+          ["C5", 6, 3, -0.3],
+          ["B4", 9, 1, 0],
+          ["A4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
+          ["C3", 0],
+          ["G2", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [55, 60, 64],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
         lead: [
-          [60, 0, 3, -0.3],
-          [62, 3, 1, 0],
-          [60, 4, 2, 0],
-          [57, 6, 6, -0.3],
+          ["G4", 0, 3, -0.2],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 2, 0],
+          ["E4", 6, 6, -0.25],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [43, 0],
-          [47, 6],
+          ["F2", 0],
+          ["C3", 6],
         ],
-        guitar: [47, 50, 53, 55],
-        choir: [53, 55, 59],
+        guitar: ["F3", "A3", "C4", "F4"],
+        choir: ["F3", "A3", "C4"],
         lead: [
-          [67, 0, 4, -0.5],
-          [67, 4, 2, 0],
-          [70, 6, 3, -0.5],
-          [67, 9, 1, 0],
-          [64, 10, 2, 0],
+          ["A4", 0, 4, -0.25],
+          ["A4", 4, 2, 0],
+          ["C5", 6, 3, -0.3],
+          ["B4", 9, 1, 0],
+          ["A4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [45, 6],
-          [43, 9],
+          ["C3", 0],
+          ["G2", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [55, 60, 64],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
         lead: [
-          [65, 0, 6, -0.3],
-          [69, 6, 6, -0.4],
+          ["G4", 0, 3, -0.2],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 2, 0],
+          ["E4", 6, 6, -0.25],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
+          ["G2", 0],
+          ["D3", 6],
         ],
-        guitar: [48, 52, 55, 60],
-        choir: [52, 55, 60],
+        guitar: ["G3", "B3", "D4", "F4"],
+        choir: ["F3", "B3", "D4"],
         lead: [
-          [65, 0, 3, 0],
-          [60, 3, 1, 0],
-          [57, 4, 2, 0],
-          [60, 6, 3, -0.3],
-          [58, 9, 1, 0],
-          [55, 10, 2, 0],
+          ["D5", 0, 4, -0.3],
+          ["D5", 4, 2, 0],
+          ["F5", 6, 3, -0.3],
+          ["D5", 9, 1, 0],
+          ["B4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
-          [48, 9],
+          ["C3", 0],
+          ["E2", 6],
         ],
-        guitar: [48, 52, 55, 57],
-        choir: [52, 55, 60],
-        lead: [[53, 0, 10, -0.4]],
-      },
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
+        lead: [
+          ["C5", 0, 6, -0.3],
+          ["E5", 6, 6, -0.25],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["G2", 0],
+          ["G2", 6],
+        ],
+        guitar: ["G3", "B3", "D4", "F4"],
+        choir: ["G3", "B3", "D4"],
+        lead: [
+          ["C5", 0, 2, 0],
+          ["G4", 2, 2, 0],
+          ["E4", 4, 2, 0],
+          ["G4", 6, 3, -0.25],
+          ["F4", 9, 1, 0],
+          ["D4", 10, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["C3", 0],
+          ["G2", 6],
+          ["C3", 9],
+        ],
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
+        lead: [["C4", 0, 11, -0.2]],
+      }),
     ],
   },
 ];
 
 const ELVIS_HALLOWEEN = [
+  // Danny Elfman — "This Is Halloween" (The Nightmare Before Christmas, C minor)
   {
-    style: "elvis",
-    stepSec: 0.2,
-    stepsPerBar: 12,
-    brush: [0, 3, 6, 9],
-    backbeat: [3, 9],
+    title: "This Is Halloween",
+    style: "rock",
+    stepSec: 0.165,
+    stepsPerBar: 8,
+    brush: [0, 2, 4, 6],
+    backbeat: [2, 6],
     bars: [
-      {
+      // "Boys and girls of every age" (G G G G Ab F F)
+      makeBar({
         bass: [
-          [45, 0],
-          [48, 3],
-          [52, 6],
-          [51, 9],
+          ["C2", 0],
+          ["G2", 2],
+          ["C2", 4],
+          ["G2", 6],
         ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
+        guitar: ["C3", "Eb3", "G3", "C4"],
+        choir: ["C4", "Eb4", "G4"],
         lead: [
-          [64, 0, 5, -0.6],
-          [63, 5, 1, 0],
-          [64, 6, 3, -0.4],
-          [60, 9, 3, 0],
+          ["G4", 0, 1, 0],
+          ["G4", 1, 1, 0],
+          ["G4", 2, 1, 0],
+          ["G4", 3, 1, 0],
+          ["Ab4", 4, 1, -0.2],
+          ["F4", 5, 1, 0],
+          ["F4", 6, 2, 0],
         ],
-      },
-      {
+      }),
+      // "Wouldn't you like to see something strange?" (F F F F F G Ab G)
+      makeBar({
         bass: [
-          [45, 0],
-          [48, 3],
-          [47, 6],
-          [45, 9],
+          ["F2", 0],
+          ["C3", 2],
+          ["G2", 4],
+          ["B2", 6],
         ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
+        guitar: ["F3", "Ab3", "C4", "D4"],
+        choir: ["F3", "Ab3", "D4"],
         lead: [
-          [57, 0, 6, -0.4],
-          [60, 6, 3, -0.5],
-          [64, 9, 3, 0],
+          ["F4", 0, 1, 0],
+          ["F4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["F4", 3, 1, 0],
+          ["F4", 4, 1, 0],
+          ["G4", 5, 1, 0],
+          ["Ab4", 6, 1, 0],
+          ["G4", 7, 1, 0],
         ],
-      },
-      {
+      }),
+      // "Come with us and you will see" (G G G Ab Bb Ab G F)
+      makeBar({
         bass: [
-          [50, 0],
-          [53, 3],
-          [57, 6],
-          [53, 9],
+          ["C2", 0],
+          ["G2", 2],
+          ["C2", 4],
+          ["Bb2", 6],
         ],
-        guitar: [53, 57, 62, 65],
-        choir: [57, 62, 65],
+        guitar: ["C3", "Eb3", "G3", "Bb3"],
+        choir: ["Eb4", "G4", "Bb4"],
         lead: [
-          [65, 0, 5, -0.5],
-          [64, 5, 1, 0],
-          [62, 6, 3, 0],
-          [60, 9, 3, 0],
+          ["G4", 0, 1, 0],
+          ["G4", 1, 1, 0],
+          ["G4", 2, 1, 0],
+          ["Ab4", 3, 1, 0],
+          ["Bb4", 4, 1, -0.2],
+          ["Ab4", 5, 1, 0],
+          ["G4", 6, 1, 0],
+          ["F4", 7, 1, 0],
         ],
-      },
-      {
+      }),
+      // "This, our town of Halloween!" (F F F Ab G Eb D G)
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [44, 9],
+          ["F2", 0],
+          ["C3", 2],
+          ["G2", 4],
+          ["G2", 6],
         ],
-        guitar: [52, 56, 59, 62],
-        choir: [56, 59, 64],
+        guitar: ["F3", "Ab3", "B3", "D4"],
+        choir: ["F3", "B3", "D4"],
         lead: [
-          [64, 0, 4, -0.8],
-          [62, 4, 2, 0],
-          [59, 6, 6, -0.4],
+          ["F4", 0, 1, 0],
+          ["F4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["Ab4", 3, 1, 0],
+          ["G4", 4, 1, 0],
+          ["Eb4", 5, 1, 0],
+          ["D4", 6, 1, 0],
+          ["G4", 7, 1, 0],
         ],
-      },
-      {
+      }),
+      // "This is Halloween, this is Halloween!" (Bb Bb Bb A G | Bb Bb Bb A G)
+      makeBar({
         bass: [
-          [41, 0],
-          [45, 3],
-          [48, 6],
-          [47, 9],
+          ["C2", 0],
+          ["G2", 2],
+          ["C2", 4],
+          ["G2", 6],
         ],
-        guitar: [53, 57, 60, 64],
-        choir: [57, 60, 64],
+        guitar: ["C3", "Eb3", "G3", "Bb3"],
+        choir: ["C4", "Eb4", "G4"],
         lead: [
-          [69, 0, 5, -0.5],
-          [68, 5, 1, 0],
-          [64, 6, 3, 0],
-          [60, 9, 3, 0],
+          ["Bb4", 0, 1, 0],
+          ["Bb4", 1, 1, 0],
+          ["Bb4", 2, 1, 0],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 4, -0.25],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [40, 0],
-          [44, 3],
-          [47, 6],
-          [44, 9],
+          ["C2", 0],
+          ["G2", 2],
+          ["C2", 4],
+          ["G2", 6],
         ],
-        guitar: [52, 56, 59, 62],
-        choir: [56, 59, 62],
+        guitar: ["C3", "Eb3", "G3", "Bb3"],
+        choir: ["C4", "Eb4", "G4"],
         lead: [
-          [62, 0, 4, -0.5],
-          [60, 4, 2, 0],
-          [59, 6, 3, 0],
-          [56, 9, 3, -0.4],
+          ["Bb4", 0, 1, 0],
+          ["Bb4", 1, 1, 0],
+          ["Bb4", 2, 1, 0],
+          ["A4", 3, 1, 0],
+          ["G4", 4, 4, -0.25],
         ],
-      },
-      {
+      }),
+      // "Pumpkins scream in the dead of night!" (Bb F F Eb Db C G G)
+      makeBar({
         bass: [
-          [45, 0],
-          [48, 3],
-          [45, 6],
-          [40, 9],
+          ["Db2", 0],
+          ["Ab2", 2],
+          ["G2", 4],
+          ["G2", 6],
         ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
-        lead: [[57, 0, 9, -0.5]],
-      },
+        guitar: ["Db3", "F3", "Ab3", "C4"],
+        choir: ["Db4", "F4", "Ab4"],
+        lead: [
+          ["Bb4", 0, 1, 0],
+          ["F4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["Eb4", 3, 1, 0],
+          ["Db4", 4, 1, 0],
+          ["C4", 5, 1, 0],
+          ["G4", 6, 1, 0],
+          ["G4", 7, 1, 0],
+        ],
+      }),
+      // "This is Halloween! Everybody make a scene!" (C5 C5 C5 B4 A4 | B4 G4 G4)
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["Eb3", 2],
+          ["G2", 4],
+          ["B2", 6],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "G4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["C5", 0, 1, 0],
+          ["C5", 1, 1, 0],
+          ["C5", 2, 1, 0],
+          ["B4", 3, 1, 0],
+          ["A4", 4, 2, 0],
+          ["B4", 6, 1, 0],
+          ["G4", 7, 1, 0],
+        ],
+      }),
+      // "Halloween! Halloween! Halloween! Halloween!" (Ab G F | B Bb Ab)
+      makeBar({
+        bass: [
+          ["F2", 0],
+          ["C3", 2],
+          ["Ab2", 4],
+          ["G2", 6],
+        ],
+        guitar: ["F3", "Ab3", "C4", "Eb4"],
+        choir: ["F3", "Ab3", "C4"],
+        lead: [
+          ["Ab4", 0, 1, 0],
+          ["G4", 1, 1, 0],
+          ["F4", 2, 2, 0],
+          ["Ab4", 4, 1, 0],
+          ["G4", 5, 1, 0],
+          ["F4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["G2", 0],
+          ["B2", 2],
+          ["D3", 4],
+          ["G2", 6],
+        ],
+        guitar: ["G3", "B3", "D4", "F4"],
+        choir: ["G3", "B3", "D4"],
+        lead: [
+          ["B4", 0, 1, 0],
+          ["Bb4", 1, 1, 0],
+          ["Ab4", 2, 2, 0],
+          ["B4", 4, 1, 0],
+          ["Bb4", 5, 1, 0],
+          ["Ab4", 6, 2, 0],
+        ],
+      }),
+      // "In this town we call home, everyone hail to the pumpkin song!"
+      makeBar({
+        bass: [
+          ["C2", 0],
+          ["G2", 2],
+          ["Ab2", 4],
+          ["G2", 6],
+        ],
+        guitar: ["C3", "Eb3", "G3", "C4"],
+        choir: ["C4", "Eb4", "G4"],
+        lead: [
+          ["B4", 0, 1, 0],
+          ["B4", 1, 1, 0],
+          ["C5", 2, 2, 0],
+          ["B4", 4, 1, 0],
+          ["B4", 5, 1, 0],
+          ["C5", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["F2", 0],
+          ["G2", 4],
+          ["C2", 6],
+        ],
+        guitar: ["F3", "Ab3", "G3", "C4"],
+        choir: ["C4", "Eb4", "G4"],
+        lead: [
+          ["B4", 0, 1, 0],
+          ["C5", 1, 1, 0],
+          ["Bb4", 2, 1, 0],
+          ["Ab4", 3, 1, 0],
+          ["G4", 4, 1, 0],
+          ["C5", 5, 2, -0.3],
+          ["C4", 7, 1, 0],
+        ],
+      }),
     ],
   },
 ];
 
 const ELVIS_VALENTINE = [
-  // 1. "Weight of Love" — slow brooding 12/8 E-minor blues-rock ballad (Em -> G -> Am -> C -> B7)
-  {
-    title: "Weight of Love",
-    style: "elvis",
-    stepSec: 0.235,
-    stepsPerBar: 12,
-    brush: [0, 3, 6, 9],
-    backbeat: [3, 9],
-    bars: [
-      {
-        bass: [
-          [40, 0],
-          [47, 6],
-          [43, 9],
-        ],
-        guitar: [52, 55, 59, 64],
-        choir: [55, 59, 64],
-        lead: [
-          [64, 0, 5, -0.5],
-          [67, 5, 1, 0],
-          [69, 6, 3, -0.4],
-          [71, 9, 3, -0.5],
-        ],
-      },
-      {
-        bass: [
-          [43, 0],
-          [47, 3],
-          [50, 6],
-          [47, 9],
-        ],
-        guitar: [55, 59, 62, 67],
-        choir: [59, 62, 67],
-        lead: [
-          [71, 0, 6, -0.3],
-          [69, 6, 3, 0],
-          [67, 9, 3, -0.3],
-        ],
-      },
-      {
-        bass: [
-          [45, 0],
-          [48, 3],
-          [52, 6],
-          [48, 9],
-        ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
-        lead: [
-          [69, 0, 4, -0.6],
-          [72, 4, 2, -0.3],
-          [71, 6, 3, 0],
-          [69, 9, 3, 0],
-        ],
-      },
-      {
-        bass: [
-          [48, 0],
-          [43, 3],
-          [48, 6],
-          [47, 9],
-        ],
-        guitar: [52, 55, 60, 64],
-        choir: [55, 60, 64],
-        lead: [
-          [67, 0, 6, -0.4],
-          [64, 6, 3, -0.3],
-          [62, 9, 3, 0],
-        ],
-      },
-      {
-        bass: [
-          [40, 0],
-          [43, 3],
-          [47, 6],
-          [43, 9],
-        ],
-        guitar: [52, 55, 59, 64],
-        choir: [55, 59, 64],
-        lead: [
-          [76, 0, 5, -0.7],
-          [74, 5, 1, 0],
-          [71, 6, 3, -0.3],
-          [69, 9, 3, 0],
-        ],
-      },
-      {
-        bass: [
-          [43, 0],
-          [47, 3],
-          [50, 6],
-          [47, 9],
-        ],
-        guitar: [55, 59, 62, 67],
-        choir: [59, 62, 67],
-        lead: [
-          [71, 0, 4, -0.4],
-          [69, 4, 2, 0],
-          [67, 6, 3, -0.3],
-          [66, 9, 3, 0],
-        ],
-      },
-      {
-        bass: [
-          [45, 0],
-          [48, 3],
-          [52, 6],
-          [45, 9],
-        ],
-        guitar: [52, 57, 60, 64],
-        choir: [57, 60, 64],
-        lead: [
-          [67, 0, 3, -0.5],
-          [69, 3, 3, -0.5],
-          [67, 6, 3, 0],
-          [64, 9, 3, -0.3],
-        ],
-      },
-      {
-        bass: [
-          [47, 0],
-          [42, 3],
-          [45, 6],
-          [47, 9],
-        ],
-        guitar: [51, 57, 59, 63],
-        choir: [57, 59, 63],
-        lead: [
-          [66, 0, 4, -0.4],
-          [67, 4, 2, 0],
-          [66, 6, 3, 0],
-          [63, 9, 3, -0.4],
-        ],
-      },
-    ],
-  },
-  // 2. "Don't Speak" — heartfelt C-minor heartbreak ballad (Cm -> Gm -> Fm -> Bb/G7 -> Cm -> Ab -> G7)
+  // 1. No Doubt — "Don't Speak" (1995, C minor verse -> F minor chorus, 76 BPM)
   {
     title: "Don't Speak",
-    style: "elvis",
-    stepSec: 0.215,
+    style: "rock",
+    stepSec: 0.197,
+    stepsPerBar: 8,
+    brush: [0, 2, 4, 6],
+    backbeat: [2, 6],
+    bars: [
+      // Verse: "You and me" (Cm: F G F)
+      makeBar({
+        bass: [
+          ["C3", 0],
+          ["G2", 4],
+        ],
+        guitar: ["C3", "G3", "C4", "Eb4"],
+        choir: ["G3", "C4", "Eb4"],
+        lead: [
+          ["F4", 0, 3, -0.3],
+          ["G4", 3, 2, -0.2],
+          ["F4", 5, 3, 0],
+        ],
+      }),
+      // "We used to be together" (Gm: Eb F G F Eb G C)
+      makeBar({
+        bass: [
+          ["G2", 0],
+          ["D3", 4],
+        ],
+        guitar: ["G3", "Bb3", "D4", "G4"],
+        choir: ["G3", "Bb3", "D4"],
+        lead: [
+          ["Eb4", 0, 1, 0],
+          ["F4", 1, 1, 0],
+          ["G4", 2, 2, -0.25],
+          ["F4", 4, 1, 0],
+          ["Eb4", 5, 1, 0],
+          ["G4", 6, 1, 0],
+          ["C4", 7, 1, 0],
+        ],
+      }),
+      // "Everyday together, always" (Fm -> Bb: F G F Eb G C G F)
+      makeBar({
+        bass: [
+          ["F2", 0],
+          ["Bb2", 4],
+        ],
+        guitar: ["F3", "Ab3", "C4", "F4"],
+        choir: ["F3", "Ab3", "C4"],
+        lead: [
+          ["F4", 0, 1, 0],
+          ["G4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["Eb4", 3, 1, 0],
+          ["G4", 4, 1, 0],
+          ["C4", 5, 1, 0],
+          ["G4", 6, 1, 0],
+          ["F4", 7, 1, 0],
+        ],
+      }),
+      // "And if it's real, well I don't want to know..." (Ab -> G7 -> C7)
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["G2", 4],
+          ["C3", 6],
+        ],
+        guitar: ["Eb3", "Ab3", "C4", "G4"],
+        choir: ["G3", "Bb3", "E4"],
+        lead: [
+          ["G4", 0, 1, 0],
+          ["F4", 1, 1, 0],
+          ["Eb4", 2, 1, 0],
+          ["Db4", 3, 1, 0],
+          ["F4", 4, 2, -0.2],
+          ["E4", 6, 2, 0],
+        ],
+      }),
+      // Chorus: "Don't speak" (Fm -> Bbm: F4 ---- Ab4)
+      makeBar({
+        bass: [
+          ["F2", 0],
+          ["C3", 2],
+          ["Bb2", 4],
+          ["F2", 6],
+        ],
+        guitar: ["F3", "Ab3", "C4", "F4"],
+        choir: ["F3", "Ab3", "C4"],
+        lead: [
+          ["F4", 0, 3, -0.4],
+          ["Ab4", 3, 5, -0.35],
+        ],
+      }),
+      // "I know just what you're sayin'" (Eb -> C: C Db F G F Ab G)
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Bb2", 2],
+          ["C3", 4],
+          ["G2", 6],
+        ],
+        guitar: ["Eb3", "G3", "Bb3", "Eb4"],
+        choir: ["G3", "Bb3", "Eb4"],
+        lead: [
+          ["C4", 0, 1, 0],
+          ["Db4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["G4", 3, 2, -0.25],
+          ["F4", 5, 1, 0],
+          ["Ab4", 6, 1, 0],
+          ["G4", 7, 1, 0],
+        ],
+      }),
+      // "So please stop explainin'" (Bbm -> C: C F G F G Ab)
+      makeBar({
+        bass: [
+          ["Bb2", 0],
+          ["F2", 2],
+          ["C3", 4],
+          ["G2", 6],
+        ],
+        guitar: ["Bb3", "Db4", "F4", "Bb4"],
+        choir: ["F3", "Bb3", "Db4"],
+        lead: [
+          ["C4", 0, 2, 0],
+          ["F4", 2, 1, 0],
+          ["G4", 3, 2, -0.25],
+          ["F4", 5, 1, 0],
+          ["G4", 6, 1, 0],
+          ["Ab4", 7, 1, 0],
+        ],
+      }),
+      // "Don't tell me 'cause it hurts" (C -> Fm: C C E G E F)
+      makeBar({
+        bass: [
+          ["C3", 0],
+          ["G2", 2],
+          ["F2", 4],
+          ["C3", 6],
+        ],
+        guitar: ["C3", "E3", "G3", "C4"],
+        choir: ["E3", "G3", "C4"],
+        lead: [
+          ["C4", 0, 1, 0],
+          ["C4", 1, 1, 0],
+          ["E4", 2, 1, 0],
+          ["G4", 3, 1, 0],
+          ["E4", 4, 1, 0],
+          ["F4", 5, 3, -0.3],
+        ],
+      }),
+      // Chorus 2: "Don't speak" (Fm -> Bbm: F4 ---- Ab4)
+      makeBar({
+        bass: [
+          ["F2", 0],
+          ["C3", 2],
+          ["Bb2", 4],
+          ["F2", 6],
+        ],
+        guitar: ["F3", "Ab3", "C4", "F4"],
+        choir: ["F3", "Ab3", "C4"],
+        lead: [
+          ["F4", 0, 3, -0.4],
+          ["Ab4", 3, 5, -0.35],
+        ],
+      }),
+      // "I know what you're thinkin'" (Eb -> C: F F G F Ab G)
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Bb2", 2],
+          ["C3", 4],
+          ["G2", 6],
+        ],
+        guitar: ["Eb3", "G3", "Bb3", "Eb4"],
+        choir: ["G3", "Bb3", "Eb4"],
+        lead: [
+          ["F4", 1, 1, 0],
+          ["F4", 2, 1, 0],
+          ["G4", 3, 2, -0.25],
+          ["F4", 5, 1, 0],
+          ["Ab4", 6, 1, 0],
+          ["G4", 7, 1, 0],
+        ],
+      }),
+      // "I don't need your reasons" (Bbm -> C: C F G Ab G Ab)
+      makeBar({
+        bass: [
+          ["Bb2", 0],
+          ["F2", 2],
+          ["C3", 4],
+          ["G2", 6],
+        ],
+        guitar: ["Bb3", "Db4", "F4", "Bb4"],
+        choir: ["F3", "Bb3", "Db4"],
+        lead: [
+          ["C4", 0, 2, 0],
+          ["F4", 2, 1, 0],
+          ["G4", 3, 1, 0],
+          ["Ab4", 4, 2, -0.25],
+          ["G4", 6, 1, 0],
+          ["Ab4", 7, 1, 0],
+        ],
+      }),
+      // "Don't tell me 'cause it hurts!" (Bbm -> C -> Fm: C5 C5 Bb4 Bb4 Ab4 Ab4 -> F4)
+      makeBar({
+        bass: [
+          ["Bb2", 0],
+          ["C3", 3],
+          ["F2", 6],
+        ],
+        guitar: ["F3", "Ab3", "C4", "F4"],
+        choir: ["F3", "Ab3", "C4"],
+        lead: [
+          ["C5", 0, 1, 0],
+          ["C5", 1, 1, 0],
+          ["Bb4", 2, 1, 0],
+          ["Bb4", 3, 1, 0],
+          ["Ab4", 4, 2, -0.3],
+          ["F4", 6, 2, -0.25],
+        ],
+      }),
+    ],
+  },
+  // 2. The Black Keys — "Weight of Love" (2014, E minor Dorian: Em -> A vamp into Em -> G -> D -> C)
+  {
+    title: "Weight of Love",
+    style: "rock",
+    stepSec: 0.2,
     stepsPerBar: 12,
     brush: [0, 3, 6, 9],
     backbeat: [3, 9],
     bars: [
-      {
+      // Hypnotic Em -> A (Asus4 -> A) Dorian intro + soaring pentatonic guitar lead
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
-          [48, 9],
+          ["E2", 0],
+          ["E2", 6],
+          ["B2", 9],
         ],
-        guitar: [48, 55, 60, 63],
-        choir: [55, 60, 63],
+        guitar: ["E3", "G3", "B3", "E4"],
+        choir: ["G3", "B3", "E4"],
         lead: [
-          [67, 0, 4, -0.4],
-          [63, 4, 2, 0],
-          [62, 6, 3, -0.3],
-          [60, 9, 3, 0],
+          ["B4", 0, 6, -0.8],
+          ["A4", 6, 3, 0],
+          ["G4", 9, 3, -0.3],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [43, 0],
-          [46, 3],
-          [50, 6],
-          [46, 9],
+          ["A2", 0],
+          ["A2", 6],
+          ["E2", 9],
         ],
-        guitar: [50, 55, 58, 62],
-        choir: [55, 58, 62],
+        guitar: ["E3", "A3", "D4", "C#4"],
+        choir: ["A3", "C#4", "E4"],
         lead: [
-          [62, 0, 3, -0.3],
-          [65, 3, 3, -0.4],
-          [67, 6, 3, -0.3],
-          [65, 9, 3, 0],
+          ["E4", 0, 5, -0.4],
+          ["G4", 5, 1, 0],
+          ["A4", 6, 6, -0.6],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [41, 0],
-          [44, 3],
-          [48, 6],
-          [44, 9],
+          ["E2", 0],
+          ["G2", 6],
+          ["B2", 9],
         ],
-        guitar: [48, 53, 56, 60],
-        choir: [53, 56, 60],
+        guitar: ["E3", "G3", "B3", "E4"],
+        choir: ["G3", "B3", "E4"],
         lead: [
-          [65, 0, 4, -0.4],
-          [63, 4, 2, 0],
-          [62, 6, 3, 0],
-          [60, 9, 3, -0.3],
+          ["D5", 0, 5, -1.0],
+          ["E5", 5, 4, -0.4],
+          ["D5", 9, 3, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [46, 0],
-          [46, 3],
-          [43, 6],
-          [43, 9],
+          ["A2", 0],
+          ["A2", 6],
+          ["G2", 9],
         ],
-        guitar: [50, 53, 58, 62],
-        choir: [53, 59, 62],
+        guitar: ["E3", "A3", "D4", "C#4"],
+        choir: ["A3", "C#4", "E4"],
         lead: [
-          [62, 0, 4, -0.3],
-          [60, 4, 2, 0],
-          [59, 6, 4, -0.4],
-          [55, 10, 2, 0],
+          ["B4", 0, 4, -0.5],
+          ["A4", 4, 2, 0],
+          ["G4", 6, 3, -0.4],
+          ["E4", 9, 3, 0],
         ],
-      },
-      {
+      }),
+      // Break & Chorus: "Don't give yourself away to the weight of love" (Em -> G -> D -> C)
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 3],
-          [48, 6],
-          [46, 9],
+          ["E2", 0],
+          ["B2", 6],
+          ["E2", 9],
         ],
-        guitar: [48, 55, 60, 63],
-        choir: [55, 60, 63],
+        guitar: ["E3", "G3", "B3", "E4"],
+        choir: ["G3", "B3", "E4"],
         lead: [
-          [67, 0, 3, -0.4],
-          [67, 3, 3, -0.2],
-          [65, 6, 3, 0],
-          [63, 9, 3, -0.3],
+          ["E4", 0, 2, 0],
+          ["G4", 2, 2, -0.3],
+          ["B4", 4, 4, -0.5],
+          ["A4", 8, 2, 0],
+          ["G4", 10, 2, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [44, 0],
-          [48, 3],
-          [51, 6],
-          [48, 9],
+          ["G2", 0],
+          ["D3", 6],
+          ["G2", 9],
         ],
-        guitar: [48, 51, 56, 60],
-        choir: [51, 56, 60],
+        guitar: ["G3", "B3", "D4", "G4"],
+        choir: ["G3", "B3", "D4"],
         lead: [
-          [63, 0, 3, -0.3],
-          [65, 3, 3, -0.3],
-          [67, 6, 3, -0.4],
-          [68, 9, 3, -0.3],
+          ["B4", 0, 5, -0.4],
+          ["A4", 5, 1, 0],
+          ["G4", 6, 3, 0],
+          ["E4", 9, 3, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [41, 0],
-          [44, 3],
-          [43, 6],
-          [47, 9],
+          ["D2", 0],
+          ["A2", 6],
+          ["D2", 9],
         ],
-        guitar: [50, 53, 55, 59],
-        choir: [53, 55, 59],
+        guitar: ["D3", "A3", "D4", "F#4"],
+        choir: ["F#3", "A3", "D4"],
         lead: [
-          [67, 0, 4, -0.4],
-          [65, 4, 2, 0],
-          [62, 6, 3, 0],
-          [59, 9, 3, -0.4],
+          ["F#4", 0, 4, -0.4],
+          ["G4", 4, 2, 0],
+          ["A4", 6, 3, -0.3],
+          ["F#4", 9, 3, 0],
         ],
-      },
-      {
+      }),
+      makeBar({
         bass: [
-          [48, 0],
-          [43, 6],
-          [48, 9],
+          ["C3", 0],
+          ["G2", 6],
+          ["B2", 9],
         ],
-        guitar: [48, 55, 60, 63],
-        choir: [55, 60, 63],
-        lead: [[60, 0, 9, -0.3]],
-      },
+        guitar: ["C3", "G3", "C4", "E4"],
+        choir: ["E3", "G3", "C4"],
+        lead: [
+          ["G4", 0, 4, -0.4],
+          ["E4", 4, 2, 0],
+          ["D4", 6, 3, 0],
+          ["E4", 9, 3, -0.3],
+        ],
+      }),
     ],
   },
 ];
 
 const ELVIS_SUMMER = [
+  // John Philip Sousa — "The Stars and Stripes Forever" (1896, Ab major Grand Trio March)
   {
-    style: "elvis",
-    stepSec: 0.19,
-    stepsPerBar: 12,
-    brush: [0, 3, 6, 9],
-    backbeat: [3, 9],
+    title: "Stars and Stripes Forever",
+    style: "march",
+    stepSec: 0.125,
+    stepsPerBar: 8,
+    brush: [0, 2, 4, 6],
+    backbeat: [2, 6],
     bars: [
-      {
+      // "Hur-rah for" (C5 half | Bb4 q Ab4 q)
+      makeBar({
         bass: [
-          [43, 0],
-          [47, 3],
-          [50, 6],
-          [52, 9],
+          ["Ab2", 0],
+          ["Eb2", 4],
         ],
-        guitar: [55, 59, 62, 67],
-        choir: [59, 62, 67],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
         lead: [
-          [67, 0, 4, -0.5],
-          [64, 4, 2, 0],
-          [62, 6, 3, -0.3],
-          [59, 9, 3, 0],
+          ["C5", 0, 4, 0],
+          ["Bb4", 4, 2, 0],
+          ["Ab4", 6, 2, 0],
         ],
-      },
-      {
+      }),
+      // "the flag of" (Ab4 half | G4 q Ab4 q)
+      makeBar({
         bass: [
-          [48, 0],
-          [52, 3],
-          [55, 6],
-          [52, 9],
+          ["Ab2", 0],
+          ["Eb2", 4],
         ],
-        guitar: [55, 60, 64, 67],
-        choir: [60, 64, 67],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
         lead: [
-          [64, 0, 5, -0.4],
-          [62, 5, 1, 0],
-          [60, 6, 6, -0.3],
+          ["Ab4", 0, 4, 0],
+          ["G4", 4, 2, 0],
+          ["Ab4", 6, 2, 0],
         ],
-      },
-      {
+      }),
+      // "the free!" (Ab4 half | G4 q Ab4 q)
+      makeBar({
         bass: [
-          [43, 0],
-          [47, 3],
-          [50, 6],
-          [47, 9],
+          ["Ab2", 0],
+          ["Eb2", 4],
         ],
-        guitar: [55, 59, 62, 67],
-        choir: [59, 62, 67],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
         lead: [
-          [62, 0, 4, -0.4],
-          [64, 4, 2, 0],
-          [67, 6, 6, -0.4],
+          ["Ab4", 0, 4, 0],
+          ["G4", 4, 2, 0],
+          ["Ab4", 6, 2, 0],
         ],
-      },
-      {
+      }),
+      // "May it wave" (Bb4 half | Ab4 q F4 q)
+      makeBar({
         bass: [
-          [50, 0],
-          [45, 3],
-          [48, 6],
-          [50, 9],
+          ["Db2", 0],
+          ["Ab2", 4],
         ],
-        guitar: [54, 57, 60, 66],
-        choir: [57, 60, 66],
+        guitar: ["F3", "Ab3", "Db4", "F4"],
+        choir: ["F3", "Ab3", "Db4"],
         lead: [
-          [66, 0, 5, -0.5],
-          [64, 5, 1, 0],
-          [62, 6, 6, -0.3],
+          ["Bb4", 0, 4, 0],
+          ["Ab4", 4, 2, 0],
+          ["F4", 6, 2, 0],
         ],
-      },
-      {
+      }),
+      // "as our stan-" (F4 half | E4 q F4 q)
+      makeBar({
         bass: [
-          [43, 0],
-          [50, 6],
-          [43, 9],
+          ["Db2", 0],
+          ["F2", 4],
         ],
-        guitar: [55, 59, 62, 64],
-        choir: [59, 62, 67],
-        lead: [[67, 0, 9, -0.5]],
-      },
+        guitar: ["F3", "Ab3", "Db4", "F4"],
+        choir: ["F3", "Ab3", "Db4"],
+        lead: [
+          ["F4", 0, 4, 0],
+          ["E4", 4, 2, 0],
+          ["F4", 6, 2, 0],
+        ],
+      }),
+      // "-dard for-ev-" (Ab4 half | F4 q E4 q)
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["F2", 4],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["Ab4", 0, 4, 0],
+          ["F4", 4, 2, 0],
+          ["E4", 6, 2, 0],
+        ],
+      }),
+      // "-er!" (Eb4 half | Eb4 q D4 q)
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Bb2", 4],
+        ],
+        guitar: ["G3", "Bb3", "Eb4", "G4"],
+        choir: ["G3", "Bb3", "Eb4"],
+        lead: [
+          ["Eb4", 0, 4, 0],
+          ["Eb4", 4, 2, 0],
+          ["D4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Bb2", 4],
+        ],
+        guitar: ["G3", "Bb3", "Db4", "Eb4"],
+        choir: ["G3", "Bb3", "Db4"],
+        lead: [["Eb4", 0, 7, 0]],
+      }),
+      // "The gem of the land and the sea,"
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["Eb2", 4],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["C5", 0, 4, 0],
+          ["Bb4", 4, 2, 0],
+          ["Ab4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["Eb2", 4],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["Ab4", 0, 4, 0],
+          ["G4", 4, 2, 0],
+          ["Ab4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["C2", 0],
+          ["G2", 4],
+        ],
+        guitar: ["G3", "C4", "Eb4", "G4"],
+        choir: ["G3", "C4", "Eb4"],
+        lead: [
+          ["C5", 0, 4, 0],
+          ["Bb4", 4, 2, 0],
+          ["G4", 6, 2, 0],
+        ],
+      }),
+      // "The banner of the right!"
+      makeBar({
+        bass: [
+          ["Bb2", 0],
+          ["F2", 4],
+        ],
+        guitar: ["F3", "Bb3", "D4", "Ab4"],
+        choir: ["F3", "Bb3", "D4"],
+        lead: [
+          ["G4", 0, 4, 0],
+          ["F#4", 4, 2, 0],
+          ["G4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["Bb2", 0],
+          ["F2", 4],
+        ],
+        guitar: ["F3", "Bb3", "D4", "Ab4"],
+        choir: ["F3", "Bb3", "D4"],
+        lead: [
+          ["Bb4", 0, 4, 0],
+          ["G4", 4, 2, 0],
+          ["F4", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Bb2", 4],
+        ],
+        guitar: ["G3", "Bb3", "Db4", "Eb4"],
+        choir: ["G3", "Bb3", "Db4"],
+        lead: [
+          ["Eb4", 0, 6, 0],
+          ["Eb5", 6, 2, 0],
+        ],
+      }),
+      // Grand finale: "That by their might and by their right, it waves forever!"
+      makeBar({
+        bass: [
+          ["Ab2", 0],
+          ["Db2", 4],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["Db5", 0, 2, 0],
+          ["C5", 2, 2, 0],
+          ["Bb4", 4, 2, 0],
+          ["C5", 6, 2, 0],
+        ],
+      }),
+      makeBar({
+        bass: [
+          ["Eb2", 0],
+          ["Ab2", 4],
+        ],
+        guitar: ["Ab3", "C4", "Eb4", "Ab4"],
+        choir: ["Ab3", "C4", "Eb4"],
+        lead: [
+          ["Bb4", 0, 2, 0],
+          ["G4", 2, 2, 0],
+          ["Ab4", 4, 4, 0],
+        ],
+      }),
     ],
   },
 ];
 
-// --- 2. HOT FIRE ROCKABILLY BOOGIE (inside the firebox — holiday-specific!) ---
+// ============================================================================
+// 2. FIREBOX ZONE SUITES (energetic rockabilly / driving seasonal renders)
+// ============================================================================
+
 const FIRE_BY_HOLIDAY = {
   dec: [
+    // Bobby Helms — "Jingle Bell Rock" (1957, D major rockabilly)
     {
-      title: "Hot Fire Rockabilly",
+      title: "Jingle Bell Rock",
       style: "fire",
-      stepSec: 0.135,
-      stepsPerBar: 12,
-      brush: [0, 2, 3, 5, 6, 8, 9, 11],
-      backbeat: [3, 9],
+      stepSec: 0.14,
+      stepsPerBar: 8,
+      brush: [0, 2, 4, 6],
+      backbeat: [2, 6],
       bars: [
-        // Driving 12-bar E rockabilly boogie ("Great Balls of Fire" winter hearth energy)
-        {
+        // "Jingle bell, jingle bell, jingle bell rock" (D D D | C# C# C# | B C# B F#)
+        makeBar({
           bass: [
-            [40, 0],
-            [44, 3],
-            [47, 6],
-            [49, 9],
+            ["D2", 0],
+            ["F#2", 2],
+            ["A2", 4],
+            ["B2", 6],
           ],
-          guitar: [52, 56, 59, 64],
+          guitar: ["D3", "F#3", "A3", "D4"],
           lead: [
-            [64, 0, 2, -1],
-            [67, 2, 1, 0],
-            [68, 3, 3, -0.5],
-            [64, 6, 2, 0],
-            [67, 8, 1, 0],
-            [68, 9, 3, -0.5],
+            ["D5", 0, 2, -0.3],
+            ["D5", 2, 1, 0],
+            ["D5", 3, 1, 0],
+            ["C#5", 4, 2, -0.3],
+            ["C#5", 6, 1, 0],
+            ["C#5", 7, 1, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [40, 0],
-            [44, 3],
-            [47, 6],
-            [50, 9],
+            ["B2", 0],
+            ["F#2", 2],
+            ["A2", 4],
+            ["B2", 6],
           ],
-          guitar: [52, 56, 62, 64],
+          guitar: ["D3", "F#3", "B3", "D4"],
           lead: [
-            [71, 0, 3, -0.5],
-            [68, 3, 3, 0],
-            [67, 6, 2, -0.5],
-            [64, 8, 4, 0],
+            ["B4", 0, 2, -0.3],
+            ["C#5", 2, 1, 0],
+            ["B4", 3, 1, 0],
+            ["F#4", 4, 4, -0.3],
           ],
-        },
-        {
+        }),
+        // "Jingle bells swing and jingle bells ring" (B C# B F# A | B C# B G)
+        makeBar({
           bass: [
-            [45, 0],
-            [49, 3],
-            [52, 6],
-            [54, 9],
+            ["E2", 0],
+            ["G2", 2],
+            ["B2", 4],
+            ["G2", 6],
           ],
-          guitar: [52, 57, 61, 64],
+          guitar: ["E3", "G3", "B3", "D4"],
           lead: [
-            [69, 0, 2, -1],
-            [72, 2, 1, 0],
-            [73, 3, 3, -0.5],
-            [69, 6, 3, 0],
-            [64, 9, 3, 0],
+            ["B4", 0, 1, 0],
+            ["C#5", 1, 1, 0],
+            ["B4", 2, 1, 0],
+            ["F#4", 3, 1, 0],
+            ["A4", 4, 4, -0.3],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [45, 0],
-            [49, 3],
-            [52, 6],
-            [49, 9],
+            ["A2", 0],
+            ["C#3", 2],
+            ["E3", 4],
+            ["G2", 6],
           ],
-          guitar: [52, 57, 61, 64],
+          guitar: ["E3", "A3", "C#4", "G4"],
           lead: [
-            [72, 0, 3, -0.5],
-            [69, 3, 3, 0],
-            [67, 6, 2, 0],
-            [64, 8, 4, 0],
+            ["B4", 0, 1, 0],
+            ["C#5", 1, 1, 0],
+            ["B4", 2, 1, 0],
+            ["G4", 3, 5, -0.3],
           ],
-        },
-        {
+        }),
+        // "Snowing and blowing up bushels of fun" (E F# F# A B A | E F# G A)
+        makeBar({
           bass: [
-            [40, 0],
-            [44, 3],
-            [47, 6],
-            [49, 9],
+            ["E2", 0],
+            ["G2", 2],
+            ["B2", 4],
+            ["E2", 6],
           ],
-          guitar: [52, 56, 59, 64],
+          guitar: ["E3", "G3", "B3", "E4"],
           lead: [
-            [68, 0, 3, -1],
-            [64, 3, 3, 0],
-            [62, 6, 2, 0],
-            [64, 8, 4, -0.5],
+            ["E4", 0, 1, 0],
+            ["F#4", 1, 1, 0],
+            ["F#4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["B4", 4, 2, -0.3],
+            ["A4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [47, 0],
-            [51, 3],
-            [54, 6],
-            [51, 9],
+            ["A2", 0],
+            ["C#3", 2],
+            ["E3", 4],
+            ["A2", 6],
           ],
-          guitar: [51, 57, 59, 63],
+          guitar: ["E3", "A3", "C#4", "G4"],
           lead: [
-            [71, 0, 3, -0.5],
-            [70, 3, 3, 0],
-            [69, 6, 3, 0],
-            [67, 9, 3, -0.5],
+            ["E4", 0, 2, 0],
+            ["F#4", 2, 2, 0],
+            ["G4", 4, 2, 0],
+            ["A4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        // "Now the jingle hop has begun!" (B A B A B B E E -> D)
+        makeBar({
           bass: [
-            [45, 0],
-            [49, 3],
-            [52, 6],
-            [49, 9],
+            ["E2", 0],
+            ["G#2", 2],
+            ["A2", 4],
+            ["E2", 6],
           ],
-          guitar: [52, 57, 61, 64],
+          guitar: ["E3", "A3", "C#4", "E4"],
           lead: [
-            [69, 0, 3, -0.5],
-            [67, 3, 2, 0],
-            [64, 5, 4, 0],
-            [62, 9, 3, 0],
+            ["B4", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["B4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["B4", 4, 1, 0],
+            ["B4", 5, 1, 0],
+            ["E4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [40, 0],
-            [47, 3],
-            [45, 6],
-            [47, 9],
+            ["D2", 0],
+            ["A2", 4],
+            ["D2", 6],
           ],
-          guitar: [52, 56, 59, 63],
+          guitar: ["D3", "F#3", "A3", "D4"],
           lead: [
-            [64, 0, 4, -0.5],
-            [67, 4, 2, 0],
-            [68, 6, 2, -0.5],
-            [71, 8, 4, 0],
+            ["E4", 0, 2, 0],
+            ["D4", 2, 6, -0.3],
           ],
-        },
+        }),
       ],
     },
   ],
   oct: [
-    // Blazing Devil Boogie — spooky A-minor rockabilly with chromatic tritone licks (Am -> Dm -> E7 -> Am)
+    // Edvard Grieg — "In the Hall of the Mountain King" (A minor driving firebox stomp)
     {
-      title: "Blazing Devil Boogie",
+      title: "Hall of the Mountain King",
       style: "fire",
-      stepSec: 0.132,
-      stepsPerBar: 12,
-      brush: [0, 2, 3, 5, 6, 8, 9, 11],
-      backbeat: [3, 9],
+      stepSec: 0.145,
+      stepsPerBar: 8,
+      brush: [0, 2, 4, 6],
+      backbeat: [2, 6],
       bars: [
-        {
+        // A B C D E C E
+        makeBar({
           bass: [
-            [45, 0],
-            [48, 3],
-            [51, 6],
-            [52, 9],
+            ["A2", 0],
+            ["E2", 4],
           ],
-          guitar: [52, 57, 60, 64],
+          guitar: ["A3", "C4", "E4", "A4"],
           lead: [
-            [69, 0, 2, -0.5],
-            [72, 2, 1, 0],
-            [75, 3, 3, -0.8],
-            [76, 6, 3, 0],
-            [72, 9, 3, -0.4],
+            ["A4", 0, 1, 0],
+            ["B4", 1, 1, 0],
+            ["C5", 2, 1, 0],
+            ["D5", 3, 1, 0],
+            ["E5", 4, 1, 0],
+            ["C5", 5, 1, 0],
+            ["E5", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        // Eb B Eb | D Bb D
+        makeBar({
           bass: [
-            [50, 0],
-            [53, 3],
-            [56, 6],
-            [57, 9],
+            ["F2", 0],
+            ["E2", 4],
           ],
-          guitar: [50, 57, 60, 65],
+          guitar: ["A3", "B3", "Eb4", "F4"],
           lead: [
-            [74, 0, 3, -0.5],
-            [72, 3, 3, 0],
-            [71, 6, 3, -0.4],
-            [69, 9, 3, 0],
+            ["Eb5", 0, 1, 0],
+            ["B4", 1, 1, 0],
+            ["Eb5", 2, 2, 0],
+            ["D5", 4, 1, 0],
+            ["Bb4", 5, 1, 0],
+            ["D5", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        // A B C D E C E A
+        makeBar({
           bass: [
-            [40, 0],
-            [44, 3],
-            [47, 6],
-            [50, 9],
+            ["A2", 0],
+            ["E2", 4],
           ],
-          guitar: [52, 56, 59, 62],
+          guitar: ["A3", "C4", "E4", "A4"],
           lead: [
-            [68, 0, 3, -0.6],
-            [71, 3, 3, -0.4],
-            [74, 6, 3, -0.5],
-            [71, 9, 3, 0],
+            ["A4", 0, 1, 0],
+            ["B4", 1, 1, 0],
+            ["C5", 2, 1, 0],
+            ["D5", 3, 1, 0],
+            ["E5", 4, 1, 0],
+            ["C5", 5, 1, 0],
+            ["E5", 6, 1, 0],
+            ["A5", 7, 1, 0],
           ],
-        },
-        {
+        }),
+        // G E C E G
+        makeBar({
           bass: [
-            [45, 0],
-            [52, 3],
-            [51, 6],
-            [52, 9],
+            ["C3", 0],
+            ["G2", 4],
           ],
-          guitar: [52, 57, 60, 64],
+          guitar: ["C4", "E4", "G4", "C5"],
           lead: [
-            [69, 0, 4, -0.5],
-            [72, 4, 2, 0],
-            [71, 6, 2, 0],
-            [69, 8, 4, -0.4],
+            ["G5", 0, 1, 0],
+            ["E5", 1, 1, 0],
+            ["C5", 2, 1, 0],
+            ["E5", 3, 1, 0],
+            ["G5", 4, 4, 0],
           ],
-        },
+        }),
+        // B section: E F# G# A B G# B | C A C | B G# B
+        makeBar({
+          bass: [
+            ["E2", 0],
+            ["B2", 4],
+          ],
+          guitar: ["E3", "G#3", "B3", "E4"],
+          lead: [
+            ["E4", 0, 1, 0],
+            ["F#4", 1, 1, 0],
+            ["G#4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["B4", 4, 1, 0],
+            ["G#4", 5, 1, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["F2", 0],
+            ["E2", 4],
+          ],
+          guitar: ["E3", "A3", "C4", "E4"],
+          lead: [
+            ["C5", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["C5", 2, 2, 0],
+            ["B4", 4, 1, 0],
+            ["G#4", 5, 1, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        // Driving return to A minor
+        makeBar({
+          bass: [
+            ["E2", 0],
+            ["G#2", 2],
+            ["B2", 4],
+            ["E2", 6],
+          ],
+          guitar: ["E3", "G#3", "B3", "E4"],
+          lead: [
+            ["E4", 0, 1, 0],
+            ["F#4", 1, 1, 0],
+            ["G#4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["B4", 4, 1, 0],
+            ["G#4", 5, 1, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["A2", 0],
+            ["E2", 4],
+            ["A2", 6],
+          ],
+          guitar: ["A3", "C4", "E4", "A4"],
+          lead: [
+            ["C5", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["C5", 2, 2, 0],
+            ["A4", 4, 4, 0],
+          ],
+        }),
       ],
     },
   ],
   feb: [
-    // Burning Love Rockabilly — passionate F-major Elvis stomp (F -> Bb -> C7 -> F)
+    // Elvis Presley — "Burning Love" (1972, D major rockabilly stomp: D -> G -> A -> D)
     {
-      title: "Burning Love Rockabilly",
+      title: "Burning Love",
       style: "fire",
       stepSec: 0.138,
-      stepsPerBar: 12,
-      brush: [0, 2, 3, 5, 6, 8, 9, 11],
-      backbeat: [3, 9],
+      stepsPerBar: 8,
+      brush: [0, 2, 4, 6],
+      backbeat: [2, 6],
       bars: [
-        {
+        // Iconic opening D -> C/D -> G/D guitar riff + "Lord almighty!"
+        makeBar({
           bass: [
-            [41, 0],
-            [45, 3],
-            [48, 6],
-            [50, 9],
+            ["D2", 0],
+            ["D2", 3],
+            ["G2", 4],
+            ["A2", 6],
           ],
-          guitar: [53, 57, 60, 65],
+          guitar: ["D3", "F#3", "A3", "D4"],
           lead: [
-            [65, 0, 2, -0.8],
-            [68, 2, 1, 0],
-            [69, 3, 3, -0.5],
-            [72, 6, 3, -0.4],
-            [69, 9, 3, 0],
+            ["F#4", 0, 2, -0.4],
+            ["F#4", 2, 1, 0],
+            ["E4", 3, 1, 0],
+            ["D4", 4, 2, 0],
+            ["B3", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        // "I feel my temperature rising"
+        makeBar({
           bass: [
-            [46, 0],
-            [50, 3],
-            [53, 6],
-            [50, 9],
+            ["D2", 0],
+            ["F#2", 2],
+            ["G2", 4],
+            ["A2", 6],
           ],
-          guitar: [53, 58, 62, 65],
+          guitar: ["D3", "G3", "B3", "D4"],
           lead: [
-            [74, 0, 3, -0.5],
-            [72, 3, 3, 0],
-            [70, 6, 3, -0.4],
-            [69, 9, 3, 0],
+            ["D4", 0, 1, 0],
+            ["E4", 1, 1, 0],
+            ["F#4", 2, 1, 0],
+            ["F#4", 3, 1, 0],
+            ["F#4", 4, 1, 0],
+            ["E4", 5, 1, 0],
+            ["D4", 6, 2, -0.3],
           ],
-        },
-        {
+        }),
+        // "Higher, higher, it's burning through to my soul!"
+        makeBar({
           bass: [
-            [48, 0],
-            [52, 3],
-            [55, 6],
-            [52, 9],
+            ["B2", 0],
+            ["B2", 2],
+            ["A2", 4],
+            ["G2", 6],
           ],
-          guitar: [52, 55, 58, 64],
+          guitar: ["D3", "F#3", "B3", "D4"],
           lead: [
-            [72, 0, 3, -0.6],
-            [70, 3, 3, 0],
-            [69, 6, 3, -0.4],
-            [67, 9, 3, 0],
+            ["A4", 0, 2, -0.4],
+            ["F#4", 2, 2, 0],
+            ["A4", 4, 2, -0.4],
+            ["F#4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [41, 0],
-            [48, 3],
-            [46, 6],
-            [48, 9],
+            ["G2", 0],
+            ["G2", 2],
+            ["A2", 4],
+            ["A2", 6],
           ],
-          guitar: [53, 57, 60, 65],
+          guitar: ["G3", "B3", "D4", "G4"],
           lead: [
-            [65, 0, 4, -0.5],
-            [69, 4, 2, 0],
-            [72, 6, 2, -0.4],
-            [65, 8, 4, 0],
+            ["G4", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["B4", 2, 2, -0.3],
+            ["A4", 4, 2, 0],
+            ["F#4", 6, 2, 0],
           ],
-        },
+        }),
+        // Chorus: "Just a hunk, a hunk of burning love!"
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["A2", 2],
+            ["D2", 4],
+            ["D2", 6],
+          ],
+          guitar: ["G3", "B3", "A3", "D4"],
+          lead: [
+            ["D4", 0, 1, 0],
+            ["E4", 1, 1, 0],
+            ["F#4", 2, 2, -0.4],
+            ["E4", 4, 1, 0],
+            ["F#4", 5, 1, 0],
+            ["A4", 6, 2, -0.4],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["A2", 4],
+            ["D2", 6],
+          ],
+          guitar: ["D3", "F#3", "A3", "D4"],
+          lead: [
+            ["B4", 0, 2, -0.4],
+            ["A4", 2, 2, 0],
+            ["F#4", 4, 1, 0],
+            ["D4", 5, 3, -0.3],
+          ],
+        }),
       ],
     },
   ],
   jul: [
-    // Fireworks Rockabilly Boogie — sparkling A-major summer rockabilly (A -> D -> E7 -> A)
+    // Traditional — "Yankee Doodle" (G major lively rockabilly march)
     {
-      title: "Fireworks Rockabilly Boogie",
+      title: "Yankee Doodle",
       style: "fire",
-      stepSec: 0.13,
-      stepsPerBar: 12,
-      brush: [0, 2, 3, 5, 6, 8, 9, 11],
-      backbeat: [3, 9],
+      stepSec: 0.135,
+      stepsPerBar: 8,
+      brush: [0, 2, 4, 6],
+      backbeat: [2, 6],
       bars: [
-        {
+        // G G A B | G B A (D)
+        makeBar({
           bass: [
-            [45, 0],
-            [49, 3],
-            [52, 6],
-            [54, 9],
+            ["G2", 0],
+            ["D2", 4],
           ],
-          guitar: [52, 57, 61, 64],
+          guitar: ["G3", "B3", "D4", "G4"],
           lead: [
-            [69, 0, 2, -0.8],
-            [72, 2, 1, 0],
-            [73, 3, 3, -0.5],
-            [76, 6, 3, -0.3],
-            [73, 9, 3, 0],
+            ["G4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["B4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [50, 0],
-            [54, 3],
-            [57, 6],
-            [54, 9],
+            ["G2", 0],
+            ["D2", 4],
           ],
-          guitar: [50, 54, 57, 62],
+          guitar: ["G3", "B3", "D4", "F#4"],
           lead: [
-            [74, 0, 3, -0.5],
-            [73, 3, 3, 0],
-            [71, 6, 3, 0],
-            [69, 9, 3, -0.3],
+            ["G4", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["A4", 4, 4, 0],
           ],
-        },
-        {
+        }),
+        // G G A B | G F#
+        makeBar({
           bass: [
-            [40, 0],
-            [44, 3],
-            [47, 6],
-            [50, 9],
+            ["G2", 0],
+            ["D2", 4],
           ],
-          guitar: [52, 56, 59, 64],
+          guitar: ["G3", "B3", "D4", "G4"],
           lead: [
-            [76, 0, 3, -0.6],
-            [74, 3, 3, 0],
-            [71, 6, 3, -0.4],
-            [68, 9, 3, 0],
+            ["G4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["B4", 6, 2, 0],
           ],
-        },
-        {
+        }),
+        makeBar({
           bass: [
-            [45, 0],
-            [52, 3],
-            [50, 6],
-            [52, 9],
+            ["G2", 0],
+            ["D2", 4],
           ],
-          guitar: [52, 57, 61, 64],
+          guitar: ["D3", "F#3", "A3", "D4"],
           lead: [
-            [69, 0, 4, -0.5],
-            [73, 4, 2, 0],
-            [76, 6, 2, -0.4],
-            [81, 8, 4, 0],
+            ["G4", 0, 4, 0],
+            ["F#4", 4, 4, 0],
           ],
-        },
+        }),
+        // G G A B | C B A G | F# D E F# | G G
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["C3", 4],
+          ],
+          guitar: ["G3", "B3", "D4", "G4"],
+          lead: [
+            ["G4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["C3", 0],
+            ["G2", 4],
+          ],
+          guitar: ["C3", "E3", "G3", "C4"],
+          lead: [
+            ["C5", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["D2", 0],
+            ["A2", 4],
+          ],
+          guitar: ["D3", "F#3", "A3", "C4"],
+          lead: [
+            ["F#4", 0, 2, 0],
+            ["D4", 2, 2, 0],
+            ["E4", 4, 2, 0],
+            ["F#4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["D2", 4],
+          ],
+          guitar: ["G3", "B3", "D4", "G4"],
+          lead: [
+            ["G4", 0, 4, 0],
+            ["G4", 4, 4, 0],
+          ],
+        }),
+        // Chorus: "Yankee Doodle keep it up!" (E. F# E D | E F# G | D. E D C | B D)
+        makeBar({
+          bass: [
+            ["C3", 0],
+            ["G2", 4],
+          ],
+          guitar: ["C3", "E3", "G3", "C4"],
+          lead: [
+            ["E4", 0, 3, 0],
+            ["F#4", 3, 1, 0],
+            ["E4", 4, 2, 0],
+            ["D4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["C3", 0],
+            ["G2", 4],
+          ],
+          guitar: ["C3", "E3", "G3", "C4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["F#4", 2, 2, 0],
+            ["G4", 4, 4, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["D2", 0],
+            ["G2", 4],
+          ],
+          guitar: ["D3", "F#3", "A3", "C4"],
+          lead: [
+            ["D4", 0, 3, 0],
+            ["E4", 3, 1, 0],
+            ["D4", 4, 2, 0],
+            ["C4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["D2", 4],
+          ],
+          guitar: ["G3", "B3", "D4", "G4"],
+          lead: [
+            ["B3", 0, 4, 0],
+            ["D4", 4, 4, 0],
+          ],
+        }),
+        // "Mind the music and the step, and with the girls be handy!"
+        makeBar({
+          bass: [
+            ["C3", 0],
+            ["G2", 4],
+          ],
+          guitar: ["C3", "E3", "G3", "C4"],
+          lead: [
+            ["E4", 0, 3, 0],
+            ["F#4", 3, 1, 0],
+            ["E4", 4, 2, 0],
+            ["D4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["C3", 0],
+            ["E2", 4],
+          ],
+          guitar: ["C3", "E3", "G3", "C4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["F#4", 2, 2, 0],
+            ["G4", 4, 2, 0],
+            ["E4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["D2", 0],
+            ["A2", 4],
+          ],
+          guitar: ["D3", "F#3", "A3", "C4"],
+          lead: [
+            ["D4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["F#4", 4, 2, 0],
+            ["A4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["G2", 0],
+            ["D2", 4],
+          ],
+          guitar: ["G3", "B3", "D4", "G4"],
+          lead: [
+            ["G4", 0, 4, 0],
+            ["G4", 4, 4, 0],
+          ],
+        }),
       ],
     },
   ],
 };
 
-// --- 3. WINDOW-SIDE CHAMBER CLASSICAL (near the winter/seasonal window!) ---
+// ============================================================================
+// 3. WINDOW-SIDE CHAMBER CLASSICAL SUITES
+// ============================================================================
+
 const CLASSICAL_BY_HOLIDAY = {
   dec: [
-    // Crystalline winter chamber baroque waltz (D minor -> A7 -> Dm -> C -> F -> A7 -> Dm)
+    // Mykola Leontovych — "Carol of the Bells" (E minor, 3/4 iconic 4-note ostinato)
     {
+      title: "Carol of the Bells",
       style: "classical",
-      stepSec: 0.24,
-      stepsPerBar: 9,
+      stepSec: 0.165,
+      stepsPerBar: 6,
       bars: [
-        {
-          bass: [[50, 0]],
-          guitar: [57, 62, 65, 69],
-          choir: [57, 62, 65],
+        // 4 bars of iconic G-F#-G-E ostinato over descending Em -> D -> C -> B7 bass
+        makeBar({
+          bass: [["E3", 0]],
+          guitar: ["E3", "B3", "E4", "G4"],
+          choir: ["E4", "G4", "B4"],
           lead: [
-            [69, 0, 3, 0],
-            [72, 3, 3, 0],
-            [70, 6, 3, 0],
+            ["G4", 0, 2, 0],
+            ["F#4", 2, 1, 0],
+            ["G4", 3, 1, 0],
+            ["E4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[45, 0]],
-          guitar: [57, 61, 64, 69],
-          choir: [57, 61, 64],
+        }),
+        makeBar({
+          bass: [["D3", 0]],
+          guitar: ["D3", "B3", "D4", "G4"],
+          choir: ["D4", "G4", "B4"],
           lead: [
-            [69, 0, 4, 0],
-            [67, 4, 2, 0],
-            [64, 6, 3, 0],
+            ["G4", 0, 2, 0],
+            ["F#4", 2, 1, 0],
+            ["G4", 3, 1, 0],
+            ["E4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[46, 0]],
-          guitar: [58, 62, 65, 70],
-          choir: [58, 62, 65],
+        }),
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C3", "G3", "C4", "E4"],
+          choir: ["C4", "E4", "G4"],
           lead: [
-            [65, 0, 3, 0],
-            [67, 3, 3, 0],
-            [69, 6, 3, 0],
+            ["G4", 0, 2, 0],
+            ["F#4", 2, 1, 0],
+            ["G4", 3, 1, 0],
+            ["E4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[45, 0]],
-          guitar: [55, 61, 64, 67],
-          choir: [55, 61, 64],
+        }),
+        makeBar({
+          bass: [["B2", 0]],
+          guitar: ["B2", "F#3", "B3", "D#4"],
+          choir: ["B3", "D#4", "F#4"],
           lead: [
-            [67, 0, 3, 0],
-            [65, 3, 2, 0],
-            [64, 5, 4, 0],
+            ["G4", 0, 2, 0],
+            ["F#4", 2, 1, 0],
+            ["G4", 3, 1, 0],
+            ["E4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[50, 0]],
-          guitar: [57, 62, 65, 69],
-          choir: [57, 62, 65],
+        }),
+        // Rising theme: B-A-B-G -> E5-D5-C5-B4 -> A4-A4-B4-A4-G4
+        makeBar({
+          bass: [["E3", 0]],
+          guitar: ["E3", "B3", "E4", "G4"],
+          choir: ["G4", "B4", "E5"],
           lead: [
-            [74, 0, 3, 0],
-            [72, 3, 3, 0],
-            [70, 6, 3, 0],
+            ["B4", 0, 2, 0],
+            ["A4", 2, 1, 0],
+            ["B4", 3, 1, 0],
+            ["G4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[48, 0]],
-          guitar: [55, 60, 64, 67],
-          choir: [55, 60, 64],
+        }),
+        makeBar({
+          bass: [["D3", 0]],
+          guitar: ["D3", "A3", "D4", "F#4"],
+          choir: ["F#4", "A4", "D5"],
           lead: [
-            [69, 0, 3, 0],
-            [67, 3, 3, 0],
-            [65, 6, 3, 0],
+            ["B4", 0, 2, 0],
+            ["A4", 2, 1, 0],
+            ["B4", 3, 1, 0],
+            ["G4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[45, 0]],
-          guitar: [57, 61, 64, 67],
-          choir: [57, 61, 64],
+        }),
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C3", "G3", "C4", "E4"],
+          choir: ["E4", "G4", "C5"],
           lead: [
-            [64, 0, 4, 0],
-            [65, 4, 2, 0],
-            [61, 6, 3, 0],
+            ["E5", 0, 2, 0],
+            ["D5", 2, 1, 0],
+            ["C5", 3, 1, 0],
+            ["B4", 4, 2, 0],
           ],
-        },
-        { bass: [[50, 0]], guitar: [57, 62, 65, 69], choir: [57, 62, 65], lead: [[62, 0, 8, 0]] },
+        }),
+        makeBar({
+          bass: [["B2", 0]],
+          guitar: ["B2", "F#3", "B3", "D#4"],
+          choir: ["B3", "D#4", "F#4"],
+          lead: [
+            ["A4", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["B4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["G4", 4, 2, 0],
+          ],
+        }),
+        // "Merry, merry, merry, merry Christmas!" (B3 C#4 D#4 E4 F#4 G4 -> A4 B4 A4 G4)
+        makeBar({
+          bass: [["B2", 0]],
+          guitar: ["B2", "F#3", "B3", "E4"],
+          choir: ["B3", "E4", "G4"],
+          lead: [
+            ["B3", 0, 1, 0],
+            ["C#4", 1, 1, 0],
+            ["D#4", 2, 1, 0],
+            ["E4", 3, 1, 0],
+            ["F#4", 4, 1, 0],
+            ["G4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["E2", 0]],
+          guitar: ["E3", "B3", "E4", "G4"],
+          choir: ["E4", "G4", "B4"],
+          lead: [
+            ["A4", 0, 2, 0],
+            ["B4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["G4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["B2", 0]],
+          guitar: ["B2", "F#3", "B3", "D#4"],
+          choir: ["B3", "D#4", "F#4"],
+          lead: [
+            ["F#4", 0, 2, 0],
+            ["E4", 2, 2, 0],
+            ["D#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["E2", 0]],
+          guitar: ["E3", "B3", "E4", "G4"],
+          choir: ["E4", "G4", "B4"],
+          lead: [["E4", 0, 6, 0]],
+        }),
       ],
     },
   ],
   oct: [
-    // Gothic autumnal strings & cello minor waltz (A minor)
+    // The Blasting Company — "Into the Unknown" (Over the Garden Wall, C# minor wistful 3/4 parlour waltz)
     {
+      title: "Into the Unknown (OTGW)",
       style: "classical",
-      stepSec: 0.25,
-      stepsPerBar: 9,
+      stepSec: 0.22,
+      stepsPerBar: 6,
       bars: [
-        {
-          bass: [[45, 0]],
-          guitar: [52, 57, 60, 64],
-          choir: [57, 60, 64],
+        // Piano intro motif: G#5 B5 A5 G#5 G5 G#5 | C#6 E6 A5 G#5 A5 G#5 | D#6 C6 C#6
+        makeBar({
+          bass: [["C#3", 0]],
+          guitar: ["C#4", "E4", "G#4", "C#5"],
+          choir: ["C#4", "E4", "G#4"],
           lead: [
-            [64, 0, 3, 0],
-            [69, 3, 3, 0],
-            [68, 6, 3, 0],
+            ["G#5", 0, 1, 0],
+            ["B5", 1, 1, 0],
+            ["A5", 2, 1, 0],
+            ["G#5", 3, 1, 0],
+            ["G5", 4, 1, 0],
+            ["G#5", 5, 1, 0],
           ],
-        },
-        {
-          bass: [[40, 0]],
-          guitar: [52, 56, 59, 64],
-          choir: [56, 59, 64],
+        }),
+        makeBar({
+          bass: [["G#2", 0]],
+          guitar: ["G#3", "C4", "D#4", "G#4"],
+          choir: ["C4", "D#4", "G#4"],
           lead: [
-            [64, 0, 6, 0],
-            [59, 6, 3, 0],
+            ["C#6", 0, 1, 0],
+            ["E6", 1, 1, 0],
+            ["D#6", 2, 2, 0],
+            ["C6", 4, 1, 0],
+            ["C#6", 5, 1, 0],
           ],
-        },
-        {
-          bass: [[41, 0]],
-          guitar: [53, 57, 60, 65],
-          choir: [57, 60, 65],
+        }),
+        // "Led through the mist," (C#m -> B6: E4 G#4 G#4 | G#4 F#4)
+        makeBar({
+          bass: [["C#3", 0]],
+          guitar: ["C#3", "G#3", "C#4", "E4"],
+          choir: ["C#4", "E4", "G#4"],
           lead: [
-            [65, 0, 3, 0],
-            [64, 3, 3, 0],
-            [60, 6, 3, 0],
+            ["E4", 0, 2, 0],
+            ["G#4", 2, 2, 0],
+            ["G#4", 4, 2, 0],
           ],
-        },
-        {
-          bass: [[40, 0]],
-          guitar: [52, 56, 59, 62],
-          choir: [56, 59, 62],
+        }),
+        makeBar({
+          bass: [["B2", 0]],
+          guitar: ["B2", "F#3", "B3", "D#4"],
+          choir: ["D#4", "F#4", "G#4"],
           lead: [
-            [59, 0, 6, 0],
-            [56, 6, 3, 0],
+            ["G#4", 0, 3, 0],
+            ["G#4", 3, 1, 0],
+            ["F#4", 4, 2, 0],
           ],
-        },
-        { bass: [[45, 0]], guitar: [52, 57, 60, 64], choir: [57, 60, 64], lead: [[57, 0, 8, 0]] },
+        }),
+        // "by the milk-light of moon," (A#dim -> F#m: G#4 F#4 F#4 E4 D#4)
+        makeBar({
+          bass: [["A#2", 0]],
+          guitar: ["A#2", "F#3", "C#4", "F#4"],
+          choir: ["C#4", "E4", "G#4"],
+          lead: [
+            ["G#4", 0, 2, 0],
+            ["F#4", 2, 2, 0],
+            ["F#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["F#2", 0]],
+          guitar: ["F#3", "A3", "C#4", "F#4"],
+          choir: ["A3", "C#4", "F#4"],
+          lead: [
+            ["E4", 0, 3, 0],
+            ["D#4", 3, 3, 0],
+          ],
+        }),
+        // "All that was lost, is revealed." (C#m/G# -> Cdim -> C#m -> G#7)
+        makeBar({
+          bass: [["G#2", 0]],
+          guitar: ["G#3", "C#4", "E4", "G#4"],
+          choir: ["C#4", "E4", "G#4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["G#4", 2, 2, 0],
+            ["D#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["G#2", 0]],
+          guitar: ["G#3", "C4", "D#4", "F#4"],
+          choir: ["C4", "D#4", "G#4"],
+          lead: [
+            ["C#4", 0, 4, 0],
+            ["C4", 4, 2, 0],
+          ],
+        }),
+        // "Our long bygone burdens, mere echoes of the spring," (C#m -> B6 -> A -> G#)
+        makeBar({
+          bass: [["C#3", 0]],
+          guitar: ["C#3", "G#3", "C#4", "E4"],
+          choir: ["C#4", "E4", "G#4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["G#4", 2, 2, 0],
+            ["G#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["A2", 0]],
+          guitar: ["A3", "C#4", "E4", "A4"],
+          choir: ["A3", "C#4", "E4"],
+          lead: [
+            ["C#5", 0, 2, 0],
+            ["C5", 2, 1, 0],
+            ["C#5", 3, 1, 0],
+            ["D#5", 4, 2, 0],
+          ],
+        }),
+        // "If dreams can't come true, then why not pretend?" (F#m -> G#7 -> C#m)
+        makeBar({
+          bass: [["F#2", 0]],
+          guitar: ["F#3", "A3", "C#4", "F#4"],
+          choir: ["A3", "C#4", "F#4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["F#4", 2, 2, 0],
+            ["D#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["G#2", 0],
+            ["C#3", 4],
+          ],
+          guitar: ["G#3", "C4", "D#4", "C#4"],
+          choir: ["C#4", "E4", "G#4"],
+          lead: [
+            ["C4", 0, 2, 0],
+            ["D#4", 2, 2, 0],
+            ["C#4", 4, 2, 0],
+          ],
+        }),
       ],
     },
   ],
   feb: [
-    // Moonlit Romantic Harp & Strings Nocturne (F major)
+    // Claude Debussy — "Clair de Lune" (transposed to C major, luminous 9/8 nocturne)
     {
+      title: "Clair de Lune",
       style: "classical",
-      stepSec: 0.26,
+      stepSec: 0.27,
       stepsPerBar: 9,
       bars: [
-        {
-          bass: [[41, 0]],
-          guitar: [53, 57, 60, 65],
-          choir: [57, 60, 65],
+        // Bar 1-2: glowing E5 -> C5 -> E5 -> C5 B4 C5 B4 G4 B4
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["E4", "G4", "C5"],
           lead: [
-            [69, 0, 4, 0],
-            [67, 4, 2, 0],
-            [65, 6, 3, 0],
+            ["E5", 2, 4, 0],
+            ["C5", 6, 3, 0],
           ],
-        },
-        {
-          bass: [[45, 0]],
-          guitar: [52, 57, 60, 64],
-          choir: [57, 60, 64],
+        }),
+        makeBar({
+          bass: [["E3", 0]],
+          guitar: ["E4", "G4", "B4", "E5"],
+          choir: ["E4", "G4", "B4"],
           lead: [
-            [64, 0, 6, 0],
-            [62, 6, 3, 0],
+            ["C5", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["C5", 4, 1, 0],
+            ["B4", 5, 4, 0],
           ],
-        },
-        {
-          bass: [[46, 0]],
-          guitar: [53, 58, 62, 65],
-          choir: [58, 62, 65],
+        }),
+        makeBar({
+          bass: [["D3", 0]],
+          guitar: ["D4", "F4", "A4", "C5"],
+          choir: ["D4", "F4", "A4"],
           lead: [
-            [62, 0, 3, 0],
-            [65, 3, 3, 0],
-            [67, 6, 3, 0],
+            ["B4", 0, 2, 0],
+            ["A4", 2, 2, 0],
+            ["B4", 4, 1, 0],
+            ["A4", 5, 4, 0],
           ],
-        },
-        {
-          bass: [[48, 0]],
-          guitar: [55, 60, 64, 67],
-          choir: [55, 60, 64],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["D4", "F4", "G4", "B4"],
+          choir: ["D4", "F4", "G4"],
           lead: [
-            [64, 0, 6, 0],
-            [60, 6, 3, 0],
+            ["A4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 1, 0],
+            ["G4", 5, 4, 0],
           ],
-        },
-        { bass: [[41, 0]], guitar: [53, 57, 60, 65], choir: [57, 60, 65], lead: [[65, 0, 8, 0]] },
+        }),
+        // Descending sigh: F4 E4 F4 E4 D4 -> C4
+        makeBar({
+          bass: [["A2", 0]],
+          guitar: ["C4", "E4", "G4", "A4"],
+          choir: ["C4", "E4", "G4"],
+          lead: [
+            ["G4", 0, 2, 0],
+            ["F4", 2, 2, 0],
+            ["E4", 4, 2, 0],
+            ["F4", 6, 3, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["F2", 0]],
+          guitar: ["C4", "F4", "A4", "C5"],
+          choir: ["C4", "F4", "A4"],
+          lead: [
+            ["E4", 0, 3, 0],
+            ["D4", 3, 3, 0],
+            ["E4", 6, 3, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["B3", "D4", "F4", "G4"],
+          choir: ["B3", "D4", "G4"],
+          lead: [
+            ["D4", 0, 5, 0],
+            ["C4", 5, 4, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["E4", "G4", "C5"],
+          lead: [["E4", 0, 9, 0]],
+        }),
       ],
     },
   ],
   jul: [
-    // Summer Night Pastoral Serenade (G major)
+    // Samuel A. Ward — "America the Beautiful" (C major noble chamber strings)
     {
+      title: "America the Beautiful",
       style: "classical",
-      stepSec: 0.24,
-      stepsPerBar: 9,
+      stepSec: 0.22,
+      stepsPerBar: 8,
       bars: [
-        {
-          bass: [[43, 0]],
-          guitar: [55, 59, 62, 67],
-          choir: [59, 62, 67],
+        // Pickup G4 | "O beautiful for spacious skies" (G. E E G | G. D D E)
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["C4", "E4", "G4"],
           lead: [
-            [71, 0, 3, 0],
-            [69, 3, 3, 0],
-            [67, 6, 3, 0],
+            ["G4", 0, 3, 0],
+            ["E4", 3, 1, 0],
+            ["E4", 4, 2, 0],
+            ["G4", 6, 2, 0],
           ],
-        },
-        {
-          bass: [[48, 0]],
-          guitar: [55, 60, 64, 67],
-          choir: [60, 64, 67],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["G3", "B3", "D4", "G4"],
+          choir: ["G3", "B3", "D4"],
           lead: [
-            [64, 0, 6, 0],
-            [67, 6, 3, 0],
+            ["G4", 0, 3, 0],
+            ["D4", 3, 1, 0],
+            ["D4", 4, 2, 0],
+            ["E4", 6, 2, 0],
           ],
-        },
-        {
-          bass: [[50, 0]],
-          guitar: [57, 62, 66, 69],
-          choir: [57, 62, 66],
+        }),
+        // "For amber waves of grain" (F G A B | G)
+        makeBar({
+          bass: [
+            ["F2", 0],
+            ["G2", 4],
+          ],
+          guitar: ["F3", "A3", "D4", "F4"],
+          choir: ["F3", "A3", "D4"],
           lead: [
-            [69, 0, 4, 0],
-            [67, 4, 2, 0],
-            [66, 6, 3, 0],
+            ["F4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["B4", 6, 2, 0],
           ],
-        },
-        { bass: [[43, 0]], guitar: [55, 59, 62, 67], choir: [59, 62, 67], lead: [[67, 0, 8, 0]] },
+        }),
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["C4", "E4", "G4"],
+          lead: [
+            ["G4", 0, 6, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        // "For purple mountain majesties" (G. E E G | G. D D D5)
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["C4", "E4", "G4"],
+          lead: [
+            ["G4", 0, 3, 0],
+            ["E4", 3, 1, 0],
+            ["E4", 4, 2, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["G3", "B3", "D4", "G4"],
+          choir: ["G3", "B3", "D4"],
+          lead: [
+            ["G4", 0, 3, 0],
+            ["D4", 3, 1, 0],
+            ["D4", 4, 2, 0],
+            ["D5", 6, 2, 0],
+          ],
+        }),
+        // "Above the fruited plain!" (C#5 D5 E5 A4 | D5 -> G4)
+        makeBar({
+          bass: [["D3", 0]],
+          guitar: ["D3", "F#3", "A3", "D4"],
+          choir: ["F#3", "A3", "D4"],
+          lead: [
+            ["C#5", 0, 2, 0],
+            ["D5", 2, 2, 0],
+            ["E5", 4, 2, 0],
+            ["A4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["G3", "B3", "D4", "G4"],
+          choir: ["G3", "B3", "D4"],
+          lead: [
+            ["D5", 0, 6, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        // "America! America! God shed His grace on thee" (E5. E5 D5 C5 | C5. B4 B4 C5 | D5 B4 A4 G4 | C5)
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["E4", "G4", "C5"],
+          lead: [
+            ["E5", 0, 3, 0],
+            ["E5", 3, 1, 0],
+            ["D5", 4, 2, 0],
+            ["C5", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["G2", 0]],
+          guitar: ["G3", "B3", "D4", "G4"],
+          choir: ["G3", "B3", "D4"],
+          lead: [
+            ["C5", 0, 3, 0],
+            ["B4", 3, 1, 0],
+            ["B4", 4, 2, 0],
+            ["C5", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [
+            ["F2", 0],
+            ["G2", 4],
+          ],
+          guitar: ["F3", "A3", "C4", "F4"],
+          choir: ["F3", "A3", "C4"],
+          lead: [
+            ["D5", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          bass: [["C3", 0]],
+          guitar: ["C4", "E4", "G4", "C5"],
+          choir: ["C4", "E4", "G4"],
+          lead: [["C5", 0, 8, 0]],
+        }),
       ],
     },
   ],
 };
 
-// --- 4. LEFT CORNER BY THE TREE / DECOR (cozy music-box & harp carol) ---
+// ============================================================================
+// 4. LEFT CORNER MUSIC-BOX LULLABY SUITES
+// ============================================================================
+
 const LULLABY_BY_HOLIDAY = {
   dec: [
-    // Greensleeves / What Child Is This on warm celesta music-box
+    // Traditional — "Greensleeves / What Child Is This" (D minor 6/8 celesta music box)
     {
+      title: "Greensleeves",
       style: "lullaby",
-      stepSec: 0.24,
+      stepSec: 0.23,
       stepsPerBar: 6,
       bars: [
-        {
-          guitar: [50, 57, 62],
+        makeBar({
+          guitar: ["D3", "A3", "D4"],
           lead: [
-            [62, 0, 1, 0],
-            [65, 1, 2, 0],
-            [67, 3, 1, 0],
-            [69, 4, 2, 0],
+            ["D4", 0, 1, 0],
+            ["F4", 1, 2, 0],
+            ["G4", 3, 1, 0],
+            ["A4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [48, 55, 60],
+        }),
+        makeBar({
+          guitar: ["C3", "G3", "C4"],
           lead: [
-            [71, 0, 1, 0],
-            [69, 1, 1, 0],
-            [67, 2, 2, 0],
-            [64, 4, 2, 0],
+            ["B4", 0, 1, 0],
+            ["A4", 1, 1, 0],
+            ["G4", 2, 2, 0],
+            ["E4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [50, 57, 62],
+        }),
+        makeBar({
+          guitar: ["D3", "A3", "D4"],
           lead: [
-            [60, 0, 2, 0],
-            [62, 2, 1, 0],
-            [64, 3, 1, 0],
-            [65, 4, 2, 0],
+            ["C4", 0, 2, 0],
+            ["D4", 2, 1, 0],
+            ["E4", 3, 1, 0],
+            ["F4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [45, 52, 57],
+        }),
+        makeBar({
+          guitar: ["A2", "E3", "A3"],
           lead: [
-            [62, 0, 2, 0],
-            [61, 2, 2, 0],
-            [62, 4, 2, 0],
+            ["D4", 0, 2, 0],
+            ["C#4", 2, 2, 0],
+            ["D4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [48, 55, 60],
+        }),
+        makeBar({
+          guitar: ["F3", "C4", "F4"],
           lead: [
-            [72, 0, 3, 0],
-            [72, 3, 1, 0],
-            [71, 4, 1, 0],
-            [69, 5, 1, 0],
+            ["C5", 0, 3, 0],
+            ["C5", 3, 1, 0],
+            ["B4", 4, 1, 0],
+            ["A4", 5, 1, 0],
           ],
-        },
-        {
-          guitar: [48, 55, 60],
+        }),
+        makeBar({
+          guitar: ["C3", "G3", "C4"],
           lead: [
-            [67, 0, 2, 0],
-            [64, 2, 2, 0],
-            [60, 4, 2, 0],
+            ["G4", 0, 2, 0],
+            ["E4", 2, 2, 0],
+            ["C4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [45, 52, 57],
+        }),
+        makeBar({
+          guitar: ["A2", "E3", "A3"],
           lead: [
-            [65, 0, 2, 0],
-            [64, 2, 1, 0],
-            [62, 3, 1, 0],
-            [61, 4, 2, 0],
+            ["F4", 0, 2, 0],
+            ["E4", 2, 1, 0],
+            ["D4", 3, 1, 0],
+            ["C#4", 4, 2, 0],
           ],
-        },
-        { guitar: [50, 57, 62], lead: [[62, 0, 6, 0]] },
+        }),
+        makeBar({
+          guitar: ["D3", "A3", "D4"],
+          lead: [["D4", 0, 6, 0]],
+        }),
       ],
     },
   ],
   oct: [
+    // Camille Saint-Saëns — "Danse Macabre" (G minor 3/4 eerie music box waltz)
     {
+      title: "Danse Macabre",
       style: "lullaby",
-      stepSec: 0.25,
+      stepSec: 0.195,
       stepsPerBar: 6,
       bars: [
-        {
-          guitar: [57, 60, 64],
+        // Midnight chime + iconic tritone open-string tuning (A4 - Eb5)
+        makeBar({
+          guitar: ["G3", "D4", "G4"],
           lead: [
-            [69, 0, 2, 0],
-            [64, 2, 2, 0],
-            [69, 4, 2, 0],
+            ["D5", 0, 2, 0],
+            ["D5", 2, 2, 0],
+            ["D5", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [53, 57, 60],
+        }),
+        makeBar({
+          guitar: ["A3", "Eb4", "A4"],
           lead: [
-            [72, 0, 2, 0],
-            [71, 2, 2, 0],
-            [69, 4, 2, 0],
+            ["A4", 0, 3, 0],
+            ["Eb5", 3, 3, 0],
           ],
-        },
-        {
-          guitar: [52, 56, 59],
+        }),
+        // Main leaping waltz melody: D5 D5 D5 D5 Bb4 A4 | G4 F#4 G4 A4 Bb4 A4 | G4
+        makeBar({
+          guitar: ["G3", "Bb3", "D4"],
           lead: [
-            [68, 0, 3, 0],
-            [64, 3, 3, 0],
+            ["D5", 0, 1, 0],
+            ["D5", 1, 1, 0],
+            ["D5", 2, 1, 0],
+            ["D5", 3, 1, 0],
+            ["Bb4", 4, 1, 0],
+            ["A4", 5, 1, 0],
           ],
-        },
-        { guitar: [57, 60, 64], lead: [[69, 0, 6, 0]] },
+        }),
+        makeBar({
+          guitar: ["D3", "F#3", "A3"],
+          lead: [
+            ["G4", 0, 1, 0],
+            ["F#4", 1, 1, 0],
+            ["G4", 2, 1, 0],
+            ["A4", 3, 1, 0],
+            ["Bb4", 4, 1, 0],
+            ["A4", 5, 1, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["G3", "Bb3", "D4"],
+          lead: [
+            ["G4", 0, 2, 0],
+            ["D5", 2, 2, 0],
+            ["Eb5", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["C3", "Eb3", "G3"],
+          lead: [
+            ["D5", 0, 2, 0],
+            ["C5", 2, 2, 0],
+            ["Bb4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["D3", "F#3", "A3"],
+          lead: [
+            ["A4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["F#4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["G3", "Bb3", "D4"],
+          lead: [["G4", 0, 6, 0]],
+        }),
       ],
     },
   ],
   feb: [
+    // Elvis Presley — "Can't Help Falling in Love" (1961, F major music box lullaby)
     {
+      title: "Can't Help Falling in Love",
       style: "lullaby",
-      stepSec: 0.26,
+      stepSec: 0.25,
       stepsPerBar: 6,
       bars: [
-        {
-          guitar: [53, 57, 60],
+        // "Wise men say" (F4 -> C5 -> F4)
+        makeBar({
+          guitar: ["F3", "A3", "C4"],
           lead: [
-            [65, 0, 2, 0],
-            [69, 2, 2, 0],
-            [72, 4, 2, 0],
+            ["F4", 0, 4, 0],
+            ["C5", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [58, 62, 65],
+        }),
+        makeBar({
+          guitar: ["A3", "C4", "E4"],
           lead: [
-            [74, 0, 3, 0],
-            [72, 3, 3, 0],
+            ["F4", 0, 3, 0],
+            ["G4", 3, 1, 0],
+            ["A4", 4, 2, 0],
           ],
-        },
-        {
-          guitar: [55, 60, 64],
+        }),
+        // "only fools rush in" (Bb4 -> A4 -> G4)
+        makeBar({
+          guitar: ["Bb3", "D4", "F4"],
           lead: [
-            [70, 0, 2, 0],
-            [69, 2, 2, 0],
-            [67, 4, 2, 0],
+            ["Bb4", 0, 3, 0],
+            ["A4", 3, 3, 0],
           ],
-        },
-        { guitar: [53, 57, 60], lead: [[65, 0, 6, 0]] },
+        }),
+        makeBar({
+          guitar: ["C3", "G3", "C4"],
+          lead: [["G4", 0, 6, 0]],
+        }),
+        // "But I can't help" (C4 D4 E4 | F4 G4 A4)
+        makeBar({
+          guitar: ["Bb3", "D4", "F4"],
+          lead: [
+            ["C4", 0, 2, 0],
+            ["D4", 2, 2, 0],
+            ["E4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["F3", "A3", "C4"],
+          lead: [
+            ["F4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+          ],
+        }),
+        // "falling in love with you" (Bb4 A4 G4 | F4)
+        makeBar({
+          guitar: ["C3", "G3", "Bb3"],
+          lead: [
+            ["Bb4", 0, 2, 0],
+            ["A4", 2, 2, 0],
+            ["G4", 4, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["F3", "A3", "C4"],
+          lead: [["F4", 0, 6, 0]],
+        }),
       ],
     },
   ],
   jul: [
+    // Traditional American Folk — "Shenandoah" (G major gentle river music box)
     {
+      title: "Shenandoah",
       style: "lullaby",
       stepSec: 0.24,
-      stepsPerBar: 6,
+      stepsPerBar: 8,
       bars: [
-        {
-          guitar: [55, 59, 62],
+        // "Oh Shenandoah, I long to hear you" (D4 | G4 G4 G4 A4 B4 C5 D5)
+        makeBar({
+          guitar: ["G3", "B3", "D4"],
           lead: [
-            [67, 0, 2, 0],
-            [71, 2, 2, 0],
-            [74, 4, 2, 0],
+            ["D4", 0, 2, 0],
+            ["G4", 2, 3, 0],
+            ["G4", 5, 1, 0],
+            ["G4", 6, 2, 0],
           ],
-        },
-        {
-          guitar: [60, 64, 67],
+        }),
+        makeBar({
+          guitar: ["C3", "E3", "G3"],
           lead: [
-            [76, 0, 3, 0],
-            [74, 3, 3, 0],
+            ["A4", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["C5", 4, 2, 0],
+            ["D5", 6, 2, 0],
           ],
-        },
-        {
-          guitar: [57, 62, 66],
+        }),
+        // "Away, you rolling river" (B4 A4 G4 | A4 B4 A4 G4 E4)
+        makeBar({
+          guitar: ["G3", "B3", "D4"],
           lead: [
-            [72, 0, 2, 0],
-            [71, 2, 2, 0],
-            [69, 4, 2, 0],
+            ["B4", 0, 3, 0],
+            ["A4", 3, 1, 0],
+            ["G4", 4, 4, 0],
           ],
-        },
-        { guitar: [55, 59, 62], lead: [[67, 0, 6, 0]] },
+        }),
+        makeBar({
+          guitar: ["E3", "G3", "B3"],
+          lead: [
+            ["A4", 0, 2, 0],
+            ["B4", 2, 2, 0],
+            ["A4", 4, 2, 0],
+            ["G4", 6, 2, 0],
+          ],
+        }),
+        // "Oh Shenandoah, I long to see you" (E4 D4 | G4 G4 B4 D5 C5 B4)
+        makeBar({
+          guitar: ["G3", "B3", "D4"],
+          lead: [
+            ["E4", 0, 2, 0],
+            ["D4", 2, 2, 0],
+            ["G4", 4, 2, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["C3", "E3", "G3"],
+          lead: [
+            ["D5", 0, 4, 0],
+            ["C5", 4, 2, 0],
+            ["B4", 6, 2, 0],
+          ],
+        }),
+        // "Away, we're bound away, 'cross the wide Missouri"
+        makeBar({
+          guitar: ["D3", "F#3", "A3"],
+          lead: [
+            ["A4", 0, 2, 0],
+            ["G4", 2, 2, 0],
+            ["E4", 4, 2, 0],
+            ["F#4", 6, 2, 0],
+          ],
+        }),
+        makeBar({
+          guitar: ["G3", "B3", "D4"],
+          lead: [["G4", 0, 8, 0]],
+        }),
       ],
     },
   ],
@@ -1660,9 +2817,9 @@ export const CASSETTES = Object.freeze([
     motif: "star",
   },
   {
-    id: "dec-hot-rockabilly",
+    id: "dec-jingle-bell-rock",
     holiday: "dec",
-    title: "Hot Fire Rockabilly",
+    title: "Jingle Bell Rock",
     zone: "fire",
     pieceIndex: 0,
     shell: [164, 52, 40],
@@ -1673,9 +2830,9 @@ export const CASSETTES = Object.freeze([
     motif: "flame",
   },
   {
-    id: "dec-winter-waltz",
+    id: "dec-carol-of-the-bells",
     holiday: "dec",
-    title: "Winter Chamber Waltz",
+    title: "Carol of the Bells",
     zone: "classical",
     pieceIndex: 0,
     shell: [86, 106, 132],
@@ -1701,22 +2858,22 @@ export const CASSETTES = Object.freeze([
 
   // --- OCT 31 · Halloween (4 tapes) ---
   {
-    id: "oct-haunted-crooner",
+    id: "oct-this-is-halloween",
     holiday: "oct",
-    title: "Haunted Crooner",
+    title: "This Is Halloween",
     zone: "elvis",
     pieceIndex: 0,
     shell: [84, 54, 112],
     label: [234, 224, 206],
     stripe: [54, 36, 78],
     accent: [246, 204, 104],
-    pattern: "stars",
-    motif: "moon",
+    pattern: "stripes",
+    motif: "pumpkin",
   },
   {
-    id: "oct-devil-boogie",
+    id: "oct-mountain-king",
     holiday: "oct",
-    title: "Blazing Devil Boogie",
+    title: "Hall of the Mountain King",
     zone: "fire",
     pieceIndex: 0,
     shell: [204, 98, 30],
@@ -1727,58 +2884,58 @@ export const CASSETTES = Object.freeze([
     motif: "lightning",
   },
   {
-    id: "oct-autumn-nocturne",
+    id: "oct-into-the-unknown",
     holiday: "oct",
-    title: "Autumn Nocturne",
+    title: "Into the Unknown (OTGW)",
     zone: "classical",
     pieceIndex: 0,
     shell: [132, 74, 42],
     label: [238, 222, 192],
-    stripe: [168, 72, 36],
-    accent: [188, 56, 36],
+    stripe: [76, 96, 62],
+    accent: [212, 92, 42],
     pattern: "plaid",
     motif: "leaf",
   },
   {
-    id: "oct-pumpkin-lullaby",
+    id: "oct-danse-macabre",
     holiday: "oct",
-    title: "Pumpkin Lullaby",
+    title: "Danse Macabre",
     zone: "lullaby",
     pieceIndex: 0,
     shell: [216, 202, 174],
     label: [66, 46, 86],
-    stripe: [218, 112, 34],
+    stripe: [122, 86, 152],
     accent: [255, 214, 96],
-    pattern: "dots",
-    motif: "pumpkin",
+    pattern: "stars",
+    motif: "moon",
   },
 
   // --- FEB 14 · Valentine's Day (5 tapes) ---
-  {
-    id: "feb-weight-of-love",
-    holiday: "feb",
-    title: "Weight of Love",
-    zone: "elvis",
-    pieceIndex: 0,
-    shell: [152, 54, 76],
-    label: [244, 232, 214],
-    stripe: [118, 36, 56],
-    accent: [224, 62, 86],
-    pattern: "stripes",
-    motif: "heart",
-  },
   {
     id: "feb-dont-speak",
     holiday: "feb",
     title: "Don't Speak",
     zone: "elvis",
-    pieceIndex: 1,
+    pieceIndex: 0,
     shell: [68, 56, 108],
     label: [244, 228, 224],
     stripe: [188, 86, 112],
     accent: [198, 52, 76],
     pattern: "diagonal",
     motif: "cracked",
+  },
+  {
+    id: "feb-weight-of-love",
+    holiday: "feb",
+    title: "Weight of Love",
+    zone: "elvis",
+    pieceIndex: 1,
+    shell: [152, 54, 76],
+    label: [244, 232, 214],
+    stripe: [118, 36, 56],
+    accent: [224, 62, 86],
+    pattern: "stripes",
+    motif: "heart",
   },
   {
     id: "feb-burning-love",
@@ -1794,9 +2951,9 @@ export const CASSETTES = Object.freeze([
     motif: "fireheart",
   },
   {
-    id: "feb-moonlit-harp",
+    id: "feb-clair-de-lune",
     holiday: "feb",
-    title: "Moonlit Harp",
+    title: "Clair de Lune",
     zone: "classical",
     pieceIndex: 0,
     shell: [206, 146, 162],
@@ -1807,9 +2964,9 @@ export const CASSETTES = Object.freeze([
     motif: "crescent",
   },
   {
-    id: "feb-rosewood-box",
+    id: "feb-cant-help-falling",
     holiday: "feb",
-    title: "Rosewood Music Box",
+    title: "Can't Help Falling in Love",
     zone: "lullaby",
     pieceIndex: 0,
     shell: [126, 68, 52],
@@ -1822,35 +2979,35 @@ export const CASSETTES = Object.freeze([
 
   // --- JUL 04 · 4th of July (4 tapes) ---
   {
-    id: "jul-memphis-summer",
+    id: "jul-stars-and-stripes",
     holiday: "jul",
-    title: "Memphis Summer",
+    title: "Stars and Stripes Forever",
     zone: "elvis",
     pieceIndex: 0,
-    shell: [194, 142, 56],
+    shell: [42, 68, 124],
     label: [244, 238, 222],
-    stripe: [176, 52, 44],
-    accent: [44, 76, 138],
+    stripe: [184, 48, 44],
+    accent: [248, 212, 98],
     pattern: "stripes",
-    motif: "sun",
+    motif: "star",
   },
   {
-    id: "jul-fireworks-boogie",
+    id: "jul-yankee-doodle",
     holiday: "jul",
-    title: "Fireworks Boogie",
+    title: "Yankee Doodle",
     zone: "fire",
     pieceIndex: 0,
-    shell: [42, 68, 124],
+    shell: [194, 142, 56],
     label: [244, 236, 218],
     stripe: [192, 52, 46],
-    accent: [250, 210, 92],
+    accent: [44, 76, 138],
     pattern: "stars",
     motif: "burst",
   },
   {
-    id: "jul-summer-serenade",
+    id: "jul-america-beautiful",
     holiday: "jul",
-    title: "Summer Serenade",
+    title: "America the Beautiful",
     zone: "classical",
     pieceIndex: 0,
     shell: [84, 114, 146],
@@ -1858,12 +3015,12 @@ export const CASSETTES = Object.freeze([
     stripe: [198, 152, 66],
     accent: [250, 224, 132],
     pattern: "plaid",
-    motif: "wave",
+    motif: "sun",
   },
   {
-    id: "jul-firefly-lullaby",
+    id: "jul-shenandoah",
     holiday: "jul",
-    title: "Firefly Lullaby",
+    title: "Shenandoah",
     zone: "lullaby",
     pieceIndex: 0,
     shell: [148, 102, 54],
@@ -1871,7 +3028,7 @@ export const CASSETTES = Object.freeze([
     stripe: [76, 112, 74],
     accent: [255, 232, 118],
     pattern: "dots",
-    motif: "firefly",
+    motif: "wave",
   },
 ]);
 
@@ -1930,7 +3087,7 @@ export function createHearthSound() {
 
     musicBus = ctx.createBiquadFilter();
     musicBus.type = "lowpass";
-    musicBus.frequency.value = 2800;
+    musicBus.frequency.value = 2850;
     musicBus.Q.value = 0.6;
 
     let dryOut = musicBus;
@@ -1961,7 +3118,7 @@ export function createHearthSound() {
       const slapFeedback = ctx.createGain();
       slapFeedback.gain.value = 0.15;
       const slapWet = ctx.createGain();
-      slapWet.gain.value = 0.26;
+      slapWet.gain.value = 0.25;
       dryOut.connect(slap);
       slap.connect(slapFilter);
       slapFilter.connect(slapFeedback);
@@ -1977,7 +3134,7 @@ export function createHearthSound() {
       const roomFeedback = ctx.createGain();
       roomFeedback.gain.value = 0.18;
       const roomWet = ctx.createGain();
-      roomWet.gain.value = 0.19;
+      roomWet.gain.value = 0.18;
       dryOut.connect(room);
       room.connect(roomFilter);
       roomFilter.connect(roomFeedback);
@@ -1991,8 +3148,8 @@ export function createHearthSound() {
     if (!musicBus || !ctx) return;
     const targetHz = MIDI_TO_HZ(midi);
     const startHz = MIDI_TO_HZ(midi + scoopSemi);
-    const scoopEnd = startTime + Math.min(hot ? 0.045 : 0.085, duration * 0.22);
-    const release = Math.min(0.32, Math.max(0.12, duration * 0.28));
+    const scoopEnd = startTime + Math.min(hot ? 0.04 : 0.075, duration * 0.22);
+    const release = Math.min(0.28, Math.max(0.08, duration * 0.25));
     const endTime = startTime + duration + release;
 
     const main = ctx.createOscillator();
@@ -2007,36 +3164,29 @@ export function createHearthSound() {
     chest.frequency.setValueAtTime(startHz * 0.5, startTime);
     chest.frequency.exponentialRampToValueAtTime(targetHz * 0.5, scoopEnd);
 
-    formant.type = "lowpass";
-    formant.frequency.setValueAtTime(hot ? 1750 : 1180, startTime);
-    formant.frequency.linearRampToValueAtTime(hot ? 2200 : 1480, startTime + Math.min(0.22, duration * 0.4));
-    formant.frequency.linearRampToValueAtTime(hot ? 1100 : 920, endTime);
-    formant.Q.value = hot ? 2.1 : 1.6;
-
     const chestGain = ctx.createGain();
-    chestGain.gain.value = hot ? 0.28 : 0.22;
+    chestGain.gain.value = hot ? 0.22 : 0.24;
 
-    env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + (hot ? 0.018 : 0.045));
-    env.gain.setValueAtTime(level * 0.88, startTime + Math.max(0.04, duration * 0.82));
-    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+    formant.type = "lowpass";
+    formant.frequency.value = hot ? 2250 : 1480;
+    formant.Q.value = hot ? 1.8 : 1.3;
 
-    let vib = null;
-    let vibGain = null;
-    if (duration >= 0.32) {
+    let vib = null,
+      vibGain = null;
+    if (duration > 0.34) {
       vib = ctx.createOscillator();
       vibGain = ctx.createGain();
-      vib.type = "sine";
-      vib.frequency.value = hot ? 6.1 : 5.2;
-      const depthHz = targetHz * (hot ? 0.01 : 0.0085);
-      vibGain.gain.setValueAtTime(0.00001, startTime);
-      vibGain.gain.setValueAtTime(0.00001, startTime + 0.13);
-      vibGain.gain.linearRampToValueAtTime(depthHz, startTime + Math.min(duration * 0.7, 0.32));
+      vib.frequency.value = hot ? 6.1 : 5.3;
+      vibGain.gain.setValueAtTime(0, startTime);
+      vibGain.gain.linearRampToValueAtTime(targetHz * (hot ? 0.008 : 0.011), startTime + Math.min(0.28, duration * 0.45));
       vib.connect(vibGain);
       vibGain.connect(main.frequency);
-      vib.start(startTime);
-      vib.stop(endTime + 0.02);
     }
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + Math.min(hot ? 0.018 : 0.035, duration * 0.2));
+    env.gain.setValueAtTime(level * 0.88, startTime + duration * 0.72);
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
 
     main.connect(formant);
     chest.connect(chestGain).connect(formant);
@@ -2051,66 +3201,118 @@ export function createHearthSound() {
       if (vib) vib.disconnect();
       if (vibGain) vibGain.disconnect();
     };
+
     main.start(startTime);
     chest.start(startTime);
+    if (vib) vib.start(startTime);
     main.stop(endTime + 0.02);
     chest.stop(endTime + 0.02);
+    if (vib) vib.stop(endTime + 0.02);
+  }
+
+  function scheduleBrassLead(midi, startTime, duration, level) {
+    if (!musicBus || !ctx) return;
+    const hz = MIDI_TO_HZ(midi);
+    const release = Math.min(0.18, Math.max(0.06, duration * 0.22));
+    const endTime = startTime + duration + release;
+    const osc = ctx.createOscillator();
+    const pic = ctx.createOscillator();
+    const picGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(hz, startTime);
+    pic.type = "sine";
+    pic.frequency.setValueAtTime(hz * 2, startTime);
+    picGain.gain.value = 0.22;
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(950, startTime);
+    filter.frequency.linearRampToValueAtTime(2400, startTime + 0.035);
+    filter.frequency.exponentialRampToValueAtTime(1600, endTime);
+    filter.Q.value = 1.6;
+
+    env.gain.setValueAtTime(0.00001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.018);
+    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.75);
+    env.gain.exponentialRampToValueAtTime(0.00001, endTime);
+
+    osc.connect(filter);
+    pic.connect(picGain).connect(filter);
+    filter.connect(env).connect(musicBus);
+
+    osc.onended = () => {
+      osc.disconnect();
+      pic.disconnect();
+      picGain.disconnect();
+      filter.disconnect();
+      env.disconnect();
+    };
+    osc.start(startTime);
+    pic.start(startTime);
+    osc.stop(endTime + 0.02);
+    pic.stop(endTime + 0.02);
   }
 
   function scheduleStringLead(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
-    const osc = ctx.createOscillator();
+    const release = Math.min(0.38, Math.max(0.14, duration * 0.35));
+    const endTime = startTime + duration + release;
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
     const env = ctx.createGain();
-    const endTime = startTime + duration + 0.35;
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(hz, startTime);
+    o1.type = "sawtooth";
+    o2.type = "triangle";
+    o1.frequency.setValueAtTime(hz * 0.9985, startTime);
+    o2.frequency.setValueAtTime(hz * 1.0018, startTime);
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(1350, startTime);
-    lp.frequency.linearRampToValueAtTime(1750, startTime + duration * 0.45);
-    lp.frequency.linearRampToValueAtTime(980, endTime);
-    lp.Q.value = 1.2;
-
+    lp.frequency.value = 1750;
+    lp.Q.value = 1.1;
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + Math.min(0.14, duration * 0.32));
-    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.82);
+    env.gain.linearRampToValueAtTime(level, startTime + Math.min(0.06, duration * 0.25));
+    env.gain.setValueAtTime(level * 0.85, startTime + duration * 0.78);
     env.gain.exponentialRampToValueAtTime(0.00001, endTime);
-
-    osc.connect(lp).connect(env).connect(musicBus);
-    osc.onended = () => {
-      osc.disconnect();
+    o1.connect(lp);
+    o2.connect(lp);
+    lp.connect(env).connect(musicBus);
+    o1.onended = () => {
+      o1.disconnect();
+      o2.disconnect();
       lp.disconnect();
       env.disconnect();
     };
-    osc.start(startTime);
-    osc.stop(endTime + 0.02);
+    o1.start(startTime);
+    o2.start(startTime);
+    o1.stop(endTime + 0.02);
+    o2.stop(endTime + 0.02);
   }
 
   function scheduleBell(midi, startTime, duration, level) {
     if (!musicBus || !ctx) return;
     const hz = MIDI_TO_HZ(midi);
+    const release = Math.min(1.5, Math.max(0.45, duration * 1.6));
     const osc = ctx.createOscillator();
     const over = ctx.createOscillator();
     const overGain = ctx.createGain();
     const env = ctx.createGain();
-    const release = Math.min(2.1, Math.max(0.5, duration * 1.6));
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(hz, startTime);
-    over.type = "triangle";
-    over.frequency.setValueAtTime(hz * 2, startTime);
-    overGain.gain.setValueAtTime(0.00001, startTime);
-    overGain.gain.linearRampToValueAtTime(level * 0.22, startTime + 0.008);
-    overGain.gain.exponentialRampToValueAtTime(0.00001, startTime + Math.min(0.4, release * 0.45));
+    over.type = "sine";
+    over.frequency.setValueAtTime(hz * 3.0, startTime);
+    overGain.gain.value = 0.14;
 
     env.gain.setValueAtTime(0.00001, startTime);
-    env.gain.linearRampToValueAtTime(level, startTime + 0.012);
-    env.gain.exponentialRampToValueAtTime(level * 0.35, startTime + 0.22);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.006);
+    env.gain.exponentialRampToValueAtTime(level * 0.35, startTime + 0.16);
     env.gain.exponentialRampToValueAtTime(0.00001, startTime + release);
 
-    osc.connect(env).connect(musicBus);
-    over.connect(overGain).connect(musicBus);
+    osc.connect(env);
+    over.connect(overGain).connect(env);
+    env.connect(musicBus);
     osc.onended = () => {
       osc.disconnect();
       over.disconnect();
@@ -2249,50 +3451,54 @@ export function createHearthSound() {
       const stepSec = piece.stepSec;
       const t = nextStepTime;
       const hot = piece.style === "fire";
+      const march = piece.style === "march";
+      const rock = piece.style === "rock";
       const classical = piece.style === "classical";
       const lullaby = piece.style === "lullaby";
 
       // Record visual beat energy so the vintage radio visibly shakes in time with the groove!
-      if (stepInBar % 3 === 0 || (hot && stepInBar % 2 === 0)) {
+      const beatMod = piece.stepsPerBar === 8 || piece.stepsPerBar === 6 ? 2 : 3;
+      if (stepInBar % beatMod === 0) {
         lastBeatAt = t;
-        beatStrength = hot ? 1 : stepInBar === 0 ? 0.85 : 0.62;
+        beatStrength = hot || march ? 0.96 : stepInBar === 0 ? 0.85 : 0.62;
       }
 
       if (bar.guitar && bar.guitar.length) {
         const pattern = [0, 1, 2, 3, 2, 1];
         const idx = pattern[stepInBar % pattern.length] % bar.guitar.length;
-        const accent = stepInBar % 3 === 0 ? (hot ? 0.14 : 0.115) : hot ? 0.1 : 0.08;
+        const accent = stepInBar % beatMod === 0 ? (hot || march ? 0.13 : 0.105) : hot ? 0.09 : 0.072;
         if (lullaby) {
           if (stepInBar === 0) {
             for (let k = 0; k < bar.guitar.length; k++) scheduleBell(bar.guitar[k], t + k * 0.03, stepSec * 4.5, 0.09);
           }
         } else {
-          scheduleGuitar(bar.guitar[idx], t, stepSec * (classical ? 2.8 : 2.1), classical ? accent * 0.75 : accent, hot);
+          scheduleGuitar(bar.guitar[idx], t, stepSec * (classical ? 2.8 : 2.1), classical ? accent * 0.72 : accent, hot || rock);
         }
       }
 
       if (bar.bass) {
         for (const [bMidi, bStep] of bar.bass) {
-          if (bStep === stepInBar) scheduleBass(bMidi, t, stepSec * (classical ? 6.5 : 3.0), hot ? 0.28 : 0.22, hot);
+          if (bStep === stepInBar) scheduleBass(bMidi, t, stepSec * (classical ? 6.0 : 3.0), hot || march ? 0.27 : 0.22, hot || march);
         }
       }
 
       if (stepInBar === 0 && bar.choir) {
-        schedulePad(bar.choir, t + 0.02, stepSec * (piece.stepsPerBar - 0.8), classical ? 0.16 : 0.13, classical);
+        schedulePad(bar.choir, t + 0.02, stepSec * (piece.stepsPerBar - 0.8), classical ? 0.15 : 0.11, classical || march);
       }
 
       if (piece.backbeat && piece.backbeat.includes(stepInBar)) {
-        scheduleBrush(t, true, hot);
+        scheduleBrush(t, true, hot || march);
       } else if (piece.brush && piece.brush.includes(stepInBar)) {
-        scheduleBrush(t, false, hot);
+        scheduleBrush(t, false, hot || march);
       }
 
       if (bar.lead) {
-        for (const [lMidi, lStep, lLen, lScoop = -0.35] of bar.lead) {
+        for (const [lMidi, lStep, lLen, lScoop = -0.25] of bar.lead) {
           if (lStep === stepInBar) {
-            if (classical) scheduleStringLead(lMidi, t, lLen * stepSec, 0.22);
+            if (classical) scheduleStringLead(lMidi, t, lLen * stepSec, 0.23);
             else if (lullaby) scheduleBell(lMidi, t, lLen * stepSec, 0.26);
-            else scheduleCrooner(lMidi, t, lLen * stepSec, hot ? 0.24 : 0.26, lScoop, hot);
+            else if (march) scheduleBrassLead(lMidi, t, lLen * stepSec, 0.24);
+            else scheduleCrooner(lMidi, t, lLen * stepSec, hot || rock ? 0.25 : 0.26, lScoop, hot || rock);
           }
         }
       }
@@ -2445,7 +3651,7 @@ export function createHearthSound() {
       const tape = getCassetteById(activeTapeId);
       if (tape) return `Tape: ${tape.title}`;
     }
-    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "1957 Elvis Christmas";
+    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "Blue Christmas · Silent Night";
   }
 
   function setRadioState({ pan, zone, holiday, tapeId } = {}) {

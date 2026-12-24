@@ -670,10 +670,13 @@ async function runGroup(group, state = null) {
       }
       assert.deepEqual(
         mods.soundModule.getRadioSuite("elvis", "feb").map((piece) => piece.title),
-        ["Weight of Love", "Don't Speak"],
-        "Valentine's Day hearth playlist includes Weight of Love and Don't Speak"
+        ["Don't Speak", "Weight of Love"],
+        "Valentine's Day hearth playlist includes Don't Speak and Weight of Love"
       );
-      assert.equal(defaultSound.setRadioState({ zone: "elvis", holiday: "feb" }), "Weight of Love · Don't Speak");
+      assert.equal(defaultSound.setRadioState({ zone: "elvis", holiday: "feb" }), "Don't Speak · Weight of Love");
+      assert.equal(mods.soundModule.getRadioSuite("elvis", "jul")[0].title, "Stars and Stripes Forever");
+      assert.equal(mods.soundModule.getRadioSuite("elvis", "oct")[0].title, "This Is Halloween");
+      assert.equal(mods.soundModule.getRadioSuite("classical", "oct")[0].title, "Into the Unknown (OTGW)");
       let musicState = true;
       let audioRunning = false;
       const musicPage = mount({
@@ -800,29 +803,40 @@ async function runGroup(group, state = null) {
           assert.ok(mods.soundModule.getCassettePiece(tape.id), `cassette "${tape.id}" maps to a playable piece`);
         }
       }
+      for (const tape of mods.soundModule.CASSETTES) {
+        const piece = mods.soundModule.getCassettePiece(tape.id);
+        assert.equal(piece.title, tape.title, `cassette "${tape.id}" title matches its piece`);
+        assert.ok(
+          piece.bars.some((bar) => bar.lead && bar.lead.length > 0),
+          `cassette "${tape.id}" carries a real melody lead`
+        );
+      }
+      assert.equal(defaultSound.setRadioState({ holiday: "jul", tapeId: "jul-stars-and-stripes" }), "Tape: Stars and Stripes Forever");
+      assert.equal(defaultSound.setRadioState({ holiday: "oct", tapeId: "oct-this-is-halloween" }), "Tape: This Is Halloween");
+      assert.equal(defaultSound.setRadioState({ holiday: "oct", tapeId: "oct-into-the-unknown" }), "Tape: Into the Unknown (OTGW)");
       assert.equal(defaultSound.setRadioState({ holiday: "feb", tapeId: "feb-dont-speak" }), "Tape: Don't Speak");
       assert.equal(defaultSound.activeTapeId(), "feb-dont-speak");
-      assert.equal(defaultSound.setRadioState({ tapeId: null }), "Weight of Love · Don't Speak");
+      assert.equal(defaultSound.setRadioState({ tapeId: null }), "Don't Speak · Weight of Love");
 
-      // Switch roomPage to FEB Valentine's Day, click Weight of Love tape on shelf (slot 0 at 416.5, 236), then eject via empty slot.
+      // Switch roomPage to FEB Valentine's Day, click Don't Speak tape on shelf (slot 0 at 416.5, 236), then eject via empty slot.
       roomPage.canvas.events.pointerdown(at(82, 48)); // dec -> oct
       roomPage.canvas.events.pointerdown(at(82, 48)); // oct -> feb
       roomPage.canvas.events.pointermove(at(416, 236));
       assert.equal(roomPage.canvas.style.cursor, "grab", "hovering a cassette on the shelf shows grab cursor");
       roomPage.canvas.events.pointerdown(at(416, 236));
       roomPage.canvas.events.pointerup(at(416, 236));
-      assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-weight-of-love", "clicking a shelf tape loads it into the radio");
-      assert.match(roomPage.elements["hearth-status"].textContent, /Weight of Love/);
+      assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-dont-speak", "clicking a shelf tape loads it into the radio");
+      assert.match(roomPage.elements["hearth-status"].textContent, /Don't Speak/);
       // Clicking the now-empty slot ejects the cassette back onto the shelf.
       roomPage.canvas.events.pointermove(at(416, 236));
       assert.equal(roomPage.canvas.style.cursor, "pointer", "hovering an empty tape slot shows pointer cursor");
       roomPage.canvas.events.pointerdown(at(416, 236));
       assert.equal(radioStates[radioStates.length - 1].tapeId, null, "clicking empty slot ejects cassette back to shelf");
-      // Dragging Don't Speak (slot 1 at 439.5, 236) onto the floor sets it down in the room.
+      // Dragging Weight of Love (slot 1 at 439.5, 236) onto the floor sets it down in the room.
       roomPage.canvas.events.pointerdown(at(440, 236));
       roomPage.canvas.events.pointermove(at(240, 120));
       roomPage.canvas.events.pointerup(at(240, 120));
-      assert.match(roomPage.elements["hearth-status"].textContent, /Don't Speak/);
+      assert.match(roomPage.elements["hearth-status"].textContent, /Weight of Love/);
       for (let step = 1; step <= 25; step++) roomPage.step(1200 + step * 30);
 
       const unsupported = mount({ supported: false });
