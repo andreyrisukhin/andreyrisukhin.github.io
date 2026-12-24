@@ -41,6 +41,7 @@ const routes = [
   "sheet/new-math/",
   "sheet/the-vatican-rag/",
   "sheet/we-will-all-go-together/",
+  "sheet/we-will-all-go-together-bayan/",
 ];
 let links = 0;
 for (const route of routes) {
@@ -59,7 +60,12 @@ for (const route of routes) {
 }
 const hub = fs.readFileSync(path.join(site, "music/index.html"), "utf8");
 const legacyRoutes = ["build/", "stradella/", "chord-recognizer/"];
-const variantRoutes = ["sheet/hidden-truth-faithful/", "sheet/hidden-truth-lean/", "sheet/hidden-truth-full/"];
+const variantRoutes = [
+  "sheet/hidden-truth-faithful/",
+  "sheet/hidden-truth-lean/",
+  "sheet/hidden-truth-full/",
+  "sheet/we-will-all-go-together-bayan/",
+];
 const sections = [
   ["sheets", "Sheets", routes.filter((route) => route.startsWith("sheet/") && !variantRoutes.includes(route))],
   ["tools", "Harmony", ["workbench/", "songs/"]],
@@ -162,6 +168,7 @@ for (const route of [
   "music/sheet/new-math",
   "music/sheet/the-vatican-rag",
   "music/sheet/we-will-all-go-together",
+  "music/sheet/we-will-all-go-together-bayan",
 ]) {
   const page = fs.readFileSync(path.join(site, route, "index.html"), "utf8");
   assert.ok(/<script[^>]*\ssrc="\/assets\/js\/tactus\/audio\.js/.test(page), route + " loads the shared audio engine");
@@ -294,6 +301,7 @@ for (const name of [
   "new-math",
   "the-vatican-rag",
   "we-will-all-go-together",
+  "we-will-all-go-together-bayan",
 ]) {
   const content = fs.readFileSync(path.join(site, "music/sheet", name, "index.html"), "utf8");
   assert.ok(content.includes("sheet-reader"), name + " uses the common reader shell");
