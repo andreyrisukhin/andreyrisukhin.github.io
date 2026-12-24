@@ -7,7 +7,9 @@
 
   const url = sheetPage.dataset.musicxmlUrl;
   const localFile = sheetPage.dataset.localFile === "true";
-  const keepChordSymbols = () => localFile || sheetPage.dataset.playbackStradella === "true";
+  // Stradella scores write left-hand chord-button cues as <words> above the bass
+  // staff; keep those visible while keeping lead-sheet <harmony> symbols hidden.
+  const keepStaticChordWords = () => localFile || sheetPage.dataset.playbackStradella === "true";
   const scoreHeading = !localFile && sheetPage.dataset.scoreHeading !== "false";
 
   if (!window.opensheetmusicdisplay) {
@@ -20,21 +22,25 @@
     return;
   }
 
-  const createOsmd = (target = container) =>
-    new opensheetmusicdisplay.OpenSheetMusicDisplay(target, {
+  const createOsmd = (target = container) => {
+    const instance = new opensheetmusicdisplay.OpenSheetMusicDisplay(target, {
       backend: "svg",
       drawTitle: scoreHeading,
       drawComposer: scoreHeading,
       drawSubtitle: scoreHeading,
       drawPartNames: scoreHeading,
       drawPartAbbreviations: scoreHeading,
-      drawChordSymbols: keepChordSymbols(),
+      drawChordSymbols: localFile,
       defaultFontFamily: "Nunito Sans",
       autoResize: false,
       // The site's light-theme accent: the score paper stays light in both themes.
       // Callers scroll the cursor themselves.
       cursorsOptions: [{ type: 0, color: "#80533F", alpha: 0.35, follow: false }],
     });
+    // OSMD reads RenderChordSymbols while building the graphic sheet during load().
+    if (instance.EngravingRules) instance.EngravingRules.RenderChordSymbols = localFile;
+    return instance;
+  };
 
   let osmd = localFile ? null : createOsmd();
 
@@ -59,7 +65,7 @@
     if (window.scrollY !== y) {
       window.scrollTo({ top: y, behavior: "instant" in window ? "instant" : "auto" });
     }
-    if (!keepChordSymbols()) watchAndHide();
+    if (!keepStaticChordWords()) watchAndHide();
     // bin/site-kpi.mjs reads this as the page's ready time.
     if (!performance.getEntriesByName("site:ready").length) performance.mark("site:ready");
     container.dispatchEvent(new CustomEvent("sheet-render"));
@@ -135,7 +141,7 @@
   };
 
   function showScore() {
-    if (osmd.EngravingRules) osmd.EngravingRules.RenderChordSymbols = keepChordSymbols();
+    if (osmd.EngravingRules) osmd.EngravingRules.RenderChordSymbols = localFile;
     osmd.Zoom = zoom;
     renderPreservingScroll();
     lastWidth = container.clientWidth;
