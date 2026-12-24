@@ -807,9 +807,10 @@ async function runGroup(group, state = null) {
         const piece = mods.soundModule.getCassettePiece(tape.id);
         assert.equal(piece.title, tape.title, `cassette "${tape.id}" title matches its piece`);
         assert.ok(
-          piece.bars.some((bar) => bar.lead && bar.lead.length > 0),
+          piece.notes.some(([, , , role]) => role === 0),
           `cassette "${tape.id}" carries a real melody lead`
         );
+        assert.ok(piece.loopSec >= 20, `cassette "${tape.id}" plays a full musical excerpt`);
       }
       assert.equal(defaultSound.setRadioState({ holiday: "jul", tapeId: "jul-stars-and-stripes" }), "Tape: Stars and Stripes Forever");
       assert.equal(defaultSound.setRadioState({ holiday: "oct", tapeId: "oct-this-is-halloween" }), "Tape: This Is Halloween");
@@ -929,27 +930,27 @@ async function runGroup(group, state = null) {
           liveSound.wake();
           liveSound.setRadioState({ holiday: "jul", tapeId: "jul-stars-and-stripes" });
           const marchPiece = mods.soundModule.getCassettePiece("jul-stars-and-stripes");
-          while (mockCtx.currentTime < marchPiece.stepsPerBar * marchPiece.stepSec * 2 + 0.1) {
+          while (mockCtx.currentTime < 3.0) {
             mockCtx.currentTime += 0.04;
             liveSound.tick([], silentFire);
           }
-          // Verify exact half-note (len=4) vs quarter-note (len=2) gate durations in Stars and Stripes Forever.
-          const [c5Midi, c5Step, c5Len] = marchPiece.bars[0].lead[0];
-          const [bb4Midi, bb4Step, bb4Len] = marchPiece.bars[0].lead[1];
+          // Verify exact ground-truth onset times, dead-on pitch (no flat scoop), and exact note durations.
+          const leadNotes = marchPiece.notes.filter(([start, , , role]) => role === 0 && start < 2.2);
+          assert.ok(leadNotes.length >= 4, "Stars and Stripes Forever schedules multiple lead notes in first 2.2s");
           const hzOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
-          const findDur = (midi, step) => {
-            const expectedStart = 0.05 + step * marchPiece.stepSec;
+          for (const [startSec, durSec, midi] of leadNotes.slice(0, 6)) {
+            const expectedStart = 0.05 + startSec;
             const osc = mockCtx.oscillators.find(
-              (o) => Math.abs(o.startedAt - expectedStart) < 0.005 && o.frequency.events.some((e) => Math.abs(e[1] - hzOf(midi)) < 2)
+              (o) => Math.abs(o.startedAt - expectedStart) < 0.005 && o.frequency.events.some((e) => Math.abs(e[1] - hzOf(midi)) < 0.5)
             );
-            assert.ok(osc, "scheduled lead oscillator exists at expected step");
-            return osc.stoppedAt - osc.startedAt - 0.01;
-          };
-          const halfDur = findDur(c5Midi, c5Step);
-          const quarterDur = findDur(bb4Midi, bb4Step);
-          assert.ok(halfDur <= c5Len * marchPiece.stepSec + 0.005, "half note does not overrun its written length");
-          assert.ok(quarterDur <= bb4Len * marchPiece.stepSec + 0.005, "quarter note does not overrun its written length");
-          assert.ok(Math.abs(halfDur / quarterDur - c5Len / bb4Len) < 0.05, "half note lasts twice as long as quarter note");
+            assert.ok(osc, `lead note midi=${midi} scheduled on exact pitch at t=${expectedStart.toFixed(2)}s`);
+            const actualGate = osc.stoppedAt - osc.startedAt - 0.01;
+            const expectedGate = Math.max(0.045, Math.min(durSec * 0.94, 3.2));
+            assert.ok(
+              Math.abs(actualGate - expectedGate) < 0.008,
+              `gate duration matches ground truth (${actualGate.toFixed(3)}s vs ${expectedGate.toFixed(3)}s)`
+            );
+          }
 
           // Verify turning music off immediately stops all active & lookahead oscillators.
           const offAt = mockCtx.currentTime;
