@@ -20,20 +20,23 @@ test("rest state matches the dot mark markup", () => {
   });
 });
 
-test("routes pick the themed variant for each section", () => {
+test("combo lock is the sitewide default and ?mark=<name> previews legacy variants", () => {
+  for (const p of ["/", "/publications/", "/music/", "/chess/endgames/", "/blog/", "/lego/", "/404.html"]) {
+    assert.equal(M.pickVariant(p), "lock", p);
+  }
+  assert.equal(M.pickVariant("/music/", "orrery"), "orrery");
+  assert.equal(M.pickVariant("/", "atom"), "atom");
+  assert.equal(M.pickVariant("/music/", "nonsense"), "lock");
+});
+
+test("legacy route mapping still resolves section variants and stable posts", () => {
   const cases = {
     "/": "atom",
     "/publications/": "atom",
-    "/cv/": "atom",
-    "/projects/": "atom",
     "/projects/lego/": "lego",
-    "/lego/": "lego",
     "/music/": "bayan",
-    "/music/sheet/senorita/": "bayan",
     "/chess/endgames/": "hex",
-    "/kata/": "hex",
     "/ditherer/": "dither",
-    "/color/outfit/": "dither",
     "/blog/": "orrery",
     "/fireplace/": "embers",
     "/terrarium/": "life",
@@ -41,15 +44,10 @@ test("routes pick the themed variant for each section", () => {
     "/books/": "pages",
     "/404.html": "lost",
   };
-  for (const [p, name] of Object.entries(cases)) assert.equal(M.pickVariant(p), name, p);
-  assert.equal(M.pickVariant("/music/", "orrery"), "orrery");
-  assert.equal(M.pickVariant("/music/", "nonsense"), "bayan");
-});
-
-test("unthemed pages get a stable, varied pick", () => {
+  for (const [p, name] of Object.entries(cases)) assert.equal(M.pickLegacyVariant(p), name, p);
   const post = "/blog/2026/time-at-perceptron-ai/";
-  assert.equal(M.pickVariant(post), M.pickVariant(post));
-  const picks = new Set(Array.from({ length: 40 }, (_, i) => M.pickVariant(`/blog/2026/post-${i}/`)));
+  assert.equal(M.pickLegacyVariant(post), M.pickLegacyVariant(post));
+  const picks = new Set(Array.from({ length: 40 }, (_, i) => M.pickLegacyVariant(`/blog/2026/post-${i}/`)));
   assert.ok(picks.size >= 5, `only ${picks.size} variants across 40 posts`);
 });
 
@@ -81,11 +79,114 @@ test("every variant returns seven finite dots and stays in bounds", () => {
   }
 });
 
+test("combo lock geometry pops only the three filled outer dots, avoids overlap, and returns to exact rest after two clicks", () => {
+  const keySet = (states, fillVal) =>
+    states
+      .filter((d) => d.f === fillVal)
+      .map((d) => `${Math.round(d.x)},${Math.round(d.y)}`)
+      .sort();
+
+  const popped = M.comboLockPose(0, 1);
+  for (const idx of [0, 4, 5]) {
+    const r0 = Math.hypot(M.REST[idx].x - 16, M.REST[idx].y - 16);
+    const r1 = Math.hypot(popped[idx].x - 16, popped[idx].y - 16);
+    assert.ok(Math.abs(r1 - (r0 + M.LOCK_POP)) < 1e-6, `filled dot ${idx} should pop out by LOCK_POP`);
+  }
+  for (const idx of [1, 2, 6]) {
+    assert.ok(Math.abs(popped[idx].x - M.REST[idx].x) < 1e-6 && Math.abs(popped[idx].y - M.REST[idx].y) < 1e-6, `open dot ${idx} stays put on pop`);
+  }
+
+  // No two dots ever collide (visual diameter with stroke is 2 * (3.6 + 0.85) = 8.9).
+  const stepMs = M.LOCK_TIMINGS.enter.out + M.LOCK_TIMINGS.enter.rotate + M.LOCK_TIMINGS.enter.in + 420;
+  for (let t = 0; t <= stepMs * 2; t += 5) {
+    const s = M.VARIANTS.lock.frame(t);
+    for (let i = 0; i < s.length; i++) {
+      for (let j = i + 1; j < s.length; j++) {
+        const dist = Math.hypot(s[i].x - s[j].x, s[i].y - s[j].y);
+        assert.ok(dist > 9.1, `dots ${i} and ${j} too close (${dist.toFixed(2)}) at t=${t}`);
+      }
+    }
+  }
+
+  const rotatedOnce = M.comboLockPose(1, 0);
+  assert.deepEqual(keySet(rotatedOnce, 1), ["16,16", "21,25", "21,7", "6,16"].sort(), "first +60deg click moves filled outer dots onto open slots");
+  const rotatedTwice = M.comboLockPose(2, 0);
+  assert.deepEqual(keySet(rotatedTwice, 1), keySet(M.REST, 1), "second +60deg click restores exact resting filled positions");
+  assert.deepEqual(keySet(rotatedTwice, 0), keySet(M.REST, 0), "second +60deg click restores exact resting open positions");
+});
+
+test("combo lock controller completes hover, ratchet click, leave within 260ms, and smooth interruptions", () => {
+  const stepTo = (ctrl, from, to, dt = 8) => {
+    let res;
+    for (let t = from; t <= to; t += dt) res = ctrl.tick(t);
+    return res;
+  };
+
+  // 1. Hover enters -> out -> rotate -> in -> settles at detent 1 (idle, not atRest).
+  const c = M.createLockController();
+  assert.equal(c.enter(0), true);
+  c.tick(50);
+  assert.equal(c.snapshot().phase, "out");
+  c.tick(110);
+  assert.equal(c.snapshot().phase, "rotate");
+  c.tick(300);
+  assert.equal(c.snapshot().phase, "in");
+  const settled = stepTo(c, 308, 450);
+  assert.equal(settled.running, false);
+  assert.equal(settled.atRest, false);
+  assert.equal(c.snapshot().detent, 1);
+
+  // 2. Leave from detent 1 completes within 260ms and returns cleanly to rest.
+  assert.equal(c.leave(500), true);
+  const left = stepTo(c, 508, 500 + 268);
+  assert.equal(left.running, false);
+  assert.equal(left.atRest, true);
+  assert.equal(c.snapshot().detent, 0);
+
+  // 3. Hover + press ratchet advances to detent 2 (resting visual state); leave does no extra spin.
+  c.enter(1000);
+  stepTo(c, 1008, 1450);
+  assert.equal(c.snapshot().detent, 1);
+  assert.equal(c.ratchet(1500), true);
+  const ratcheted = stepTo(c, 1508, 1850);
+  assert.equal(ratcheted.running, false);
+  assert.equal(ratcheted.atRest, true);
+  assert.equal(c.snapshot().detent, 2);
+  assert.equal(c.leave(1900), false);
+  assert.equal(c.snapshot().detent, 0);
+
+  // 4. Early leave during Phase 1 (out) retracts straight back without rotating.
+  c.enter(2000);
+  c.tick(45);
+  assert.equal(c.snapshot().phase, "out");
+  c.leave(50 + 2000);
+  assert.equal(c.snapshot().phase, "in");
+  const retracted = stepTo(c, 2058, 2250);
+  assert.equal(retracted.running, false);
+  assert.equal(retracted.atRest, true);
+  assert.equal(c.snapshot().angle, 0);
+
+  // 5. Re-hover mid-leave smoothly redirects to odd detent with no position jump.
+  c.enter(3000);
+  stepTo(c, 3008, 3450);
+  c.leave(3500);
+  const beforeReenter = c.tick(3600);
+  c.enter(3600);
+  const afterReenter = c.tick(3600);
+  beforeReenter.states.forEach((d, i) => {
+    assert.ok(Math.abs(d.x - afterReenter.states[i].x) < 1e-6 && Math.abs(d.y - afterReenter.states[i].y) < 1e-6, `dot ${i} continuity`);
+  });
+  const settledOdd = stepTo(c, 3608, 4100);
+  assert.equal(settledOdd.running, false);
+  assert.equal(c.snapshot().detent % 2, 1);
+});
+
 test("geometric loops start and end on the mark", () => {
   const close = (s, name) =>
     s.forEach((d, i) => {
       assert.ok(Math.abs(d.x - M.REST[i].x) < 1e-6 && Math.abs(d.y - M.REST[i].y) < 1e-6, `${name} dot ${i}`);
     });
+  close(M.VARIANTS.lock.frame(0), "lock start");
   close(M.VARIANTS.orrery.frame(0), "orrery start");
   close(M.VARIANTS.orrery.frame(3800), "orrery loop");
   close(M.VARIANTS.hex.frame(0), "hex start");

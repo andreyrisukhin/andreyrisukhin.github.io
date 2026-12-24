@@ -1,5 +1,6 @@
-// Navbar mark easter egg: hovering the logo animates the same seven dots
-// differently in each part of the site. `?mark=<name>` previews any variant.
+// Navbar hex mark animation: a 3-phase combo-lock click (pop out, rotate one
+// neighbor over, lock back in) sitewide by default. Legacy per-section easter
+// egg variants remain available via `?mark=<name>`.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -12,6 +13,16 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  const easeInOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+  // Crisp inward lock-in with a subtle detent settle (C1-continuous at t=0.72).
+  const easeLockIn = (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (t < 0.72) return 1.055 * easeOutQuart(t / 0.72);
+    const u = (t - 0.72) / 0.28;
+    return 1.055 - 0.055 * easeInOut(u);
+  };
   const rad = (deg) => (deg * Math.PI) / 180;
   const polar = (a, r) => ({ x: C + r * Math.cos(a), y: C + r * Math.sin(a) });
   const angleOf = (d) => Math.atan2(d.y - C, d.x - C);
@@ -103,7 +114,288 @@
     [15, 7, 13, 5],
   ];
 
+  const LOCK_POP = 3.7;
+  const LOCK_TIMINGS = {
+    enter: { out: 105, rotate: 185, in: 110 },
+    ratchet: { out: 75, rotate: 135, in: 90 },
+    leave: { out: 65, rotate: 120, in: 75 },
+  };
+
+  function ringPoint(slotPos, radialOffset) {
+    const k = Math.floor(slotPos);
+    const frac = slotPos - k;
+    const a = REST[RING[((k % 6) + 6) % 6]];
+    const b = REST[RING[(((k + 1) % 6) + 6) % 6]];
+    const a0 = angleOf(a);
+    let a1 = angleOf(b);
+    while (a1 < a0) a1 += TAU;
+    return polar(lerp(a0, a1, frac), lerp(radiusOf(a), radiusOf(b), frac) + radialOffset);
+  }
+
+  // Continuous 3-phase combo-lock geometry parameterized by ring step `angle`
+  // (integers are 60° detents; even detents match the resting mark) and radial
+  // extension `pop` of the three filled outer dots.
+  function comboLockPose(angle, pop, openAngle = angle, lockThump = 0) {
+    const out = at();
+    RING.forEach((idx, j) => {
+      const filled = REST[idx].f === 1;
+      const p = ringPoint(j + (filled ? angle : openAngle), filled ? LOCK_POP * pop : 0);
+      out[idx].x = p.x;
+      out[idx].y = p.y;
+    });
+    out[CENTER].r = 3.6 - 0.28 * Math.max(0, pop) + lockThump;
+    return out;
+  }
+
+  function createLockController() {
+    let hovered = false;
+    let detent = 0;
+    let target = 0;
+    let phase = "idle";
+    let pop = 0;
+    let angle = 0;
+    let openAngle = 0;
+    let speed = "enter";
+    let segStart = 0;
+    let segDur = 0;
+    let segFrom = 0;
+    let segOpenFrom = 0;
+    let segTo = 0;
+    let lockThump = 0;
+
+    function startSegment(nextPhase, from, to, dur, now) {
+      phase = nextPhase;
+      segFrom = from;
+      segOpenFrom = openAngle;
+      segTo = to;
+      segDur = Math.max(0, dur);
+      segStart = now;
+      if (nextPhase !== "in") lockThump = 0;
+    }
+
+    function rotateDuration(from, to, mode) {
+      const span = Math.abs(to - from);
+      return Math.max(60, LOCK_TIMINGS[mode].rotate * Math.min(1.25, span));
+    }
+
+    function beginOut(now) {
+      const rem = 1 - Math.max(0, pop);
+      const dur = rem >= 0.99 ? LOCK_TIMINGS[speed].out : Math.max(35, LOCK_TIMINGS[speed].out * rem);
+      startSegment("out", pop, 1, dur, now);
+    }
+
+    function beginRotate(now) {
+      startSegment("rotate", angle, target, rotateDuration(angle, target, speed), now);
+    }
+
+    function beginIn(now) {
+      const rem = Math.max(0, pop);
+      const dur = rem >= 0.99 ? LOCK_TIMINGS[speed].in : Math.max(40, LOCK_TIMINGS[speed].in * rem);
+      startSegment("in", pop, 0, dur, now);
+    }
+
+    function enter(now) {
+      hovered = true;
+      if (phase === "idle") {
+        if (detent % 2 === 1) return false;
+        speed = "enter";
+        target = detent + 1;
+        beginOut(now);
+        return true;
+      }
+      if (target % 2 === 1) {
+        speed = "enter";
+        return true;
+      }
+      speed = "enter";
+      const cur = Math.round(angle);
+      if (phase === "out" && cur % 2 === 1) {
+        target = cur;
+        beginIn(now);
+      } else if (phase === "rotate") {
+        target = Math.floor(angle / 2) * 2 + 1;
+        beginRotate(now);
+      } else {
+        target = Math.floor(cur / 2) * 2 + 1;
+        beginOut(now);
+      }
+      return true;
+    }
+
+    function ratchet(now) {
+      speed = "ratchet";
+      if (phase === "idle") {
+        target = detent + 1;
+        beginOut(now);
+        return true;
+      }
+      const cap = Math.floor(angle) + 2;
+      if (phase === "rotate") {
+        target = Math.min(target + 1, cap);
+        beginRotate(now);
+      } else if (phase === "in") {
+        const cur = Math.round(angle);
+        detent = cur;
+        target = cur + 1;
+        beginOut(now);
+      } else {
+        target = Math.min(Math.max(target, Math.round(angle) + 1) + 1, cap);
+      }
+      return true;
+    }
+
+    function leave(now) {
+      hovered = false;
+      speed = "leave";
+      if (phase === "idle") {
+        if (detent % 2 === 0) {
+          detent = 0;
+          target = 0;
+          angle = 0;
+          openAngle = 0;
+          return false;
+        }
+        target = detent + 1;
+        beginOut(now);
+        return true;
+      }
+      if (phase === "out") {
+        const cur = Math.round(angle);
+        if (cur % 2 === 0) {
+          target = cur;
+          beginIn(now);
+        } else {
+          target = cur + 1;
+          beginOut(now);
+        }
+        return true;
+      }
+      if (phase === "rotate") {
+        const evenBelow = Math.floor(angle / 2) * 2;
+        target = angle - evenBelow < 0.5 ? evenBelow : evenBelow + 2;
+        beginRotate(now);
+        return true;
+      }
+      const cur = Math.round(angle);
+      if (cur % 2 === 0) {
+        target = cur;
+        return true;
+      }
+      target = cur + 1;
+      beginOut(now);
+      return true;
+    }
+
+    function tick(now) {
+      let guard = 0;
+      while (phase !== "idle" && guard++ < 4) {
+        const u = segDur <= 0 ? 1 : clamp((now - segStart) / segDur);
+        if (u < 1) {
+          if (phase === "out") {
+            pop = lerp(segFrom, segTo, easeOutQuart(u));
+            lockThump = 0;
+          } else if (phase === "rotate") {
+            const e = easeInOutQuart(u);
+            angle = lerp(segFrom, segTo, e);
+            const dir = segTo >= segFrom ? 1 : -1;
+            openAngle = lerp(segOpenFrom, segTo, e) - 0.06 * dir * Math.sin(Math.PI * u);
+            lockThump = 0;
+          } else if (phase === "in") {
+            pop = lerp(segFrom, segTo, easeLockIn(u));
+            lockThump = segFrom > 0.35 ? Math.sin(Math.PI * clamp(u / 0.85)) * 0.16 : 0;
+          }
+          break;
+        }
+        const segEnd = segStart + segDur;
+        if (phase === "out") {
+          pop = segTo;
+          lockThump = 0;
+          if (Math.abs(target - angle) > 1e-6) beginRotate(segEnd);
+          else beginIn(segEnd);
+        } else if (phase === "rotate") {
+          angle = segTo;
+          openAngle = segTo;
+          detent = Math.round(segTo);
+          lockThump = 0;
+          beginIn(segEnd);
+        } else if (phase === "in") {
+          pop = 0;
+          lockThump = 0;
+          detent = Math.round(angle);
+          if (target !== detent) {
+            beginOut(segEnd);
+          } else {
+            phase = "idle";
+            if (!hovered && detent % 2 === 0) {
+              detent = 0;
+              target = 0;
+              angle = 0;
+              openAngle = 0;
+            }
+          }
+        }
+      }
+      return {
+        states: comboLockPose(angle, pop, openAngle, lockThump),
+        running: phase !== "idle",
+        atRest: phase === "idle" && detent % 2 === 0,
+      };
+    }
+
+    function reset() {
+      hovered = false;
+      detent = 0;
+      target = 0;
+      phase = "idle";
+      pop = 0;
+      angle = 0;
+      openAngle = 0;
+      lockThump = 0;
+    }
+
+    function snapshot() {
+      return { hovered, detent, target, phase, pop, angle };
+    }
+
+    return { enter, ratchet, leave, tick, reset, snapshot };
+  }
+
   const VARIANTS = {
+    // Combo lock (sitewide default): the three filled outer dots pop out,
+    // rotate one neighbor over (+60° CW) while the open dots advance in the
+    // inner ring, then snap back into the locked slots.
+    lock: {
+      frame(t) {
+        const OUT = LOCK_TIMINGS.enter.out;
+        const ROT = LOCK_TIMINGS.enter.rotate;
+        const IN = LOCK_TIMINGS.enter.in;
+        const HOLD = 420;
+        const STEP = OUT + ROT + IN + HOLD;
+        const s = Math.floor(t / STEP);
+        const u = t % STEP;
+        let angle = s;
+        let pop = 0;
+        let innerLag = 0;
+        let lockThump = 0;
+        if (u < OUT) {
+          pop = easeOutQuart(u / OUT);
+        } else if (u < OUT + ROT) {
+          const k = (u - OUT) / ROT;
+          pop = 1;
+          angle = s + easeInOutQuart(k);
+          innerLag = -0.06 * Math.sin(Math.PI * k);
+        } else if (u < OUT + ROT + IN) {
+          const k = (u - OUT - ROT) / IN;
+          angle = s + 1;
+          pop = 1 - easeLockIn(k);
+          lockThump = Math.sin(Math.PI * clamp(k / 0.85)) * 0.16;
+        } else {
+          angle = s + 1;
+        }
+        return comboLockPose(angle, pop, angle + innerLag, lockThump);
+      },
+    },
+
     // Be-7: the mark itself is the nucleus (four filled protons, three open
     // neutrons) and stays put. Its four electrons (1s², 2s²) fade in, orbit
     // on tilted shells trailing fading arcs, then fade out.
@@ -403,6 +695,10 @@
 
   function pickVariant(path, forced) {
     if (forced && VARIANTS[forced]) return forced;
+    return "lock";
+  }
+
+  function pickLegacyVariant(path) {
     let best = null;
     let bestLen = -1;
     for (const [pattern, name] of ROUTES) {
@@ -506,6 +802,16 @@
     });
   }
 
+  function isSamePageHome(link, location) {
+    try {
+      const target = new URL(link.getAttribute("href") || "/", location.href);
+      const norm = (p) => (p.replace(/\/index\.html$/, "/") || "/").replace(/\/+$/, "") || "/";
+      return target.origin === location.origin && norm(target.pathname) === norm(location.pathname);
+    } catch {
+      return false;
+    }
+  }
+
   function init(doc) {
     const svg = doc && doc.querySelector(".navbar-brand .dot-mark");
     const link = svg && svg.closest(".navbar-brand");
@@ -518,6 +824,82 @@
     const variant = VARIANTS[name];
     svg.setAttribute("data-mark-variant", name);
     const original = dots.map((c) => c.getAttribute("fill"));
+
+    function restoreDots() {
+      dots.forEach((c, i) => {
+        c.setAttribute("cx", REST[i].x);
+        c.setAttribute("cy", REST[i].y);
+        c.setAttribute("r", REST[i].r);
+        c.setAttribute("fill", original[i]);
+        c.removeAttribute("fill-opacity");
+        c.removeAttribute("stroke-width");
+      });
+    }
+
+    if (name === "lock") {
+      const ctrl = createLockController();
+      let raf = 0;
+
+      function renderLock(states) {
+        states.forEach((s, i) => {
+          const c = dots[i];
+          c.setAttribute("cx", s.x.toFixed(2));
+          c.setAttribute("cy", s.y.toFixed(2));
+          c.setAttribute("r", s.r.toFixed(2));
+        });
+      }
+
+      function stopLock() {
+        win.cancelAnimationFrame(raf);
+        raf = 0;
+        ctrl.reset();
+        restoreDots();
+      }
+
+      function pump() {
+        if (!raf) raf = win.requestAnimationFrame(stepLock);
+      }
+
+      function stepLock(now) {
+        raf = 0;
+        const { states, running, atRest } = ctrl.tick(now);
+        if (atRest) {
+          restoreDots();
+          return;
+        }
+        renderLock(states);
+        if (running) raf = win.requestAnimationFrame(stepLock);
+      }
+
+      link.addEventListener("pointerenter", (e) => {
+        if (reduced.matches || e.pointerType === "touch") return;
+        if (ctrl.enter(win.performance.now())) pump();
+      });
+      link.addEventListener("pointerleave", () => {
+        if (reduced.matches) return;
+        if (ctrl.leave(win.performance.now())) pump();
+      });
+      link.addEventListener("pointerdown", (e) => {
+        if (reduced.matches || e.pointerType === "touch" || e.button !== 0) return;
+        if (ctrl.ratchet(win.performance.now())) pump();
+      });
+      link.addEventListener("click", (e) => {
+        if (reduced.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (!isSamePageHome(link, win.location)) return;
+        e.preventDefault();
+        if (win.scrollY > 0) win.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      link.addEventListener("focus", () => {
+        if (reduced.matches || !link.matches(":focus-visible")) return;
+        if (ctrl.enter(win.performance.now())) pump();
+      });
+      link.addEventListener("blur", () => {
+        if (reduced.matches) return;
+        if (ctrl.leave(win.performance.now())) pump();
+      });
+      reduced.addEventListener("change", () => reduced.matches && stopLock());
+      return;
+    }
 
     let mode = "idle";
     let raf = 0;
@@ -548,17 +930,10 @@
     }
 
     function stop() {
-      cancelAnimationFrame(raf);
+      win.cancelAnimationFrame(raf);
       raf = 0;
       mode = "idle";
-      dots.forEach((c, i) => {
-        c.setAttribute("cx", REST[i].x);
-        c.setAttribute("cy", REST[i].y);
-        c.setAttribute("r", REST[i].r);
-        c.setAttribute("fill", original[i]);
-        c.removeAttribute("fill-opacity");
-        c.removeAttribute("stroke-width");
-      });
+      restoreDots();
       current = at();
       if (extra) extra.remove();
       extra = null;
@@ -622,7 +997,12 @@
     VARIANTS,
     ROUTES,
     EASES,
+    LOCK_POP,
+    LOCK_TIMINGS,
+    comboLockPose,
+    createLockController,
     pickVariant,
+    pickLegacyVariant,
     init,
     lifeGenerations,
     sampleKeyframes,
