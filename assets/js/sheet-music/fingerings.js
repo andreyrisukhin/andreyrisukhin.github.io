@@ -73,8 +73,11 @@
     );
   }
 
-  function indexGraphicalNotes(osmd) {
+  function indexGraphicalNotes(osmd, options = {}) {
     const graphic = osmd && (osmd.GraphicSheet || osmd.graphic);
+    const measureOffset = Number.isInteger(options.measureOffset) ? options.measureOffset : 0;
+    const staffMap = Array.isArray(options.staffMap) ? options.staffMap : null;
+    const totalStaves = Number.isInteger(options.totalStaves) && options.totalStaves > 0 ? options.totalStaves : null;
     const buckets = new Map(); // "m:s" -> raw items
     let maxStaffId = 0;
     let sourceOrder = 0;
@@ -84,10 +87,12 @@
         for (const line of system.StaffLines || []) {
           for (const measure of line.Measures || []) {
             const rawIdx = measure.parentSourceMeasure?.measureListIndex ?? measure.parentSourceMeasure?.MeasureListIndex;
-            const measureIndex = Number.isInteger(rawIdx)
+            const localMeasureIndex = Number.isInteger(rawIdx)
               ? rawIdx
               : Math.max(0, (typeof measure.MeasureNumber === "number" ? measure.MeasureNumber : 1) - 1);
-            const staffId = Number.isInteger(measure.ParentStaff?.idInMusicSheet) ? measure.ParentStaff.idInMusicSheet : 0;
+            const measureIndex = localMeasureIndex + measureOffset;
+            const localStaffId = Number.isInteger(measure.ParentStaff?.idInMusicSheet) ? measure.ParentStaff.idInMusicSheet : 0;
+            const staffId = staffMap && Number.isInteger(staffMap[localStaffId]) ? staffMap[localStaffId] : localStaffId;
             if (staffId > maxStaffId) maxStaffId = staffId;
             const ps = measure.PositionAndShape || measure.positionAndShape;
             const pos = ps && (ps.AbsolutePosition || ps.absolutePosition);
@@ -175,6 +180,9 @@
       });
     }
 
+    if (totalStaves !== null) {
+      maxStaffId = Math.max(maxStaffId, totalStaves - 1);
+    }
     return { entries, byKey, byStaff, byVf, maxStaffId };
   }
 
@@ -300,7 +308,6 @@
     let editMode = false;
     let selectedKey = null;
     let lastAnnotatedKey = null;
-    let noteIndex = indexGraphicalNotes(bridge.osmd);
 
     if (toggleBtn) toggleBtn.hidden = false;
 
@@ -309,10 +316,29 @@
       if (statusEl) statusEl.textContent = msg;
     };
 
+    const makeMarkLayer = () => {
+      const layer = document.createElement("div");
+      layer.className = "sheet-fingering-layer";
+      layer.setAttribute("aria-hidden", "true");
+      return layer;
+    };
+
     // Display layer (rendered below spotlight veils so inactive measures dim cleanly).
-    const markLayer = document.createElement("div");
-    markLayer.className = "sheet-fingering-layer";
-    markLayer.setAttribute("aria-hidden", "true");
+    const markLayer = makeMarkLayer();
+    const mainView = {
+      isMain: true,
+      container: bridge.container,
+      excerptEl: null,
+      osmd: bridge.osmd,
+      measureOffset: 0,
+      staffMap: null,
+      totalStaves: null,
+      noteIndex: indexGraphicalNotes(bridge.osmd),
+      markLayer,
+    };
+    const excerptViews = new Map();
+    let activeView = mainView;
+    const allViews = () => [mainView, ...excerptViews.values()];
 
     // Interactive editor overlay layer (selection box + floating inline picker on top).
     const editorLayer = document.createElement("div");
@@ -467,21 +493,30 @@
 
     function syncToolbarAndBar() {
       const n = Object.keys(marks).length;
+      const toggleTitle = n ? `Annotate note fingerings (${n} saved)` : "Annotate note fingerings";
       if (toggleBtn) {
         toggleBtn.setAttribute("aria-pressed", String(editMode));
         toggleBtn.setAttribute("data-pressed", String(editMode));
         toggleBtn.classList.toggle("is-pressed", editMode);
-        toggleBtn.title = n ? `Annotate note fingerings (${n} saved)` : "Annotate note fingerings";
+        toggleBtn.title = toggleTitle;
       }
+      document.querySelectorAll("[data-excerpt-fingering-toggle]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(editMode));
+        btn.setAttribute("data-pressed", String(editMode));
+        btn.classList.toggle("is-pressed", editMode);
+        btn.title = toggleTitle;
+      });
       bar.hidden = !editMode;
-      bridge.container.classList.toggle("sheet-music-container--fingering", editMode);
+      for (const view of allViews()) {
+        view.container.classList.toggle("sheet-music-container--fingering", editMode);
+      }
       countEl.textContent = n === 1 ? "1 mark" : `${n} marks`;
       exportBtn.disabled = n === 0;
       clearAllBtn.disabled = n === 0;
       undoBtn.hidden = !undoSnapshot;
 
       const curMark = selectedKey ? parseMark(marks[selectedKey]) : null;
-      const hasSelection = Boolean(selectedKey && noteIndex.byKey.has(selectedKey));
+      const hasSelection = Boolean(selectedKey && activeView.noteIndex.byKey.has(selectedKey));
       for (const [d, b] of barDigitButtons.entries()) {
         b.disabled = !hasSelection;
         b.classList.toggle("is-pressed", curMark?.f === d);
@@ -500,53 +535,56 @@
       popClear.disabled = !curMark;
     }
 
-    function hostAndMetrics() {
-      const svg = bridge.container.querySelector("svg");
-      const host = (svg && svg.parentElement) || bridge.container;
+    function findVfElement(container, vfId) {
+      if (!container || !vfId) return null;
+      const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape : (s) => s.replace(/([^\w-])/g, "\\$1");
+      return container.querySelector("#" + esc("vf-" + vfId)) || container.querySelector("#" + esc(vfId));
+    }
+
+    function hostAndMetricsFor(view) {
+      const svg = view.container.querySelector("svg");
+      const host = (svg && svg.parentElement) || view.container;
       if (!svg || !host) return null;
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
-      if (markLayer.parentElement !== host) host.appendChild(markLayer);
-      if (editorLayer.parentElement !== host) host.appendChild(editorLayer);
+      if (view.markLayer.parentElement !== host) host.appendChild(view.markLayer);
       const svgRect = svg.getBoundingClientRect();
       const hostRect = host.getBoundingClientRect();
+      if (svgRect.width <= 0 || svgRect.height <= 0) return null;
       const vb = svg.viewBox && svg.viewBox.baseVal;
       const hasViewBox = Boolean(vb && vb.width > 0 && vb.height > 0);
-      const unit = hasViewBox ? 10 : 10 * (bridge.osmd.zoom || bridge.osmd.Zoom || 1);
+      const unit = hasViewBox ? 10 : 10 * (view.osmd.zoom || view.osmd.Zoom || 1);
       const sy = hasViewBox ? svgRect.height / vb.height : 1;
       const offY = svgRect.top - hostRect.top;
       return { svg, host, hostRect, unit, sy, offY };
     }
 
-    function headElementFor(entry) {
-      if (!entry || !entry.vfId) return null;
-      const el = document.getElementById("vf-" + entry.vfId) || document.getElementById(entry.vfId);
-      if (!el || !bridge.container.contains(el)) return null;
+    function headElementFor(view, entry) {
+      if (!view || !entry || !entry.vfId) return null;
+      const el = findVfElement(view.container, entry.vfId);
+      if (!el) return null;
       const heads = el.querySelectorAll(".vf-notehead");
       return heads[entry.vfnoteIndex] || heads[0] || el;
     }
 
-    function isEntryDimmed(entry) {
-      const head = headElementFor(entry);
+    function isEntryDimmed(view, entry) {
+      const head = headElementFor(view, entry);
       return Boolean(head && (head.classList.contains("sheet-stradella-dimmed") || head.closest(".sheet-stradella-dimmed")));
     }
 
-    function renderMarks() {
-      if (disposed) return;
-      const metrics = hostAndMetrics();
+    function renderViewMarks(view) {
+      const metrics = hostAndMetricsFor(view);
       if (!metrics) {
-        markLayer.replaceChildren();
-        targetRing.hidden = true;
-        popover.hidden = true;
-        return;
+        view.markLayer.replaceChildren();
+        return null;
       }
       const { hostRect, unit, sy, offY } = metrics;
       const positionedInput = [];
       const dimByKey = new Map();
 
-      for (const [k, rawVal] of Object.entries(marks)) {
-        const entry = noteIndex.byKey.get(k);
+      for (const [k] of Object.entries(marks)) {
+        const entry = view.noteIndex.byKey.get(k);
         if (!entry) continue;
-        const head = headElementFor(entry);
+        const head = headElementFor(view, entry);
         if (!head) continue;
         const r = head.getBoundingClientRect();
         if (r.width <= 0 && r.height <= 0) continue;
@@ -567,7 +605,7 @@
         dimByKey.set(k, Boolean(head.classList.contains("sheet-stradella-dimmed") || head.closest(".sheet-stradella-dimmed")));
       }
 
-      const positions = computeMarkPositions(positionedInput, noteIndex.maxStaffId);
+      const positions = computeMarkPositions(positionedInput, view.noteIndex.maxStaffId);
       const frag = document.createDocumentFragment();
       for (const pos of positions) {
         const parsed = parseMark(marks[pos.key]);
@@ -583,23 +621,25 @@
         span.style.top = pos.y + "px";
         frag.appendChild(span);
       }
-      markLayer.replaceChildren(frag);
-      renderSelection(metrics);
+      view.markLayer.replaceChildren(frag);
+      return metrics;
     }
 
-    function renderSelection(metrics) {
+    function renderSelection(cachedMetrics) {
       if (!editMode || !selectedKey) {
         targetRing.hidden = true;
         popover.hidden = true;
         return;
       }
-      const entry = noteIndex.byKey.get(selectedKey);
-      const head = headElementFor(entry);
-      if (!entry || !head) {
+      const metrics = cachedMetrics || hostAndMetricsFor(activeView);
+      const entry = activeView.noteIndex.byKey.get(selectedKey);
+      const head = headElementFor(activeView, entry);
+      if (!metrics || !entry || !head) {
         targetRing.hidden = true;
         popover.hidden = true;
         return;
       }
+      if (editorLayer.parentElement !== metrics.host) metrics.host.appendChild(editorLayer);
       const { hostRect } = metrics;
       const r = head.getBoundingClientRect();
       const left = r.left - hostRect.left;
@@ -617,17 +657,28 @@
       const desiredLeft = left + r.width / 2 - popW / 2;
       const maxLeft = Math.max(4, hostRect.width - popW - 4);
       popover.style.left = Math.max(4, Math.min(maxLeft, desiredLeft)) + "px";
-      const isBottomStaff = noteIndex.maxStaffId > 0 && entry.staffId === noteIndex.maxStaffId;
+      const isBottomStaff = activeView.noteIndex.maxStaffId > 0 && entry.staffId === activeView.noteIndex.maxStaffId;
       const placeBelow = !isBottomStaff ? top - popH - 12 < 0 : top + r.height + 24 + popH <= hostRect.height;
       popover.style.top = (placeBelow ? top + r.height + 24 : Math.max(4, top - popH - 12)) + "px";
     }
 
-    function selectNote(key, { scroll = false } = {}) {
-      selectedKey = key && noteIndex.byKey.has(key) ? key : null;
+    function renderMarks() {
+      if (disposed) return;
+      let activeMetrics = null;
+      for (const view of allViews()) {
+        const m = renderViewMarks(view);
+        if (view === activeView) activeMetrics = m;
+      }
+      renderSelection(activeMetrics);
+    }
+
+    function selectNote(key, { view = activeView, scroll = false } = {}) {
+      activeView = view || mainView;
+      selectedKey = key && activeView.noteIndex.byKey.has(key) ? key : null;
       syncToolbarAndBar();
       renderMarks();
       if (scroll && selectedKey) {
-        const head = headElementFor(noteIndex.byKey.get(selectedKey));
+        const head = headElementFor(activeView, activeView.noteIndex.byKey.get(selectedKey));
         if (head) {
           const r = head.getBoundingClientRect();
           if (r.top < 72 || r.bottom > window.innerHeight - 100) {
@@ -641,7 +692,7 @@
       editMode = Boolean(onFlag);
       if (editMode) {
         if (!silent) page.dispatchEvent(new CustomEvent("sheet-mode-change", { detail: { mode: "fingering" } }));
-        setStatus("Click a note on the score to assign a finger (1–5, U underline, Esc done).");
+        setStatus("Click a note on the score or an excerpt to assign a finger (1–5, U underline, Esc done).");
       } else {
         selectedKey = null;
         lastAnnotatedKey = null;
@@ -652,7 +703,7 @@
     }
 
     function applyDigit(digit, { advance = true } = {}) {
-      if (!selectedKey || !noteIndex.byKey.has(selectedKey)) return;
+      if (!selectedKey || !activeView.noteIndex.byKey.has(selectedKey)) return;
       const existing = parseMark(marks[selectedKey]);
       const formatted = formatMark({ f: digit, cb: existing ? existing.cb : false });
       if (!formatted) return;
@@ -661,9 +712,9 @@
       lastAnnotatedKey = selectedKey;
       saveMarks(marks);
       if (advance) {
-        const nextKey = findAdjacentNote(noteIndex, selectedKey, "next", isEntryDimmed);
+        const nextKey = findAdjacentNote(activeView.noteIndex, selectedKey, "next", (e) => isEntryDimmed(activeView, e));
         if (nextKey) {
-          selectNote(nextKey, { scroll: true });
+          selectNote(nextKey, { view: activeView, scroll: true });
           return;
         }
       }
@@ -698,15 +749,15 @@
       return false;
     }
 
-    function findClickedNoteEntry(event) {
+    function findClickedNoteEntry(view, event) {
       const stavenote = event.target.closest?.(".vf-stavenote");
-      if (stavenote && stavenote.id && noteIndex.byVf.has(stavenote.id)) {
-        const candidates = noteIndex.byVf.get(stavenote.id);
+      if (stavenote && stavenote.id && view.noteIndex.byVf.has(stavenote.id)) {
+        const candidates = view.noteIndex.byVf.get(stavenote.id);
         if (candidates.length === 1) return candidates[0];
         let best = candidates[0];
         let bestDist = Infinity;
         for (const c of candidates) {
-          const head = headElementFor(c);
+          const head = headElementFor(view, c);
           if (!head) continue;
           const r = head.getBoundingClientRect();
           const d = Math.hypot(event.clientX - (r.left + r.width / 2), event.clientY - (r.top + r.height / 2));
@@ -720,8 +771,8 @@
       // Fallback: nearest rendered notehead within 36px of click point.
       let best = null;
       let bestDist = 36;
-      for (const entry of noteIndex.entries) {
-        const head = headElementFor(entry);
+      for (const entry of view.noteIndex.entries) {
+        const head = headElementFor(view, entry);
         if (!head) continue;
         const r = head.getBoundingClientRect();
         if (r.width <= 0 && r.height <= 0) continue;
@@ -732,6 +783,19 @@
         }
       }
       return best;
+    }
+
+    function handleViewClick(view, event) {
+      if (!editMode) return;
+      if (event.target.closest?.(".sheet-fingering-popover")) return;
+      const entry = findClickedNoteEntry(view, event);
+      event.preventDefault();
+      event.stopPropagation();
+      if (entry) {
+        selectNote(entry.key, { view });
+      } else {
+        selectNote(null, { view });
+      }
     }
 
     on(toggleBtn, "click", () => setEditMode(!editMode));
@@ -812,23 +876,13 @@
       setStatus("Restored fingerings.");
     });
 
-    on(
-      bridge.container,
-      "click",
-      (event) => {
-        if (!editMode) return;
-        if (event.target.closest?.(".sheet-fingering-popover")) return;
-        const entry = findClickedNoteEntry(event);
-        event.preventDefault();
-        event.stopPropagation();
-        if (entry) {
-          selectNote(entry.key);
-        } else {
-          selectNote(null);
-        }
-      },
-      { capture: true }
-    );
+    on(bridge.container, "click", (event) => handleViewClick(mainView, event), { capture: true });
+
+    on(document, "click", (event) => {
+      const btn = event.target?.closest?.("[data-excerpt-fingering-toggle]");
+      if (!btn) return;
+      setEditMode(!editMode);
+    });
 
     on(
       document,
@@ -863,8 +917,8 @@
           event.stopPropagation();
           const cleared = clearSelectedMark();
           if (!cleared && event.key === "Backspace") {
-            const prevKey = findAdjacentNote(noteIndex, selectedKey, "prev", isEntryDimmed);
-            if (prevKey) selectNote(prevKey, { scroll: true });
+            const prevKey = findAdjacentNote(activeView.noteIndex, selectedKey, "prev", (e) => isEntryDimmed(activeView, e));
+            if (prevKey) selectNote(prevKey, { view: activeView, scroll: true });
           }
           return;
         }
@@ -872,16 +926,69 @@
         if (dir && selectedKey) {
           event.preventDefault();
           event.stopPropagation();
-          const nextKey = findAdjacentNote(noteIndex, selectedKey, dir, dir === "next" || dir === "prev" ? isEntryDimmed : null);
-          if (nextKey) selectNote(nextKey, { scroll: true });
+          const nextKey = findAdjacentNote(
+            activeView.noteIndex,
+            selectedKey,
+            dir,
+            dir === "next" || dir === "prev" ? (e) => isEntryDimmed(activeView, e) : null
+          );
+          if (nextKey) selectNote(nextKey, { view: activeView, scroll: true });
         }
       },
       { capture: true }
     );
 
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => renderMarks()) : null;
+    ro?.observe(bridge.container);
+
+    function registerExcerptView(detail) {
+      if (!detail || !detail.el || !detail.stage || !detail.osmd) return;
+      const indexOpts = {
+        measureOffset: detail.measureOffset,
+        staffMap: detail.staffMap,
+        totalStaves: detail.totalStaves,
+      };
+      let view = excerptViews.get(detail.el);
+      if (view) {
+        view.osmd = detail.osmd;
+        view.container = detail.stage;
+        view.measureOffset = detail.measureOffset;
+        view.staffMap = detail.staffMap;
+        view.totalStaves = detail.totalStaves;
+        view.noteIndex = indexGraphicalNotes(detail.osmd, indexOpts);
+      } else {
+        view = {
+          isMain: false,
+          container: detail.stage,
+          excerptEl: detail.el,
+          osmd: detail.osmd,
+          measureOffset: detail.measureOffset,
+          staffMap: detail.staffMap,
+          totalStaves: detail.totalStaves,
+          noteIndex: indexGraphicalNotes(detail.osmd, indexOpts),
+          markLayer: makeMarkLayer(),
+        };
+        excerptViews.set(detail.el, view);
+        on(detail.stage, "click", (event) => handleViewClick(view, event), { capture: true });
+        ro?.observe(detail.stage);
+      }
+      if (activeView === view && selectedKey && !view.noteIndex.byKey.has(selectedKey)) {
+        selectedKey = null;
+      }
+      syncToolbarAndBar();
+      const metrics = renderViewMarks(view);
+      if (activeView === view) renderSelection(metrics);
+    }
+
+    on(page, "sheet-excerpt-render", (event) => {
+      registerExcerptView(event.detail);
+    });
+
     on(bridge.container, "sheet-render", () => {
-      noteIndex = indexGraphicalNotes(bridge.osmd);
-      if (selectedKey && !noteIndex.byKey.has(selectedKey)) selectedKey = null;
+      mainView.noteIndex = indexGraphicalNotes(bridge.osmd);
+      if (activeView === mainView && selectedKey && !mainView.noteIndex.byKey.has(selectedKey)) {
+        selectedKey = null;
+      }
       syncToolbarAndBar();
       renderMarks();
     });
@@ -895,8 +1002,9 @@
       });
     });
 
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => renderMarks()) : null;
-    ro?.observe(bridge.container);
+    for (const viewDetail of window.SheetExcerpts?.getViews?.() || []) {
+      registerExcerptView(viewDetail);
+    }
 
     syncToolbarAndBar();
     renderMarks();
@@ -912,7 +1020,11 @@
       unsubPlayer?.();
       ro?.disconnect();
       setEditMode(false, { silent: true });
-      markLayer.remove();
+      for (const view of allViews()) {
+        view.container.classList.remove("sheet-music-container--fingering");
+        view.markLayer.remove();
+      }
+      excerptViews.clear();
       editorLayer.remove();
       bar.remove();
     };

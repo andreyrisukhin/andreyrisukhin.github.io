@@ -527,6 +527,51 @@
       bar.hidden = !sections.length && !staffDescriptors.length && !isSubset;
     }
 
+    const STRADELLA_CHORD_MIN_MIDI = 50;
+
+    function findVfElement(container, vfId) {
+      if (!container || !vfId) return null;
+      const esc = typeof CSS !== "undefined" && CSS.escape ? CSS.escape : (s) => s.replace(/([^\w-])/g, "\\$1");
+      return container.querySelector("#" + esc("vf-" + vfId)) || container.querySelector("#" + esc(vfId));
+    }
+
+    function pitchToMidi(pitch) {
+      if (!pitch) return null;
+      try {
+        if (typeof pitch.getHalfTone === "function") return pitch.getHalfTone() + 12;
+        const semitone = (pitch.FundamentalNote || 0) + (pitch.AccidentalHalfTones || 0);
+        const notationOctave = (pitch.Octave || 0) + 3;
+        return (notationOctave + 1) * 12 + semitone;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function effectiveMuteState(state) {
+      const mutedRoles = state.mutedRoles || [];
+      const effectiveMutedStaves = [...(state.mutedStaves || [])];
+      if (
+        stradellaStaffId !== null &&
+        mutedRoles.includes("bass") &&
+        mutedRoles.includes("chord") &&
+        !effectiveMutedStaves.includes(stradellaStaffId)
+      ) {
+        effectiveMutedStaves.push(stradellaStaffId);
+      }
+      return { effectiveMutedStaves, mutedRoles };
+    }
+
+    function applyDimMap(byElement) {
+      for (const [el, entry] of byElement.entries()) {
+        if (!entry.mutedHeads.length) continue;
+        if (entry.mutedHeads.length === entry.total) {
+          el.classList.add("sheet-stradella-dimmed");
+        } else {
+          for (const head of entry.mutedHeads) head?.classList.add("sheet-stradella-dimmed");
+        }
+      }
+    }
+
     function applyStradellaRoleDimming(mutedRoles) {
       bridge.container.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => {
         el.classList.remove("sheet-stradella-dimmed");
@@ -549,8 +594,8 @@
                     if (!reading) continue;
                     const vf = Array.isArray(gn.vfnote) ? gn.vfnote[0] : gn.vfnote;
                     const id = vf && vf.attrs && vf.attrs.id;
-                    const el = id && (document.getElementById("vf-" + id) || document.getElementById(id));
-                    if (!el || !bridge.container.contains(el)) continue;
+                    const el = findVfElement(bridge.container, id);
+                    if (!el) continue;
                     let entry = byElement.get(el);
                     if (!entry) {
                       entry = { total: 0, mutedHeads: [] };
@@ -568,13 +613,68 @@
           }
         }
       }
-      for (const [el, entry] of byElement.entries()) {
-        if (!entry.mutedHeads.length) continue;
-        if (entry.mutedHeads.length === entry.total) {
-          el.classList.add("sheet-stradella-dimmed");
-        } else {
-          for (const head of entry.mutedHeads) head?.classList.add("sheet-stradella-dimmed");
+      applyDimMap(byElement);
+    }
+
+    function applyExcerptDimming(view, effectiveMutedStaves, mutedRoles) {
+      if (!view || !view.stage || !view.osmd) return;
+      view.stage.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => {
+        el.classList.remove("sheet-stradella-dimmed");
+      });
+      const mutedStaffSet = new Set(effectiveMutedStaves || []);
+      const roleSet = new Set(mutedRoles || []);
+      if (!mutedStaffSet.size && !roleSet.size) return;
+      const graphic = view.osmd.GraphicSheet || view.osmd.graphic;
+      const staffMap = Array.isArray(view.staffMap) ? view.staffMap : null;
+      const byElement = new Map();
+      for (const musicPage of (graphic && graphic.MusicPages) || []) {
+        for (const system of musicPage.MusicSystems || []) {
+          for (const line of system.StaffLines || []) {
+            for (const measure of line.Measures || []) {
+              const localStaffId = Number.isInteger(measure.ParentStaff?.idInMusicSheet) ? measure.ParentStaff.idInMusicSheet : 0;
+              const canonicalStaffId = staffMap && Number.isInteger(staffMap[localStaffId]) ? staffMap[localStaffId] : localStaffId;
+              const staffMuted = mutedStaffSet.has(canonicalStaffId);
+              const checkRoles = !staffMuted && stradellaStaffId !== null && canonicalStaffId === stradellaStaffId && roleSet.size > 0;
+              if (!staffMuted && !checkRoles) continue;
+              for (const sentry of measure.staffEntries || []) {
+                for (const gve of sentry.graphicalVoiceEntries || []) {
+                  for (const gn of gve.notes || []) {
+                    const sn = gn.sourceNote || gn.SourceNote;
+                    const isRest = !!(sn && (sn.isRestFlag === true || sn.IsRestFlag === true || (typeof sn.isRest === "function" && sn.isRest())));
+                    if (isRest) continue;
+                    const vf = Array.isArray(gn.vfnote) ? gn.vfnote[0] : gn.vfnote;
+                    const id = vf && vf.attrs && vf.attrs.id;
+                    const el = findVfElement(view.stage, id);
+                    if (!el) continue;
+                    let entry = byElement.get(el);
+                    if (!entry) {
+                      entry = { total: 0, mutedHeads: [] };
+                      byElement.set(el, entry);
+                    }
+                    entry.total++;
+                    let dim = staffMuted;
+                    if (!dim && checkRoles) {
+                      const midi = pitchToMidi(sn && (sn.Pitch || sn.pitch));
+                      const role = midi !== null && midi >= STRADELLA_CHORD_MIN_MIDI ? "chord" : "bass";
+                      dim = roleSet.has(role);
+                    }
+                    if (dim) {
+                      const heads = el.querySelectorAll(".vf-notehead");
+                      entry.mutedHeads.push(heads[gn.vfnoteIndex || 0] || null);
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
+      }
+      applyDimMap(byElement);
+    }
+
+    function applyAllExcerptDimming(effectiveMutedStaves, mutedRoles) {
+      for (const view of window.SheetExcerpts?.getViews?.() || []) {
+        applyExcerptDimming(view, effectiveMutedStaves, mutedRoles);
       }
     }
 
@@ -605,22 +705,14 @@
       const sy = hasViewBox ? svgRect.height / vb.height : 1;
 
       const state = player.snapshot();
-      const mutedRoles = state.mutedRoles || [];
-      const effectiveMutedStaves = [...(state.mutedStaves || [])];
-      if (
-        stradellaStaffId !== null &&
-        mutedRoles.includes("bass") &&
-        mutedRoles.includes("chord") &&
-        !effectiveMutedStaves.includes(stradellaStaffId)
-      ) {
-        effectiveMutedStaves.push(stradellaStaffId);
-      }
+      const { effectiveMutedStaves, mutedRoles } = effectiveMuteState(state);
       const layout = computeSpotlightLayout(list, {
         unit,
         loop: state.loop,
         mutedStaves: effectiveMutedStaves,
       });
       applyStradellaRoleDimming(mutedRoles);
+      applyAllExcerptDimming(effectiveMutedStaves, mutedRoles);
       cachedBoxes = layout.boxes;
 
       const frag = document.createDocumentFragment();
@@ -734,6 +826,11 @@
       renderOverlay();
     });
 
+    on(page, "sheet-excerpt-render", (event) => {
+      const { effectiveMutedStaves, mutedRoles } = effectiveMuteState(player.snapshot());
+      applyExcerptDimming(event.detail, effectiveMutedStaves, mutedRoles);
+    });
+
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => renderOverlay()) : null;
     ro?.observe(bridge.container);
 
@@ -747,6 +844,9 @@
       ro?.disconnect();
       setBracketMode(false);
       bridge.container.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => el.classList.remove("sheet-stradella-dimmed"));
+      for (const view of window.SheetExcerpts?.getViews?.() || []) {
+        view.stage?.querySelectorAll(".sheet-stradella-dimmed").forEach((el) => el.classList.remove("sheet-stradella-dimmed"));
+      }
       layer.remove();
       bar.remove();
     };

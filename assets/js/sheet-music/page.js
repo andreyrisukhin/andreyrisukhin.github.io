@@ -7,6 +7,7 @@
 
   const url = sheetPage.dataset.musicxmlUrl;
   const localFile = sheetPage.dataset.localFile === "true";
+  const keepChordSymbols = () => localFile || sheetPage.dataset.playbackStradella === "true";
   const scoreHeading = !localFile && sheetPage.dataset.scoreHeading !== "false";
 
   if (!window.opensheetmusicdisplay) {
@@ -27,7 +28,7 @@
       drawSubtitle: scoreHeading,
       drawPartNames: scoreHeading,
       drawPartAbbreviations: scoreHeading,
-      drawChordSymbols: localFile,
+      drawChordSymbols: keepChordSymbols(),
       defaultFontFamily: "Nunito Sans",
       autoResize: false,
       // The site's light-theme accent: the score paper stays light in both themes.
@@ -58,7 +59,7 @@
     if (window.scrollY !== y) {
       window.scrollTo({ top: y, behavior: "instant" in window ? "instant" : "auto" });
     }
-    if (!localFile) watchAndHide();
+    if (!keepChordSymbols()) watchAndHide();
     // bin/site-kpi.mjs reads this as the page's ready time.
     if (!performance.getEntriesByName("site:ready").length) performance.mark("site:ready");
     container.dispatchEvent(new CustomEvent("sheet-render"));
@@ -134,7 +135,7 @@
   };
 
   function showScore() {
-    if (osmd.EngravingRules) osmd.EngravingRules.RenderChordSymbols = localFile;
+    if (osmd.EngravingRules) osmd.EngravingRules.RenderChordSymbols = keepChordSymbols();
     osmd.Zoom = zoom;
     renderPreservingScroll();
     lastWidth = container.clientWidth;

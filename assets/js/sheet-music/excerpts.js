@@ -88,6 +88,30 @@
     };
   }
 
+  function resolveStaffMap(sourceDoc, partIds) {
+    if (!sourceDoc) return null;
+    const srcRoot = sourceDoc.documentElement;
+    if (!srcRoot || srcRoot.tagName !== "score-partwise") return null;
+    const allowedParts = Array.isArray(partIds) && partIds.length ? new Set(partIds) : null;
+    const staffMap = [];
+    let globalStaffId = 0;
+    for (const srcPart of ownChildren(srcRoot, "part")) {
+      const pid = srcPart.getAttribute("id");
+      let partStaves = 1;
+      for (const m of ownChildren(srcPart, "measure")) {
+        const attrs = firstChild(m, "attributes");
+        const st = attrs ? firstChild(attrs, "staves") : null;
+        const n = st ? Number(st.textContent) : 0;
+        if (Number.isInteger(n) && n > partStaves) partStaves = n;
+      }
+      if (!allowedParts || allowedParts.has(pid)) {
+        for (let s = 0; s < partStaves; s++) staffMap.push(globalStaffId + s);
+      }
+      globalStaffId += partStaves;
+    }
+    return { staffMap, totalStaves: globalStaffId };
+  }
+
   function stripTies(noteEl, tieType) {
     for (const tie of ownChildren(noteEl, "tie")) {
       if (tie.getAttribute("type") === tieType) noteEl.removeChild(tie);
@@ -268,19 +292,28 @@
     return slicedCount > 0 ? outDoc : null;
   }
 
-  const exported = { parseRange, resolveMeasureRange, sliceMusicXml };
+  const exported = { parseRange, resolveMeasureRange, resolveStaffMap, sliceMusicXml };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = exported;
   }
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  root.SheetExcerpts = exported;
+
+  const renderedOsmds = [];
+  root.SheetExcerpts = {
+    ...exported,
+    getViews: () => renderedOsmds.slice(),
+  };
 
   const nodes = [...document.querySelectorAll(".sheet-excerpt[data-measures]")];
   if (!nodes.length) return;
 
   const mobileQ = window.matchMedia("(max-width: 768px)");
-  const renderedOsmds = [];
   let subscribedTranspose = false;
+
+  function notifyExcerptRender(view) {
+    const target = document.querySelector(".sheet-reader") || document;
+    target.dispatchEvent(new CustomEvent("sheet-excerpt-render", { detail: view, bubbles: true }));
+  }
 
   function scrollToMeasureInMainScore(playerMeasure) {
     const osmd = window.__sheetMusic?.osmd;
@@ -317,12 +350,21 @@
     loopBtn.textContent = "Loop";
     loopBtn.setAttribute("aria-pressed", "false");
 
+    const fingeringBtn = document.createElement("button");
+    fingeringBtn.type = "button";
+    fingeringBtn.className = "music-share-btn sheet-excerpt__btn sheet-excerpt__fingering-btn";
+    fingeringBtn.textContent = "Fingerings";
+    fingeringBtn.dataset.excerptFingeringToggle = "true";
+    fingeringBtn.setAttribute("aria-pressed", "false");
+    fingeringBtn.setAttribute("data-pressed", "false");
+    fingeringBtn.title = "Annotate note fingerings (synced with main score)";
+
     const jumpBtn = document.createElement("button");
     jumpBtn.type = "button";
     jumpBtn.className = "music-share-btn sheet-excerpt__btn";
     jumpBtn.textContent = "In score";
 
-    actions.append(loopBtn, jumpBtn);
+    actions.append(loopBtn, fingeringBtn, jumpBtn);
     header.append(label, actions);
 
     const stage = document.createElement("div");
@@ -367,6 +409,7 @@
               window.SheetScore?.restoreWrittenKeys?.(item.osmd.Sheet);
               item.osmd.updateGraphic();
               item.osmd.render();
+              notifyExcerptRender(item);
             }
           });
         }
@@ -433,6 +476,7 @@
       const sliced = sliceMusicXml(doc, range.start, range.end, parts);
       if (!sliced) return;
 
+      const staffInfo = resolveStaffMap(doc, parts);
       const stage = wireControls(el, effectiveInfo);
       const osmd = new window.opensheetmusicdisplay.OpenSheetMusicDisplay(stage, {
         backend: "svg",
@@ -465,8 +509,17 @@
       }
       osmd.Zoom = mobileQ.matches ? 0.68 : 0.82;
       osmd.render();
-      renderedOsmds.push({ el, osmd });
+      const view = {
+        el,
+        stage,
+        osmd,
+        measureOffset: info.startPlayerMeasure - 1,
+        staffMap: staffInfo ? staffInfo.staffMap : null,
+        totalStaves: staffInfo ? staffInfo.totalStaves : null,
+      };
+      renderedOsmds.push(view);
       el.dataset.rendered = "true";
+      notifyExcerptRender(view);
     } catch (err) {
       console.error("Failed to render excerpt:", err);
     } finally {
@@ -519,6 +572,7 @@
           if (item.el.offsetParent === null) continue;
           item.osmd.Zoom = z;
           item.osmd.render();
+          notifyExcerptRender(item);
         }
       }, 160);
     },

@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { parseRange, resolveMeasureRange, sliceMusicXml } = require("../assets/js/sheet-music/excerpts.js");
+const { parseRange, resolveMeasureRange, resolveStaffMap, sliceMusicXml } = require("../assets/js/sheet-music/excerpts.js");
 
 // Minimal DOMParser-compatible XML shim built on a tiny pure-JS DOM so this test
 // runs with zero external dependencies in Node.
@@ -175,5 +175,10 @@ const m71 = s71.documentElement.childNodes.find((c) => c.tagName === "part").chi
 const m71Attrs = m71.childNodes.find((c) => c.tagName === "attributes");
 assert.equal(m71Attrs.childNodes.find((c) => c.tagName === "key").childNodes.find((c) => c.tagName === "fifths").textContent, "4");
 assert.equal(m71Attrs.childNodes.find((c) => c.tagName === "time").childNodes.find((c) => c.tagName === "beats").textContent, "3");
+
+// 7. resolveStaffMap maps excerpt local staves back to canonical full-score staff IDs
+assert.deepEqual(resolveStaffMap(doc, ["P2"]), { staffMap: [1, 2], totalStaves: 3 });
+assert.deepEqual(resolveStaffMap(doc, ["P1"]), { staffMap: [0], totalStaves: 3 });
+assert.deepEqual(resolveStaffMap(doc, null), { staffMap: [0, 1, 2], totalStaves: 3 });
 
 console.log("sheet-excerpts-test: all assertions passed");

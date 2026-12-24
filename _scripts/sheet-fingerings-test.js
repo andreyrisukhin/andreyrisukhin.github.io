@@ -154,4 +154,48 @@ assert.equal(rhLow.placement, "above");
 assert.equal(rhHigh.placement, "above");
 assert.ok(rhHigh.y < rhLow.y, "Higher pitch in RH double-stop stacks above lower pitch");
 
+// 5. Excerpt indexing with measureOffset + staffMap produces identical canonical keys to the main score.
+const mockExcerptOsmd = {
+  GraphicSheet: {
+    MusicPages: [
+      {
+        MusicSystems: [
+          {
+            StaffLines: [
+              { Measures: [mkMeasure(0, 0, 20, [[0, [mkNote(65, "ex_rh0")]]])] },
+              {
+                Measures: [
+                  mkMeasure(0, 1, 30, [
+                    [0, [mkNote(36, "ex_lh0")]],
+                    [0.25, [mkNote(48, "ex_lh1")]],
+                  ]),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+};
+const excerptIdx = indexGraphicalNotes(mockExcerptOsmd, { measureOffset: 22, staffMap: [1, 2], totalStaves: 3 });
+assert.equal(excerptIdx.maxStaffId, 2);
+assert.ok(excerptIdx.byKey.has("m22:s1:n0"), "Excerpt local staff 0 maps to canonical staff 1 at measureOffset 22");
+assert.ok(excerptIdx.byKey.has("m22:s2:n0"), "Excerpt local staff 1 bass note maps to canonical m22:s2:n0");
+assert.ok(excerptIdx.byKey.has("m22:s2:n1"), "Excerpt local staff 1 chord note maps to canonical m22:s2:n1");
+assert.equal(findAdjacentNote(excerptIdx, "m22:s2:n0", "next"), "m22:s2:n1");
+assert.equal(findAdjacentNote(excerptIdx, "m22:s2:n0", "up"), "m22:s1:n0");
+
+// Single-staff excerpt (e.g. Voice only) still preserves full-score maxStaffId so marks stay above staff 0.
+const voiceOnlyIdx = indexGraphicalNotes(
+  {
+    GraphicSheet: {
+      MusicPages: [{ MusicSystems: [{ StaffLines: [{ Measures: [mkMeasure(0, 0, 10, [[0, [mkNote(60, "ex_v0")]]])] }] }] }],
+    },
+  },
+  { measureOffset: 22, staffMap: [0], totalStaves: 3 }
+);
+assert.equal(voiceOnlyIdx.maxStaffId, 2);
+assert.ok(voiceOnlyIdx.byKey.has("m22:s0:n0"));
+
 console.log("sheet-fingerings-test: all assertions passed");
