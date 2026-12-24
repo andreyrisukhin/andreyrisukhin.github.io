@@ -1,6 +1,7 @@
-// Navbar hex mark animation: a 3-phase combo-lock click (pop out, rotate one
-// neighbor over, lock back in) sitewide by default. Legacy per-section easter
-// egg variants remain available via `?mark=<name>`.
+// Navbar hex mark animation: a watchmaker combo-lock dial sitewide by default.
+// Hover unlocks and rotates one +60° notch (holding open), clicks spin with
+// decelerating ratchet momentum, and leaving settles into the nearest slot and
+// locks back in. Legacy per-section variants remain available via `?mark=<name>`.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -117,8 +118,18 @@
   const LOCK_POP = 3.7;
   const LOCK_TIMINGS = {
     enter: { out: 105, rotate: 185, in: 110 },
-    ratchet: { out: 75, rotate: 135, in: 90 },
-    leave: { out: 65, rotate: 120, in: 75 },
+    leave: { out: 65, rotate: 115, in: 105 },
+    settle: { min: 65, max: 165 },
+  };
+  const LOCK_SPIN = {
+    teethPerSlot: 4,
+    clickImpulse: 6.2,
+    comboImpulse: 4.6,
+    maxVelocity: 18.0,
+    viscousDrag: 2.1,
+    pawlDrag: 0.65,
+    settleVelocity: 0.42,
+    maxLag: 0.12,
   };
 
   function ringPoint(slotPos, radialOffset) {
@@ -132,7 +143,7 @@
     return polar(lerp(a0, a1, frac), lerp(radiusOf(a), radiusOf(b), frac) + radialOffset);
   }
 
-  // Continuous 3-phase combo-lock geometry parameterized by ring step `angle`
+  // Continuous 3-phase watchmaker-dial geometry parameterized by ring step `angle`
   // (integers are 60° detents; even detents match the resting mark) and radial
   // extension `pop` of the three filled outer dots.
   function comboLockPose(angle, pop, openAngle = angle, lockThump = 0) {
@@ -147,158 +158,245 @@
     return out;
   }
 
-  function createLockController() {
+  // Watchmaker dial controller:
+  // - Hover/focus unlocks (pop out) and rotates once (+60°), then holds open.
+  // - Clicks add angular momentum so the dial freewheels and slows down, clicking
+  //   each brass ratchet tooth as it passes.
+  // - Off-hover/blur settles into the nearest 60° slot and locks back in.
+  function createLockController(options = {}) {
+    const onPhase = typeof options.onPhase === "function" ? options.onPhase : null;
+    const onTooth = typeof options.onTooth === "function" ? options.onTooth : null;
     let hovered = false;
     let detent = 0;
     let target = 0;
-    let phase = "idle";
+    let phase = "idle"; // idle | out | rotate | spin | open | settle | in
     let pop = 0;
     let angle = 0;
     let openAngle = 0;
-    let speed = "enter";
+    let velocity = 0;
+    let queuedImpulse = 0;
     let segStart = 0;
     let segDur = 0;
     let segFrom = 0;
     let segOpenFrom = 0;
     let segTo = 0;
+    let lastTick = 0;
+    let lastTooth = 0;
     let lockThump = 0;
 
-    function startSegment(nextPhase, from, to, dur, now) {
+    function syncTooth() {
+      lastTooth = Math.floor(angle * LOCK_SPIN.teethPerSlot + 0.5);
+    }
+
+    function emitCrossedTeeth(prevAngle, nextAngle, speed) {
+      if (!onTooth) return;
+      const step = LOCK_SPIN.teethPerSlot;
+      const a0 = Math.floor(prevAngle * step + 0.5);
+      const a1 = Math.floor(nextAngle * step + 0.5);
+      if (a1 === a0) return;
+      const dir = a1 > a0 ? 1 : -1;
+      const count = Math.min(Math.abs(a1 - a0), 4);
+      for (let i = 1; i <= count; i++) {
+        onTooth({ toothIndex: a0 + dir * i, velocity: Math.abs(speed), angle: nextAngle });
+      }
+      lastTooth = a1;
+    }
+
+    function startSegment(nextPhase, from, to, dur, now, meta) {
       phase = nextPhase;
       segFrom = from;
       segOpenFrom = openAngle;
       segTo = to;
       segDur = Math.max(0, dur);
       segStart = now;
+      lastTick = now;
       if (nextPhase !== "in") lockThump = 0;
+      if (onPhase) onPhase(nextPhase, Object.assign({ durMs: segDur, detent, target, angle }, meta));
     }
 
-    function rotateDuration(from, to, mode) {
-      const span = Math.abs(to - from);
-      return Math.max(60, LOCK_TIMINGS[mode].rotate * Math.min(1.25, span));
-    }
-
-    function beginOut(now) {
+    function beginOut(now, mode = "enter") {
       const rem = 1 - Math.max(0, pop);
-      const dur = rem >= 0.99 ? LOCK_TIMINGS[speed].out : Math.max(35, LOCK_TIMINGS[speed].out * rem);
-      startSegment("out", pop, 1, dur, now);
+      const base = LOCK_TIMINGS[mode].out;
+      const dur = rem >= 0.99 ? base : Math.max(35, base * rem);
+      startSegment("out", pop, 1, dur, now, { isReturn: false });
     }
 
-    function beginRotate(now) {
-      startSegment("rotate", angle, target, rotateDuration(angle, target, speed), now);
+    function beginRotate(now, dest) {
+      target = dest;
+      velocity = 0;
+      syncTooth();
+      startSegment("rotate", angle, dest, LOCK_TIMINGS.enter.rotate, now, { isReturn: false });
     }
 
-    function beginIn(now) {
+    function beginSpin(now, impulse) {
+      phase = "spin";
+      velocity = Math.min(LOCK_SPIN.maxVelocity, Math.max(0, velocity) + impulse);
+      queuedImpulse = 0;
+      lastTick = now;
+      lockThump = 0;
+      syncTooth();
+      if (onPhase) onPhase("spin", { velocity, detent, angle });
+    }
+
+    function beginSettle(now, dest, exitVel = 0) {
+      target = dest;
+      velocity = 0;
+      const span = Math.abs(dest - angle);
+      if (span < 1e-3 && Math.abs(dest - openAngle) < 1e-3) {
+        angle = dest;
+        openAngle = dest;
+        detent = Math.round(dest);
+        if (hovered) {
+          phase = "open";
+          lockThump = 0;
+        } else {
+          beginIn(now, false);
+        }
+        return;
+      }
+      // Match the coasting exit velocity when settling under hover so clicks keep
+      // slowing monotonically; use a brisker settle when leaving to lock promptly.
+      const dur =
+        hovered && exitVel > 0
+          ? clamp(((2.4 * span) / Math.max(0.45, exitVel)) * 1000, 110, 520)
+          : clamp(span * 240, LOCK_TIMINGS.settle.min, LOCK_TIMINGS.settle.max);
+      syncTooth();
+      startSegment("settle", angle, dest, dur, now, { span });
+    }
+
+    function beginIn(now, isEarlyRetract = false) {
+      velocity = 0;
+      queuedImpulse = 0;
       const rem = Math.max(0, pop);
-      const dur = rem >= 0.99 ? LOCK_TIMINGS[speed].in : Math.max(40, LOCK_TIMINGS[speed].in * rem);
-      startSegment("in", pop, 0, dur, now);
+      const base = hovered ? LOCK_TIMINGS.enter.in : LOCK_TIMINGS.leave.in;
+      const dur = rem >= 0.99 ? base : Math.max(40, base * rem);
+      detent = Math.round(angle);
+      target = detent;
+      startSegment("in", pop, 0, dur, now, {
+        isReturn: detent % 2 === 0,
+        isEarlyRetract: isEarlyRetract || rem < 0.99,
+      });
     }
 
     function enter(now) {
       hovered = true;
       if (phase === "idle") {
-        if (detent % 2 === 1) return false;
-        speed = "enter";
         target = detent + 1;
-        beginOut(now);
+        beginOut(now, "enter");
         return true;
       }
-      if (target % 2 === 1) {
-        speed = "enter";
+      if (phase === "in") {
+        target = detent + 1;
+        beginOut(now, "enter");
         return true;
       }
-      speed = "enter";
-      const cur = Math.round(angle);
-      if (phase === "out" && cur % 2 === 1) {
-        target = cur;
-        beginIn(now);
-      } else if (phase === "rotate") {
-        target = Math.floor(angle / 2) * 2 + 1;
-        beginRotate(now);
-      } else {
-        target = Math.floor(cur / 2) * 2 + 1;
-        beginOut(now);
-      }
+      if (phase === "open") return false;
       return true;
     }
 
     function ratchet(now) {
-      speed = "ratchet";
-      if (phase === "idle") {
-        target = detent + 1;
-        beginOut(now);
+      if (phase === "open") {
+        beginSpin(now, LOCK_SPIN.clickImpulse);
         return true;
       }
-      const cap = Math.floor(angle) + 2;
-      if (phase === "rotate") {
-        target = Math.min(target + 1, cap);
-        beginRotate(now);
-      } else if (phase === "in") {
-        const cur = Math.round(angle);
-        detent = cur;
-        target = cur + 1;
-        beginOut(now);
-      } else {
-        target = Math.min(Math.max(target, Math.round(angle) + 1) + 1, cap);
+      if (phase === "spin") {
+        beginSpin(now, LOCK_SPIN.comboImpulse);
+        return true;
       }
+      if (phase === "rotate" || phase === "settle") {
+        const estVel = segDur > 0 ? Math.max(0, (segTo - segFrom) / (segDur / 1000)) : 0;
+        velocity = Math.min(LOCK_SPIN.maxVelocity, estVel * 0.5);
+        beginSpin(now, LOCK_SPIN.clickImpulse);
+        return true;
+      }
+      if (phase === "out") {
+        queuedImpulse = Math.min(LOCK_SPIN.maxVelocity, queuedImpulse + (queuedImpulse > 0 ? LOCK_SPIN.comboImpulse : LOCK_SPIN.clickImpulse));
+        return true;
+      }
+      // idle or in: pop out and launch into momentum spin.
+      queuedImpulse = Math.min(LOCK_SPIN.maxVelocity, queuedImpulse + (queuedImpulse > 0 ? LOCK_SPIN.comboImpulse : LOCK_SPIN.clickImpulse));
+      target = detent + 1;
+      beginOut(now, "enter");
       return true;
     }
 
     function leave(now) {
       hovered = false;
-      speed = "leave";
       if (phase === "idle") {
         if (detent % 2 === 0) {
           detent = 0;
           target = 0;
           angle = 0;
           openAngle = 0;
-          return false;
         }
-        target = detent + 1;
-        beginOut(now);
+        return false;
+      }
+      if (phase === "open") {
+        beginIn(now, false);
         return true;
       }
       if (phase === "out") {
-        const cur = Math.round(angle);
-        if (cur % 2 === 0) {
-          target = cur;
-          beginIn(now);
-        } else {
-          target = cur + 1;
-          beginOut(now);
-        }
+        queuedImpulse = 0;
+        target = detent;
+        beginIn(now, true);
         return true;
       }
-      if (phase === "rotate") {
-        const evenBelow = Math.floor(angle / 2) * 2;
-        target = angle - evenBelow < 0.5 ? evenBelow : evenBelow + 2;
-        beginRotate(now);
+      if (phase === "spin" || phase === "rotate" || phase === "settle") {
+        beginSettle(now, Math.round(angle));
         return true;
       }
-      const cur = Math.round(angle);
-      if (cur % 2 === 0) {
-        target = cur;
-        return true;
-      }
-      target = cur + 1;
-      beginOut(now);
       return true;
     }
 
     function tick(now) {
       let guard = 0;
-      while (phase !== "idle" && guard++ < 4) {
+      while (phase !== "idle" && phase !== "open" && guard++ < 4) {
+        if (phase === "spin") {
+          const dt = clamp((now - lastTick) / 1000, 0, 0.05);
+          lastTick = now;
+          if (dt > 0) {
+            const prevAngle = angle;
+            const prevVel = velocity;
+            const decel = LOCK_SPIN.viscousDrag * velocity + LOCK_SPIN.pawlDrag;
+            velocity = Math.max(0, velocity - decel * dt);
+            const avgVel = 0.5 * (prevVel + velocity);
+            angle += avgVel * dt;
+            const lag = LOCK_SPIN.maxLag * clamp(velocity / LOCK_SPIN.maxVelocity);
+            openAngle = angle - lag;
+            emitCrossedTeeth(prevAngle, angle, avgVel);
+          }
+          const nearSlot = Math.round(angle);
+          const distToSlot = Math.abs(nearSlot - angle);
+          if ((velocity <= 0.95 && distToSlot <= 0.28) || velocity <= LOCK_SPIN.settleVelocity) {
+            const dest = velocity <= LOCK_SPIN.settleVelocity ? Math.round(angle) : nearSlot;
+            beginSettle(now, dest, velocity);
+            continue;
+          }
+          break;
+        }
+
         const u = segDur <= 0 ? 1 : clamp((now - segStart) / segDur);
         if (u < 1) {
           if (phase === "out") {
             pop = lerp(segFrom, segTo, easeOutQuart(u));
             lockThump = 0;
           } else if (phase === "rotate") {
+            const prevAngle = angle;
             const e = easeInOutQuart(u);
             angle = lerp(segFrom, segTo, e);
             const dir = segTo >= segFrom ? 1 : -1;
             openAngle = lerp(segOpenFrom, segTo, e) - 0.06 * dir * Math.sin(Math.PI * u);
+            const deriv = u < 0.5 ? 32 * u * u * u : 32 * Math.pow(1 - u, 3);
+            const instVel = (Math.abs(segTo - segFrom) / Math.max(0.05, segDur / 1000)) * deriv;
+            emitCrossedTeeth(prevAngle, angle, instVel);
+            lockThump = 0;
+          } else if (phase === "settle") {
+            const prevAngle = angle;
+            const e = easeOut(u);
+            angle = lerp(segFrom, segTo, e);
+            openAngle = lerp(segOpenFrom, segTo, e);
+            const instVel = (Math.abs(segTo - segFrom) / Math.max(0.05, segDur / 1000)) * 3 * Math.pow(1 - u, 2);
+            emitCrossedTeeth(prevAngle, angle, instVel);
             lockThump = 0;
           } else if (phase === "in") {
             pop = lerp(segFrom, segTo, easeLockIn(u));
@@ -306,38 +404,61 @@
           }
           break;
         }
+
         const segEnd = segStart + segDur;
         if (phase === "out") {
-          pop = segTo;
+          pop = 1;
           lockThump = 0;
-          if (Math.abs(target - angle) > 1e-6) beginRotate(segEnd);
-          else beginIn(segEnd);
+          if (queuedImpulse > 0) {
+            beginSpin(segEnd, queuedImpulse);
+          } else if (Math.abs(target - angle) > 1e-6) {
+            beginRotate(segEnd, target);
+          } else if (hovered) {
+            phase = "open";
+          } else {
+            beginIn(segEnd, false);
+          }
         } else if (phase === "rotate") {
+          const prevAngle = angle;
           angle = segTo;
           openAngle = segTo;
           detent = Math.round(segTo);
+          emitCrossedTeeth(prevAngle, angle, 1.5);
           lockThump = 0;
-          beginIn(segEnd);
+          if (hovered) {
+            phase = "open";
+          } else {
+            beginIn(segEnd, false);
+          }
+        } else if (phase === "settle") {
+          const prevAngle = angle;
+          angle = segTo;
+          openAngle = segTo;
+          detent = Math.round(segTo);
+          emitCrossedTeeth(prevAngle, angle, 0.8);
+          lockThump = 0;
+          if (hovered) {
+            phase = "open";
+          } else {
+            beginIn(segEnd, false);
+          }
         } else if (phase === "in") {
           pop = 0;
           lockThump = 0;
+          velocity = 0;
           detent = Math.round(angle);
-          if (target !== detent) {
-            beginOut(segEnd);
-          } else {
-            phase = "idle";
-            if (!hovered && detent % 2 === 0) {
-              detent = 0;
-              target = 0;
-              angle = 0;
-              openAngle = 0;
-            }
+          phase = "idle";
+          if (detent % 2 === 0) {
+            detent = 0;
+            target = 0;
+            angle = 0;
+            openAngle = 0;
           }
         }
       }
       return {
         states: comboLockPose(angle, pop, openAngle, lockThump),
-        running: phase !== "idle",
+        running: phase !== "idle" && phase !== "open",
         atRest: phase === "idle" && detent % 2 === 0,
       };
     }
@@ -350,14 +471,166 @@
       pop = 0;
       angle = 0;
       openAngle = 0;
+      velocity = 0;
+      queuedImpulse = 0;
       lockThump = 0;
+      lastTick = 0;
+      lastTooth = 0;
     }
 
     function snapshot() {
-      return { hovered, detent, target, phase, pop, angle };
+      return { hovered, detent, target, phase, pop, angle, velocity };
     }
 
     return { enter, ratchet, leave, tick, reset, snapshot };
+  }
+
+  // Procedural Web Audio synthesis for the Brass Safe / Watchmaker Dial voice.
+  // Lazy AudioContext + peak-limited bus; unlocks on first user gesture so clicks
+  // and subsequent hover/leave transitions play without autoplay errors.
+  function createWatchmakerSound(win) {
+    let ctx = null;
+    let master = null;
+    let noiseBuffer = null;
+    let unlocked = false;
+    let lastToothAt = 0;
+    const MASTER_GAIN = 0.42;
+
+    function getAC() {
+      return win && (win.AudioContext || win.webkitAudioContext);
+    }
+
+    function ensureContext() {
+      if (ctx) return ctx;
+      const AC = getAC();
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = MASTER_GAIN;
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -8;
+      limiter.knee.value = 6;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
+      master.connect(limiter);
+      limiter.connect(ctx.destination);
+      return ctx;
+    }
+
+    function ensureNoise() {
+      if (noiseBuffer || !ctx) return noiseBuffer;
+      const len = Math.floor(ctx.sampleRate * 0.25);
+      noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return noiseBuffer;
+    }
+
+    function unlockFromGesture() {
+      const c = ensureContext();
+      if (!c) return false;
+      if (c.state === "suspended") c.resume().catch(() => {});
+      unlocked = true;
+      return true;
+    }
+
+    function canPlay() {
+      if (!ctx && win && win.navigator && win.navigator.userActivation && win.navigator.userActivation.hasBeenActive) {
+        ensureContext();
+        unlocked = true;
+      }
+      if (!ctx || !unlocked) return false;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+        return false;
+      }
+      return ctx.state === "running";
+    }
+
+    function modalPing(t, f0, f1, dur, gain, type = "sine") {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, f0), t);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(0.0025, dur * 0.15));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t);
+      osc.stop(t + dur + 0.01);
+    }
+
+    function noiseBurst(t, dur, f0, f1, q, gain) {
+      const buf = ensureNoise();
+      if (!buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.Q.value = q;
+      flt.frequency.setValueAtTime(Math.max(40, f0), t);
+      if (f1 && f1 !== f0) flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(0.002, dur * 0.35));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(master);
+      src.start(t, Math.random() * 0.15, dur + 0.015);
+    }
+
+    function playUnlock() {
+      if (!canPlay()) return;
+      const t = ctx.currentTime + 0.002;
+      noiseBurst(t, 0.012, 3900, 2400, 2.4, 0.34);
+      modalPing(t, 3180, 2980, 0.018, 0.14);
+      modalPing(t, 4720, 4500, 0.012, 0.09);
+      modalPing(t + 0.004, 920, 1460, 0.032, 0.07);
+    }
+
+    function playTooth(meta = {}) {
+      if (!canPlay()) return;
+      const now = ctx.currentTime;
+      if (now - lastToothAt < 0.018) return;
+      lastToothAt = now;
+      const t = now + 0.001;
+      const vel = Math.max(0, meta.velocity || 0);
+      const norm = clamp(vel / LOCK_SPIN.maxVelocity);
+      const idx = (((meta.toothIndex || 0) % 4) + 4) % 4;
+      const accent = idx === 1 || idx === 2 ? 1.0 : 0.84;
+      const speedGain = (vel < 1.0 ? 0.78 : 1.0 - norm * 0.28) * accent;
+      const pitch = 2780 + norm * 620 + idx * 115;
+      const dur = 0.009 - norm * 0.002;
+      noiseBurst(t, dur, pitch, pitch * 0.9, 4.5, 0.22 * speedGain);
+      modalPing(t, 3960 + norm * 420 + idx * 95, 3620, 0.011, 0.08 * speedGain);
+    }
+
+    function playLock(meta = {}) {
+      if (!canPlay()) return;
+      const t = ctx.currentTime + 0.002;
+      const dur = Math.max(0.05, (meta.durMs || 105) / 1000);
+      const hit = t + (meta.isEarlyRetract ? dur * 0.45 : dur * 0.58);
+      const scale = meta.isReturn ? 0.91 : 1.0;
+      const weight = meta.isEarlyRetract ? 0.65 : 1.0;
+      modalPing(hit, 305 * scale, 162 * scale, 0.052, 0.34 * weight, "triangle");
+      modalPing(hit, 185 * scale, 125 * scale, 0.045, 0.22 * weight);
+      noiseBurst(hit, 0.009, 2150 * scale, 0, 3.0, 0.3 * weight);
+      modalPing(hit, 3450 * scale, 3100 * scale, 0.016, 0.1 * weight);
+      if (!meta.isEarlyRetract) {
+        noiseBurst(hit + 0.014, 0.007, 2850 * scale, 0, 4.0, 0.14);
+        modalPing(hit + 0.014, 1420 * scale, 1180 * scale, 0.014, 0.06);
+      }
+    }
+
+    function isUnlocked() {
+      return !!(ctx && unlocked && ctx.state === "running");
+    }
+
+    return { unlockFromGesture, playUnlock, playTooth, playLock, isUnlocked };
   }
 
   const VARIANTS = {
@@ -837,8 +1110,30 @@
     }
 
     if (name === "lock") {
-      const ctrl = createLockController();
+      const sound = createWatchmakerSound(win);
+      const ctrl = createLockController({
+        onPhase(phase, meta) {
+          if (reduced.matches) return;
+          if (phase === "out") sound.playUnlock();
+          else if (phase === "in") sound.playLock(meta);
+        },
+        onTooth(meta) {
+          if (reduced.matches) return;
+          sound.playTooth(meta);
+        },
+      });
       let raf = 0;
+
+      // Unlock AudioContext lazily on the first page gesture so later hover/leave
+      // transitions can play sound without doing DSP work during unrelated clicks.
+      function onFirstGesture() {
+        if (reduced.matches) return;
+        sound.unlockFromGesture();
+        doc.removeEventListener("pointerdown", onFirstGesture, true);
+        doc.removeEventListener("keydown", onFirstGesture, true);
+      }
+      doc.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+      doc.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
 
       function renderLock(states) {
         states.forEach((s, i) => {
@@ -881,6 +1176,7 @@
       });
       link.addEventListener("pointerdown", (e) => {
         if (reduced.matches || e.pointerType === "touch" || e.button !== 0) return;
+        sound.unlockFromGesture();
         if (ctrl.ratchet(win.performance.now())) pump();
       });
       link.addEventListener("click", (e) => {
@@ -999,8 +1295,10 @@
     EASES,
     LOCK_POP,
     LOCK_TIMINGS,
+    LOCK_SPIN,
     comboLockPose,
     createLockController,
+    createWatchmakerSound,
     pickVariant,
     pickLegacyVariant,
     init,
