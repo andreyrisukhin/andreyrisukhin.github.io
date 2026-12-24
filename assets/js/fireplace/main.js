@@ -13,6 +13,8 @@ const foundBox = document.getElementById("hearth-found");
 const foundCount = document.getElementById("hearth-found-count");
 const foundList = document.getElementById("hearth-found-list");
 const musicButton = document.getElementById("hearth-music");
+const deckReadout = document.getElementById("hearth-deck");
+const ejectButton = document.getElementById("hearth-eject");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const W = canvas.width;
 const H = canvas.height;
@@ -2213,7 +2215,7 @@ if (!output || !ctx) {
       loadedTapeId = null;
       const station = syncRadioAudio(false);
       if (!paused) sound.play?.("cassette_out");
-      if (announce) say(`Ejected "${tape.meta.title}" back to the shelf. Radio tuned to ${station}.`);
+      if (announce) say(`Ejected "${tape.meta.title}" back to the shelf. Radio back on ${station}.`);
     } else {
       if (!paused) sound.play?.("wood");
       if (announce) say(`Put "${tape.meta.title}" back on the shelf.`);
@@ -2225,6 +2227,16 @@ if (!output || !ctx) {
     tape.vy = 0;
     tape.angle = 0;
     tape.angVel = 0;
+    syncMusicButton();
+  }
+
+  function ejectLoadedTape() {
+    const loaded = currentLoadedTape();
+    if (!loaded) return false;
+    returnTapeToShelf(loaded, true);
+    updateLabel();
+    refresh();
+    return true;
   }
 
   function loadTapeIntoRadio(tape) {
@@ -2253,7 +2265,11 @@ if (!output || !ctx) {
     }
     syncRadioAudio(false);
     syncMusicButton();
-    say(`Loaded "${tape.meta.title}" cassette into the radio.`);
+    if (prev && prev !== tape) {
+      say(`Swapped "${prev.meta.title}" back to the shelf and loaded "${tape.meta.title}" (radio holds 1 cassette).`);
+    } else {
+      say(`Loaded "${tape.meta.title}" into the radio's single cassette deck. Click Eject or press E to return to AM radio.`);
+    }
   }
 
   function hitTape(tape, x, y, extra = 2) {
@@ -2717,42 +2733,52 @@ if (!output || !ctx) {
           setPx(px, py, c[0], c[1], c[2]);
           continue;
         }
-        // Right upper half: warm amber illuminated tuning dial + red station needle.
-        if (lx >= 1 && lx <= 11.2 && ly >= -5.2 && ly <= -0.2) {
-          if (Math.abs(lx - needleX) < 0.75) {
-            setPx(px, py, dialLit ? 218 : 96, dialLit ? 54 : 38, dialLit ? 36 : 32);
-          } else if (dialLit) {
+        // Right upper half: AM tuning dial (glows warm amber in AM mode, dims when a cassette overrides the tuner).
+        if (lx >= 1 && lx <= 11.2 && ly >= -5.2 && ly <= -0.8) {
+          const amActive = dialLit && !loadedTape;
+          if (loadedTape && lx >= 9.4 && lx <= 10.8 && ly >= -4.4 && ly <= -2.6) {
+            // Crisp green TAPE LED on the upper-right bezel when 1 cassette is loaded.
+            setPx(px, py, dialLit ? 124 : 52, dialLit ? 228 : 88, dialLit ? 132 : 58);
+          } else if (Math.abs(lx - needleX) < 0.75) {
+            setPx(px, py, amActive ? 218 : 92, amActive ? 54 : 44, amActive ? 36 : 38);
+          } else if (amActive) {
             const glow = playing ? 242 + Math.round(beat * 13) : 212;
             setPx(px, py, Math.min(255, glow), Math.min(255, Math.round(glow * 0.78)), Math.round(glow * 0.36));
+          } else if (loadedTape && dialLit) {
+            setPx(px, py, 64, 56, 46);
           } else {
             setPx(px, py, 42, 38, 34);
           }
           continue;
         }
-        // Lower-right front bay: shows the loaded cassette with spinning reels, or vintage tuning knobs in AM mode.
-        if (loadedTape && lx >= 1 && lx <= 11.2 && ly >= 0.6 && ly <= 6.2) {
-          if (ly <= 1.8) {
-            setPx(px, py, loadedTape.meta.stripe[0], loadedTape.meta.stripe[1], loadedTape.meta.stripe[2]);
-          } else if (lx <= 1.8 || lx >= 10.4 || ly >= 5.5) {
-            setPx(px, py, loadedTape.meta.shell[0], loadedTape.meta.shell[1], loadedTape.meta.shell[2]);
-          } else {
-            const dReelL = Math.hypot(lx - 4.0, ly - 3.5);
-            const dReelR = Math.hypot(lx - 8.2, ly - 3.5);
-            if (dReelL <= 1.35 || dReelR <= 1.35) {
-              const spin = playing ? Math.floor(nowTime * 7) & 1 : 0;
-              const spoke = ((Math.round(lx) + Math.round(ly) + spin) & 1) === 0;
-              setPx(px, py, spoke ? 242 : 172, spoke ? 236 : 162, spoke ? 218 : 146);
+        // Lower-right front bay: single-cassette deck (shows 1 loaded tape with spinning reels, or recessed empty slot in AM mode).
+        if (lx >= 0.8 && lx <= 11.4 && ly >= 0.2 && ly <= 6.4) {
+          if (loadedTape) {
+            if (ly <= 1.7) {
+              setPx(px, py, loadedTape.meta.stripe[0], loadedTape.meta.stripe[1], loadedTape.meta.stripe[2]);
+            } else if (lx <= 1.8 || lx >= 10.4 || ly >= 5.6) {
+              setPx(px, py, loadedTape.meta.shell[0], loadedTape.meta.shell[1], loadedTape.meta.shell[2]);
             } else {
-              setPx(px, py, 28, 22, 20);
+              const dReelL = Math.hypot(lx - 4.0, ly - 3.6);
+              const dReelR = Math.hypot(lx - 8.2, ly - 3.6);
+              if (dReelL <= 1.45 || dReelR <= 1.45) {
+                const spin = playing ? Math.floor(nowTime * 7) & 1 : 0;
+                const spoke = ((Math.round(lx) + Math.round(ly) + spin) & 1) === 0;
+                setPx(px, py, spoke ? 246 : 172, spoke ? 240 : 162, spoke ? 222 : 146);
+              } else {
+                setPx(px, py, 26, 20, 18);
+              }
             }
+          } else if (lx <= 1.5 || lx >= 10.7 || ly <= 0.9 || ly >= 5.7) {
+            // Chrome deck bezel framing the empty single-tape slot.
+            const c = rampColor(RAMP.cream, ly <= 0.9 ? 0.78 : 0.42);
+            setPx(px, py, c[0], c[1], c[2]);
+          } else if (ly >= 2.6 && ly <= 3.8 && lx >= 2.6 && lx <= 9.6) {
+            // Recessed cassette insertion slit.
+            setPx(px, py, 18, 14, 12);
+          } else {
+            setPx(px, py, 36, 30, 26);
           }
-          continue;
-        }
-        const dKnob1 = Math.hypot(lx - 3.5, ly - 3.5);
-        const dKnob2 = Math.hypot(lx - 9.0, ly - 3.5);
-        if (dKnob1 <= 2.0 || dKnob2 <= 2.0) {
-          const c = rampColor(RAMP.cream, dKnob1 < 1.0 || dKnob2 < 1.0 ? 0.94 : 0.62);
-          setPx(px, py, c[0], c[1], c[2]);
           continue;
         }
         // Mahogany cabinet wood body.
@@ -2983,17 +3009,39 @@ if (!output || !ctx) {
     draw(time);
   };
   let lastMusicUi = "";
+  let lastDeckUi = "";
   const syncMusicButton = () => {
-    if (!musicButton) return;
     const enabled = sound.musicEnabled ? sound.musicEnabled() : true;
     const active = enabled && !paused && Boolean(sound.isRunning?.());
-    const label = !enabled ? "Radio: Off" : active ? "Radio: On" : "Play radio";
-    const key = `${label}|${active}`;
-    if (key === lastMusicUi) return;
-    lastMusicUi = key;
-    musicButton.textContent = label;
-    musicButton.setAttribute("aria-pressed", active ? "true" : "false");
-    musicButton.classList?.toggle("is-active", active);
+    if (musicButton) {
+      const label = !enabled ? "Radio: Off" : active ? "Radio: On" : "Play radio";
+      const key = `${label}|${active}`;
+      if (key !== lastMusicUi) {
+        lastMusicUi = key;
+        musicButton.textContent = label;
+        musicButton.setAttribute("aria-pressed", active ? "true" : "false");
+        musicButton.classList?.toggle("is-active", active);
+      }
+    }
+    const loaded = currentLoadedTape();
+    const info = sound.nowPlaying?.();
+    const deckText = loaded
+      ? `Cassette deck (1 tape): ${loaded.meta.title}`
+      : info
+        ? `AM radio (${radioZonePlace(info.zone)}): ${info.title}${info.trackCount > 1 ? ` (${info.trackNumber}/${info.trackCount})` : ""}`
+        : `AM radio (${radioZonePlace(radio.zone)}): ${sound.radioStationLabel?.() || "Blue Christmas"}`;
+    const deckKey = `${deckText}|${Boolean(loaded)}`;
+    if (deckKey !== lastDeckUi) {
+      lastDeckUi = deckKey;
+      if (deckReadout) {
+        deckReadout.textContent = deckText;
+        deckReadout.hidden = false;
+      }
+      if (ejectButton) {
+        ejectButton.hidden = !loaded;
+        if (loaded) ejectButton.textContent = `Eject "${loaded.meta.title}"`;
+      }
+    }
   };
   const toggleMusic = () => {
     if (paused) {
@@ -3016,6 +3064,7 @@ if (!output || !ctx) {
     syncMusicButton();
   };
   if (musicButton) musicButton.addEventListener("click", toggleMusic);
+  if (ejectButton) ejectButton.addEventListener("click", ejectLoadedTape);
 
   const updateLabel = () => {
     if (!labelBox) return;
@@ -3027,20 +3076,34 @@ if (!output || !ctx) {
       text = nearRadioForTape(heldTape.x, heldTape.y)
         ? `Cassette · drop "${heldTape.meta.title}" into radio`
         : `Carrying cassette · ${heldTape.meta.title} (drop on radio, shelf, or room)`;
-    } else if (radio.held) text = `Carrying radio · ${sound.radioStationLabel?.() || "Elvis"} (throw anywhere)`;
-    else if (hovered?.type === "tape") {
-      text = `Cassette · ${hovered.tape.meta.title} (click to play in radio, drag anywhere)`;
+    } else if (radio.held) {
+      const loaded = currentLoadedTape();
+      text = loaded
+        ? `Carrying radio · Playing cassette "${loaded.meta.title}" (eject to tune AM stations)`
+        : `Carrying radio · ${sound.radioStationLabel?.() || "AM Hearth"} (drop anywhere to tune)`;
+    } else if (hovered?.type === "tape") {
+      const hasLoaded = Boolean(currentLoadedTape());
+      text = hasLoaded
+        ? `Cassette · ${hovered.tape.meta.title} (click to swap into radio's 1 tape slot)`
+        : `Cassette · ${hovered.tape.meta.title} (click or drop on radio to play)`;
     } else if (hovered?.type === "tape-slot") {
       text =
         hovered.tape.state === "loaded"
-          ? `Tape shelf · click to eject "${hovered.tape.meta.title}"`
+          ? `Tape shelf · click to eject "${hovered.tape.meta.title}" back to AM radio`
           : `Tape shelf · click to return "${hovered.tape.meta.title}"`;
     } else if (hovered?.type === "calendar") text = `Calendar · ${hol.month} ${hol.day} ${hol.name} (click to switch holiday)`;
     else if (hovered?.type === "radio") {
       const on = sound.musicEnabled ? sound.musicEnabled() : true;
-      text = on
-        ? `Radio · ${sound.radioStationLabel?.() || "1957 Elvis"} (click to mute, drag to throw)`
-        : "Radio · Off (click to play, drag to throw)";
+      const loaded = currentLoadedTape();
+      if (!on) {
+        text = loaded
+          ? `Radio · Off (1 cassette loaded: ${loaded.meta.title} · click to play)`
+          : "Radio · Off (click to play, drag to tune AM zones)";
+      } else if (loaded) {
+        text = `Radio · Cassette deck (1/1): ${loaded.meta.title} (click to mute, E to eject, drag to move)`;
+      } else {
+        text = `Radio · ${sound.radioStationLabel?.() || "AM Hearth"} (click to mute, drag to tune zones)`;
+      }
     } else if (hovered?.type === "matches") text = SPOTS.matches.label;
     else if (hovered?.type === "mug") text = SPOTS.mug.label;
     else if (hovered?.type === "supply" && SPOTS[hovered.kind]) text = SPOTS[hovered.kind].label;
@@ -3373,6 +3436,11 @@ if (!output || !ctx) {
     if (event.key === "h" || event.key === "H") {
       event.preventDefault();
       cycleHoliday();
+      return;
+    }
+    if ((event.key === "e" || event.key === "E") && currentLoadedTape()) {
+      event.preventDefault();
+      ejectLoadedTape();
       return;
     }
     if (event.key !== " ") return;

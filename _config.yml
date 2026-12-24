@@ -250,6 +250,10 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  - scope:
+      path: "tesla"
+    values:
+      sitemap: false
 
 sass:
   style: compressed

@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "description": "Pinned deterministic manifest for all 18 fireplace radio & cassette ground-truth scores (complete pieces, no mid-song truncation).",
+  "defaults": {
+    "maxPolyphony": 5,
+    "onsetClusterMs": 35,
+    "minNoteDurSec": 0.03,
+    "maxNoteDurSec": 3.2,
+    "endPadSec": 0.75
+  },
+  "songs": [
+    {
+      "id": "dec-blue-christmas",
+      "title": "Blue Christmas",
+      "style": "elvis",
+      "sourceType": "midi",
+      "musescoreId": "4243011",
+      "sha256": "29b7a5c71a90aa0aea5b5a6bf7fbd4c4691e5b6e6b63db9bcbc86ba273c6f6ce",
+      "timeScale": 1.04,
+      "ytQuery": "Elvis Presley Blue Christmas official audio"
+    },
+    {
+      "id": "dec-silent-night",
+      "title": "Silent Night",
+      "style": "elvis",
+      "sourceType": "midi",
+      "musescoreId": "6463165",
+      "sha256": "e101f96f5fb0edfeb76ea9b1dddb90fd84ab7c5ea6c95df3ed32f665c0556dcf",
+      "timeScale": 0.96,
+      "ytQuery": "Silent Night piano solo"
+    },
+    {
+      "id": "dec-jingle-bell-rock",
+      "title": "Jingle Bell Rock",
+      "style": "fire",
+      "sourceType": "midi",
+      "musescoreId": "5890610",
+      "sha256": "e5c40713f6d181bb5d3e91d8b72e4d08ecba55a92e18f8ca90b9ec7c68a0f1e5",
+      "timeScale": 1.04,
+      "ytQuery": "Bobby Helms Jingle Bell Rock official audio"
+    },
+    {
+      "id": "dec-carol-of-the-bells",
+      "title": "Carol of the Bells",
+      "style": "classical",
+      "sourceType": "midi",
+      "musescoreId": "2782256",
+      "sha256": "eb19c76f06b84ca835af43b04940de3e2ba60cde4c0c5aa028b08dbad65c4b69",
+      "timeScale": 0.82,
+      "ytQuery": "Carol of the Bells piano"
+    },
+    {
+      "id": "dec-greensleeves",
+      "title": "Greensleeves",
+      "style": "lullaby",
+      "sourceType": "midi",
+      "musescoreId": null,
+      "sha256": "809c5e025013b8c7cf84fc4ff88619775eddfd6399b87f718c7035bfe84bd53a",
+      "timeScale": 0.92,
+      "ytQuery": "Greensleeves piano"
+    },
+    {
+      "id": "oct-this-is-halloween",
+      "title": "This Is Halloween",
+      "style": "elvis",
+      "sourceType": "midi",
+      "musescoreId": "5285917",
+      "sha256": "1cac54cdecc27cdfe4574ae40d201b80161d21bfec46cd6d9b36260a60ca0981",
+      "timeScale": 1.0,
+      "ytQuery": "This Is Halloween Danny Elfman official audio"
+    },
+    {
+      "id": "oct-mountain-king",
+      "title": "Hall of the Mountain King",
+      "style": "fire",
+      "sourceType": "midi",
+      "musescoreId": "1172671",
+      "sha256": "5aed45c5584d54151c97aafa245daa490b96544d172f079700aa1f108733a771",
+      "timeScale": 1.22,
+      "ytQuery": "In the Hall of the Mountain King Edvard Grieg"
+    },
+    {
+      "id": "oct-into-the-unknown",
+      "title": "Into the Unknown (OTGW)",
+      "style": "classical",
+      "sourceType": "musicxml",
+      "repoPath": "assets/music/sheet-music/into-the-unknown/into-the-unknown.musicxml",
+      "sha256": "b6d67413248f1fe7c65fc2126e76467b46ffc85e73add614dd0af94b654f5128",
+      "timeScale": 1.0,
+      "ytQuery": "Into the Unknown Over the Garden Wall soundtrack"
+    },
+    {
+      "id": "oct-danse-macabre",
+      "title": "Danse Macabre",
+      "style": "lullaby",
+      "sourceType": "midi",
+      "musescoreId": "7581914",
+      "sha256": "b29ab7a2ea29f7330dd4bbbaf6451e4613201ff77612f9c00cc7e22624909b5d",
+      "timeScale": 0.95,
+      "ytQuery": "Danse Macabre Saint Saens"
+    },
+    {
+      "id": "feb-dont-speak",
+      "title": "Don't Speak",
+      "style": "rock",
+      "sourceType": "midi",
+      "musescoreId": null,
+      "sha256": "0fb3612f8ddfd8d7b8f2d4f0c2a433ef544547026a959acac7c222a00c7b356d",
+      "timeScale": 1.0,
+      "ytQuery": "No Doubt Dont Speak official audio"
+    },
+    {
+      "id": "feb-weight-of-love",
+      "title": "Weight of Love",
+      "style": "rock",
+      "sourceType": "midi",
+      "musescoreId": "6619682",
+      "sha256": "afb4c4e11caad57af553e267ea35b3c5d761bf0ded1b1cf225d561001b05e1f2",
+      "timeScale": 0.96,
+      "ytQuery": "The Black Keys Weight of Love official audio"
+    },
+    {
+      "id": "feb-burning-love",
+      "title": "Burning Love",
+      "style": "fire",
+      "sourceType": "midi",
+      "musescoreId": "20085172",
+      "sha256": "acb3582f89efb00a01239955e13a146c5e94143984951a565855a8e72efdb2f6",
+      "timeScale": 0.94,
+      "ytQuery": "Elvis Presley Burning Love official audio"
+    },
+    {
+      "id": "feb-clair-de-lune",
+      "title": "Clair de Lune",
+      "style": "classical",
+      "sourceType": "midi",
+      "musescoreId": "6699146",
+      "sha256": "c8c0058112863294e0e26178db316dd5be283b8a63c82895bced29ff450d5060",
+      "timeScale": 0.98,
+      "ytQuery": "Clair de Lune Debussy piano"
+    },
+    {
+      "id": "feb-cant-help-falling",
+      "title": "Can't Help Falling in Love",
+      "style": "lullaby",
+      "sourceType": "midi",
+      "musescoreId": "6608790",
+      "sha256": "877da7bf3e27f7a0921b236488283ba3dbb26ded771f99c565f2ee62dbf26e5f",
+      "timeScale": 1.06,
+      "ytQuery": "Elvis Presley Cant Help Falling in Love official audio"
+    },
+    {
+      "id": "jul-stars-and-stripes",
+      "title": "Stars and Stripes Forever",
+      "style": "march",
+      "sourceType": "midi",
+      "musescoreId": "5172321",
+      "sha256": "d657fb2b3609bb4761a597f64a7c737cafe20286285f4e99aeb75151db56dd78",
+      "timeScale": 0.98,
+      "ytQuery": "Stars and Stripes Forever Sousa"
+    },
+    {
+      "id": "jul-yankee-doodle",
+      "title": "Yankee Doodle",
+      "style": "fire",
+      "sourceType": "midi",
+      "musescoreId": "5208037",
+      "sha256": "8175155d3d02df0599438cda165527204989aaae72b7150a1dee424b72684ffb",
+      "timeScale": 0.66,
+      "ytQuery": "Yankee Doodle song piano"
+    },
+    {
+      "id": "jul-america-beautiful",
+      "title": "America the Beautiful",
+      "style": "classical",
+      "sourceType": "midi",
+      "musescoreId": "2133476",
+      "sha256": "0080dadd425ad6c1041250b75f6be73b48c660f4f50442cf3f864434ee5207a2",
+      "timeScale": 1.25,
+      "ytQuery": "America the Beautiful piano"
+    },
+    {
+      "id": "jul-shenandoah",
+      "title": "Shenandoah",
+      "style": "lullaby",
+      "sourceType": "midi",
+      "musescoreId": null,
+      "sha256": "af307c4a010ceb76d273311abf01ef8a7d0d8f7eaea67c3f6462c07443224e3a",
+      "timeScale": 1.08,
+      "ytQuery": "Oh Shenandoah piano"
+    }
+  ]
+}

@@ -26,32 +26,14 @@ function decodePiece(id) {
 
 const PIECES = Object.freeze(Object.fromEntries(Object.keys(SONG_SCORES).map((id) => [id, decodePiece(id)])));
 
-const STATION_LABELS = {
-  elvis: {
-    dec: "Blue Christmas · Silent Night",
-    oct: "This Is Halloween",
-    feb: "Don't Speak · Weight of Love",
-    jul: "Stars and Stripes Forever",
-  },
-  fire: {
-    dec: "Jingle Bell Rock",
-    oct: "Hall of the Mountain King",
-    feb: "Burning Love",
-    jul: "Yankee Doodle",
-  },
-  classical: {
-    dec: "Carol of the Bells",
-    oct: "Into the Unknown (OTGW)",
-    feb: "Clair de Lune",
-    jul: "America the Beautiful",
-  },
-  lullaby: {
-    dec: "Greensleeves",
-    oct: "Danse Macabre",
-    feb: "Can't Help Falling in Love",
-    jul: "Shenandoah",
-  },
+const ZONE_NAMES = {
+  elvis: "Hearth",
+  fire: "Firebox",
+  classical: "Window",
+  lullaby: "Corner",
 };
+
+const VALID_HOLIDAYS = new Set(["dec", "oct", "feb", "jul"]);
 
 const ELVIS_CHRISTMAS = [PIECES["dec-blue-christmas"], PIECES["dec-silent-night"]];
 const ELVIS_HALLOWEEN = [PIECES["oct-this-is-halloween"]];
@@ -622,6 +604,7 @@ export function createHearthSound() {
     pieceIndex = 0,
     eventCursor = 0,
     pieceStartTime = 0,
+    pausedOffsetSec = 0,
     lastBeatAt = 0,
     beatStrength = 0;
   const last = new Map();
@@ -726,11 +709,19 @@ export function createHearthSound() {
     delayNodes = [slap, slapFilter, slapFeedback, slapWet, room, roomFilter, roomFeedback, roomWet];
   }
 
-  function stopMusicVoices(fadeSec = 0.015) {
+  function stopMusicVoices(fadeSec = 0.015, { preservePosition = false } = {}) {
+    if (preservePosition && ctx && pieceStartTime > 0) {
+      const suite = activeSuite();
+      const piece = suite[pieceIndex] || suite[0];
+      const elapsed = ctx.currentTime - pieceStartTime;
+      pausedOffsetSec = piece && elapsed > 0 && elapsed < piece.loopSec ? elapsed : 0;
+    } else if (!preservePosition) {
+      pausedOffsetSec = 0;
+      eventCursor = 0;
+    }
     lastBeatAt = 0;
     beatStrength = 0;
     pieceStartTime = 0;
-    eventCursor = 0;
     if (!ctx) return;
     const now = ctx.currentTime;
     for (const voice of [...activeVoices]) voice.stop(now, fadeSec);
@@ -773,16 +764,32 @@ export function createHearthSound() {
     if (musicOn) ensureDelays();
   }
 
+  function activeSuite() {
+    const tapePiece = activeTapeId ? getCassettePiece(activeTapeId) : null;
+    return tapePiece ? [tapePiece] : getSuite(radioZone, radioHoliday);
+  }
+
   function stepMusic() {
     if (!ctx || !musicBus || ctx.state !== "running" || !musicOn) return;
     const now = ctx.currentTime;
-    const horizon = now + 0.18;
+    const horizon = now + 0.22;
 
-    const tapePiece = activeTapeId ? getCassettePiece(activeTapeId) : null;
-    const suite = tapePiece ? [tapePiece] : getSuite(radioZone, radioHoliday);
+    const suite = activeSuite();
     if (pieceIndex >= suite.length) pieceIndex = 0;
 
-    if (pieceStartTime === 0 || pieceStartTime + suite[pieceIndex].loopSec < now - 0.5) {
+    if (pieceStartTime === 0) {
+      const piece = suite[pieceIndex];
+      const resumeAt = pausedOffsetSec > 0 && pausedOffsetSec < piece.loopSec ? pausedOffsetSec : 0;
+      pieceStartTime = now + 0.04 - resumeAt;
+      pausedOffsetSec = 0;
+      eventCursor = 0;
+      if (resumeAt > 0) {
+        while (eventCursor < piece.notes.length && piece.notes[eventCursor][0] < resumeAt - 0.02) {
+          eventCursor++;
+        }
+      }
+    } else if (pieceStartTime + suite[pieceIndex].loopSec < now - 1.5) {
+      // Recover cleanly after an extreme main-thread stall without blasting missed notes.
       pieceStartTime = now + 0.04;
       eventCursor = 0;
     }
@@ -797,7 +804,7 @@ export function createHearthSound() {
         const [startSec, durSec, midi, role] = notes[eventCursor];
         const when = pieceStartTime + startSec;
         if (when >= horizon) return;
-        if (when >= now - 0.05) {
+        if (when >= now - 0.12) {
           scheduleVoiceOnBus(ctx, musicBus, piece.style, midi, Math.max(now, when), durSec, role, registerVoice);
           if ((role === 0 || role === 2) && when - lastBeatAt >= minBeatGap) {
             lastBeatAt = when;
@@ -958,12 +965,44 @@ export function createHearthSound() {
     return musicOn;
   }
 
-  function currentStationLabel() {
+  function nowPlaying() {
+    const suite = activeSuite();
+    const idx = pieceIndex < suite.length ? pieceIndex : 0;
+    const piece = suite[idx] || suite[0];
     if (activeTapeId) {
       const tape = getCassetteById(activeTapeId);
-      if (tape) return `Tape: ${tape.title}`;
+      if (tape) {
+        return {
+          mode: "tape",
+          zone: radioZone,
+          zoneName: ZONE_NAMES[radioZone] || "Hearth",
+          holiday: radioHoliday,
+          tapeId: tape.id,
+          title: tape.title,
+          trackNumber: 1,
+          trackCount: 1,
+          durationSec: piece ? piece.loopSec : 0,
+        };
+      }
     }
-    return (STATION_LABELS[radioZone] && STATION_LABELS[radioZone][radioHoliday]) || "Blue Christmas · Silent Night";
+    return {
+      mode: "am",
+      zone: radioZone,
+      zoneName: ZONE_NAMES[radioZone] || "Hearth",
+      holiday: radioHoliday,
+      tapeId: null,
+      title: piece ? piece.title : "Blue Christmas",
+      trackNumber: idx + 1,
+      trackCount: suite.length,
+      durationSec: piece ? piece.loopSec : 0,
+    };
+  }
+
+  function currentStationLabel() {
+    const info = nowPlaying();
+    if (info.mode === "tape") return `Tape: ${info.title}`;
+    const trackSuffix = info.trackCount > 1 ? ` (${info.trackNumber}/${info.trackCount})` : "";
+    return `AM ${info.zoneName} · ${info.title}${trackSuffix}`;
   }
 
   function setRadioState({ pan, zone, holiday, tapeId } = {}) {
@@ -975,11 +1014,11 @@ export function createHearthSound() {
     }
     let changed = false;
     let tapeChanged = false;
-    if (zone && STATION_LABELS[zone] && zone !== radioZone) {
+    if (zone && ZONE_NAMES[zone] && zone !== radioZone) {
       radioZone = zone;
       if (!activeTapeId) changed = true;
     }
-    if (holiday && STATION_LABELS.elvis[holiday] && holiday !== radioHoliday) {
+    if (holiday && VALID_HOLIDAYS.has(holiday) && holiday !== radioHoliday) {
       radioHoliday = holiday;
       const loaded = getCassetteById(activeTapeId);
       if (loaded && loaded.holiday !== holiday) activeTapeId = null;
@@ -1024,13 +1063,14 @@ export function createHearthSound() {
     wake,
     play,
     pause() {
-      stopMusicVoices(0.01);
+      stopMusicVoices(0.01, { preservePosition: true });
       if (ctx) ctx.suspend().catch(() => {});
     },
     musicEnabled: () => musicOn,
     setMusicEnabled,
     setRadioState,
     activeTapeId: () => activeTapeId,
+    nowPlaying,
     radioStationLabel: currentStationLabel,
     musicPulse,
     isRunning: () => Boolean(ctx && ctx.state === "running"),

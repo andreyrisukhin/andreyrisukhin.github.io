@@ -16,6 +16,6 @@ Bayan arrangement of _Into the Unknown_ from _Over the Garden Wall_. Music by B.
   playback_stradella=true
   key_mode="minor"
   score_heading=false
-  credits="Arranged for bayan from the <a href='https://andreyrisukhin.github.io/music/sheet/into-the-unknown/'>piano transcription</a>. The right hand keeps the melody and one harmony voice; the left hand plays bass and chord buttons, one of each at a time."
+  credits="Arranged for bayan from the <a href='/music/sheet/into-the-unknown/'>piano transcription</a>. The right hand keeps the melody and one harmony voice; the left hand plays bass and chord buttons, one of each at a time."
   notes="Forty-one bars in C♯ minor, moving to D♭ major for the climax. Where the right hand uses bassoon plus clarinet, the bassoon reed sounds an octave below, so written octave doublings collapse to single notes and the D♭ section is written an octave high. The left hand follows the piano's bass line with fifth-button moves and counterbass pickups; the D♭ climax is a waltz, bass on one and chords on two and three. Registration cues sit above the right hand: clarinet for the intro and quiet chorus, bassoon plus clarinet in tune for the verse, tremolo for the climax."
 %}

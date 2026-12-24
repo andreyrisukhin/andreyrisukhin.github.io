@@ -92,6 +92,8 @@ function makeHelpers(mods) {
       "hearth-found-count": new Element(),
       "hearth-found-list": new Element(),
       "hearth-music": new Element(),
+      "hearth-deck": new Element(),
+      "hearth-eject": new Element(),
     };
     const store = new Map(saved ? [[achievementsModule.STORAGE_KEY, JSON.stringify(saved)]] : []);
     const media = new Element();
@@ -673,7 +675,7 @@ async function runGroup(group, state = null) {
         ["Don't Speak", "Weight of Love"],
         "Valentine's Day hearth playlist includes Don't Speak and Weight of Love"
       );
-      assert.equal(defaultSound.setRadioState({ zone: "elvis", holiday: "feb" }), "Don't Speak · Weight of Love");
+      assert.equal(defaultSound.setRadioState({ zone: "elvis", holiday: "feb" }), "AM Hearth · Don't Speak (1/2)");
       assert.equal(mods.soundModule.getRadioSuite("elvis", "jul")[0].title, "Stars and Stripes Forever");
       assert.equal(mods.soundModule.getRadioSuite("elvis", "oct")[0].title, "This Is Halloween");
       assert.equal(mods.soundModule.getRadioSuite("classical", "oct")[0].title, "Into the Unknown (OTGW)");
@@ -810,14 +812,27 @@ async function runGroup(group, state = null) {
           piece.notes.some(([, , , role]) => role === 0),
           `cassette "${tape.id}" carries a real melody lead`
         );
-        assert.ok(piece.loopSec >= 20, `cassette "${tape.id}" plays a full musical excerpt`);
+        assert.ok(piece.loopSec >= 20, `cassette "${tape.id}" plays its complete score`);
+        const tailEnd = Math.max(...piece.notes.map(([st, dur]) => st + dur));
+        assert.ok(
+          piece.loopSec >= tailEnd + 0.7,
+          `cassette "${tape.id}" loopSec (${piece.loopSec}s) lets final chord finish (${tailEnd.toFixed(2)}s)`
+        );
       }
+      assert.ok(mods.soundModule.getCassettePiece("feb-clair-de-lune").loopSec > 250, "Clair de Lune plays in full without cutoff");
+      assert.ok(mods.soundModule.getCassettePiece("jul-stars-and-stripes").loopSec > 200, "Stars and Stripes plays in full without cutoff");
+      assert.ok(
+        mods.soundModule.getCassettePiece("dec-silent-night").loopSec > 90 && mods.soundModule.getCassettePiece("dec-silent-night").loopSec < 140,
+        "Silent Night is a standalone full arrangement (not a 7-minute medley)"
+      );
       assert.equal(defaultSound.setRadioState({ holiday: "jul", tapeId: "jul-stars-and-stripes" }), "Tape: Stars and Stripes Forever");
       assert.equal(defaultSound.setRadioState({ holiday: "oct", tapeId: "oct-this-is-halloween" }), "Tape: This Is Halloween");
       assert.equal(defaultSound.setRadioState({ holiday: "oct", tapeId: "oct-into-the-unknown" }), "Tape: Into the Unknown (OTGW)");
       assert.equal(defaultSound.setRadioState({ holiday: "feb", tapeId: "feb-dont-speak" }), "Tape: Don't Speak");
       assert.equal(defaultSound.activeTapeId(), "feb-dont-speak");
-      assert.equal(defaultSound.setRadioState({ tapeId: null }), "Don't Speak · Weight of Love");
+      assert.equal(defaultSound.nowPlaying().mode, "tape");
+      assert.equal(defaultSound.setRadioState({ tapeId: null }), "AM Hearth · Don't Speak (1/2)");
+      assert.equal(defaultSound.nowPlaying().mode, "am");
 
       // Turning music off or switching tapes must immediately stop active & lookahead notes,
       // and every voice style must play exact note lengths proportional to lLen * stepSec.
@@ -967,6 +982,39 @@ async function runGroup(group, state = null) {
             liveSound.tick([], silentFire);
           }
           assert.equal(mockCtx.oscillators.length, oscCountAtOff, "no new music notes schedule while music is off");
+
+          // Verify a complete piece plays through its final note without cutting off, preserves position across pause/resume, and loops cleanly.
+          liveSound.setMusicEnabled(true);
+          liveSound.setRadioState({ holiday: "jul", tapeId: "jul-yankee-doodle" });
+          const yd = mods.soundModule.getCassettePiece("jul-yankee-doodle");
+          const ydStart = mockCtx.currentTime + 0.05;
+          const lastYdNote = yd.notes[yd.notes.length - 1];
+          // Play partway through, pause (tab switch), resume, then play past loopSec.
+          const pauseTarget = mockCtx.currentTime + 6.0;
+          while (mockCtx.currentTime < pauseTarget) {
+            mockCtx.currentTime += 0.05;
+            liveSound.tick([], silentFire);
+          }
+          liveSound.pause();
+          mockCtx.currentTime += 2.0; // time passes while suspended
+          liveSound.wake();
+          const oscBeforeResume = mockCtx.oscillators.length;
+          for (let i = 0; i < 6; i++) {
+            mockCtx.currentTime += 0.05;
+            liveSound.tick([], silentFire);
+          }
+          assert.ok(mockCtx.oscillators.length > oscBeforeResume, "resuming after pause continues scheduling notes");
+          // Play the remaining duration past the final note + loop wrap.
+          const endTarget = mockCtx.currentTime + yd.loopSec;
+          while (mockCtx.currentTime < endTarget) {
+            mockCtx.currentTime += 0.05;
+            liveSound.tick([], silentFire);
+          }
+          const lastHz = hzOf(lastYdNote[2]);
+          assert.ok(
+            mockCtx.oscillators.some((o) => o.startedAt > ydStart + 15 && o.frequency.events.some((e) => Math.abs(e[1] - lastHz) < 0.5)),
+            "final note of full song is scheduled without mid-song cutoff"
+          );
         } finally {
           globalThis.AudioContext = prevAudioContext;
         }
@@ -981,6 +1029,26 @@ async function runGroup(group, state = null) {
       roomPage.canvas.events.pointerup(at(416, 236));
       assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-dont-speak", "clicking a shelf tape loads it into the radio");
       assert.match(roomPage.elements["hearth-status"].textContent, /Don't Speak/);
+      assert.equal(roomPage.elements["hearth-eject"].hidden, false, "Eject button appears when 1 cassette is loaded");
+      assert.match(roomPage.elements["hearth-deck"].textContent, /Cassette deck \(1 tape\): Don't Speak/);
+      // Clicking a second shelf tape swaps the first back to the shelf (radio holds 1 cassette at a time).
+      roomPage.canvas.events.pointerdown(at(440, 236));
+      roomPage.canvas.events.pointerup(at(440, 236));
+      assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-weight-of-love", "second tape replaces the first in the single deck slot");
+      assert.match(roomPage.elements["hearth-status"].textContent, /Swapped "Don't Speak".*holds 1 cassette/);
+      // Clicking the Eject button ejects the loaded tape and returns to AM radio mode.
+      roomPage.elements["hearth-eject"].click();
+      assert.equal(radioStates[radioStates.length - 1].tapeId, null, "clicking Eject button ejects cassette back to AM radio");
+      assert.equal(roomPage.elements["hearth-eject"].hidden, true, "Eject button hides in AM radio mode");
+      assert.match(roomPage.elements["hearth-deck"].textContent, /AM radio/);
+      // Reload Don't Speak and test pressing E to eject as well as empty shelf slot eject.
+      roomPage.canvas.events.pointerdown(at(416, 236));
+      roomPage.canvas.events.pointerup(at(416, 236));
+      assert.equal(radioStates[radioStates.length - 1].tapeId, "feb-dont-speak");
+      roomPage.canvas.events.keydown({ key: "e", preventDefault() {} });
+      assert.equal(radioStates[radioStates.length - 1].tapeId, null, "pressing E ejects the loaded cassette");
+      roomPage.canvas.events.pointerdown(at(416, 236));
+      roomPage.canvas.events.pointerup(at(416, 236));
       // Clicking the now-empty slot ejects the cassette back onto the shelf.
       roomPage.canvas.events.pointermove(at(416, 236));
       assert.equal(roomPage.canvas.style.cursor, "pointer", "hovering an empty tape slot shows pointer cursor");

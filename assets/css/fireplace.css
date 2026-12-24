@@ -174,13 +174,39 @@
 
 .hearth-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   margin: 0.5rem auto 0;
 }
 
 .hearth-music-btn {
   border-color: #82694f;
+}
+
+.hearth-deck-readout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #524336;
+  background: #282019;
+  color: #e4d2b8;
+  font-size: 0.875rem;
+}
+
+.hearth-deck-readout[hidden] {
+  display: none;
+}
+
+.hearth-eject-btn {
+  border-color: #a6865e;
+  color: #ffe3ae;
+}
+
+.hearth-eject-btn[hidden] {
+  display: none;
 }
 
 .hearth-guide__item {
@@ -245,7 +271,8 @@
     margin-top: 1rem;
   }
 
-  .hearth-guide__item {
+  .hearth-guide__item,
+  .hearth-deck-readout {
     min-height: 44px;
   }
 }
