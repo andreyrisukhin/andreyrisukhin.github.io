@@ -22,14 +22,10 @@ Bayan arrangement of Tom Lehrer’s _We Will All Go Together When We Go_ (1959),
   <h3>Phase 1: Chorus 1 in F (m22–37)</h3>
   <ul>
     <li><strong>Pickup into downbeat (m22–24):</strong> Right hand holds G3·B♭3 with fingers 1–2 while walking 5–4–3 down E4–D4–D♭4 to C4. Left hand stays inside the B♭–F–C box: C fundamental, D counterbass of B♭, E counterbass of C, landing on F in m23 and A counterbass in m24.</li>
+    <li><strong>B♭ hold and Gm turnaround (m25–30):</strong> Three steady B♭ bars (watch the D5 → D4 octave drop in m26), then isolate the Gm stretch (D bass → Gm → B♭ bass → Gm, 4–2 reach into C at m29) and the C–C7–D–E bass walk back to F.</li>
     <li><strong>Pulse:</strong> Feel "in 2" (half-note pulse at ~88 BPM), not four heavy beats per bar.</li>
   </ul>
-  <div class="sheet-excerpt" data-measures="22-24" data-parts="P2" data-label="m22–24 · Chorus 1 pickup & downbeat"></div>
-
-  <ul>
-    <li><strong>Gm stretch and turnaround (m28–30):</strong> Isolate D bass → Gm → B♭ bass → Gm (4–2 reach into C at m29), then the C–C7–D–E bass walk back to F.</li>
-  </ul>
-  <div class="sheet-excerpt" data-measures="28-30" data-parts="P2" data-label="m28–30 · Gm alternating bass & turnaround"></div>
+  <div class="sheet-excerpt" data-measures="22-37" data-parts="P2" data-label="m22–37 · Chorus 1 in F"></div>
 
   <h3>Phase 2: Chorus 2 in G♭ (m38–53)</h3>
   <ul>
