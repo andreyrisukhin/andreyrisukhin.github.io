@@ -128,7 +128,7 @@
     maxVelocity: 18.0,
     viscousDrag: 2.1,
     pawlDrag: 0.65,
-    settleVelocity: 0.42,
+    settleVelocity: 0.68,
     maxLag: 0.12,
   };
 
@@ -255,11 +255,11 @@
         return;
       }
       // Match the coasting exit velocity when settling under hover so clicks keep
-      // slowing monotonically; use a brisker settle when leaving to lock promptly.
+      // slowing monotonically; use a brisker forward settle when leaving to lock promptly.
       const dur =
         hovered && exitVel > 0
-          ? clamp(((2.4 * span) / Math.max(0.45, exitVel)) * 1000, 110, 520)
-          : clamp(span * 240, LOCK_TIMINGS.settle.min, LOCK_TIMINGS.settle.max);
+          ? clamp(((2.6 * span) / Math.max(0.45, exitVel)) * 1000, 110, 650)
+          : clamp(span * 170, LOCK_TIMINGS.settle.min, LOCK_TIMINGS.settle.max);
       syncTooth();
       startSegment("settle", angle, dest, dur, now, { span });
     }
@@ -342,7 +342,8 @@
         return true;
       }
       if (phase === "spin" || phase === "rotate" || phase === "settle") {
-        beginSettle(now, Math.round(angle));
+        // One-way clockwise ratchet: always finish forward into the next slot.
+        beginSettle(now, Math.ceil(angle - 1e-3));
         return true;
       }
       return true;
@@ -358,18 +359,19 @@
             const prevAngle = angle;
             const prevVel = velocity;
             const decel = LOCK_SPIN.viscousDrag * velocity + LOCK_SPIN.pawlDrag;
-            velocity = Math.max(0, velocity - decel * dt);
+            velocity = Math.max(LOCK_SPIN.settleVelocity, velocity - decel * dt);
             const avgVel = 0.5 * (prevVel + velocity);
             angle += avgVel * dt;
             const lag = LOCK_SPIN.maxLag * clamp(velocity / LOCK_SPIN.maxVelocity);
-            openAngle = angle - lag;
+            openAngle = Math.max(openAngle, angle - lag);
             emitCrossedTeeth(prevAngle, angle, avgVel);
           }
-          const nearSlot = Math.round(angle);
-          const distToSlot = Math.abs(nearSlot - angle);
-          if ((velocity <= 0.95 && distToSlot <= 0.28) || velocity <= LOCK_SPIN.settleVelocity) {
-            const dest = velocity <= LOCK_SPIN.settleVelocity ? Math.round(angle) : nearSlot;
-            beginSettle(now, dest, velocity);
+          // One-way clockwise ratchet: glide forward into the next integer slot once close,
+          // never reversing and never surging to finish a distant slot.
+          const nextSlot = Math.ceil(angle - 1e-3);
+          const remToSlot = nextSlot - angle;
+          if (velocity <= 0.95 && remToSlot <= 0.32) {
+            beginSettle(now, nextSlot, velocity);
             continue;
           }
           break;
@@ -611,18 +613,21 @@
 
     function playLock(meta = {}) {
       if (!canPlay()) return;
+      // Heavy Leica-M anodized shutter latch: dry damped stop + weighted chassis thud + subtle settle tick.
       const t = ctx.currentTime + 0.002;
       const dur = Math.max(0.05, (meta.durMs || 105) / 1000);
-      const hit = t + (meta.isEarlyRetract ? dur * 0.45 : dur * 0.58);
-      const scale = meta.isReturn ? 0.91 : 1.0;
-      const weight = meta.isEarlyRetract ? 0.65 : 1.0;
-      modalPing(hit, 305 * scale, 162 * scale, 0.052, 0.34 * weight, "triangle");
-      modalPing(hit, 185 * scale, 125 * scale, 0.045, 0.22 * weight);
-      noiseBurst(hit, 0.009, 2150 * scale, 0, 3.0, 0.3 * weight);
-      modalPing(hit, 3450 * scale, 3100 * scale, 0.016, 0.1 * weight);
+      const hit = t + (meta.isEarlyRetract ? dur * 0.45 : dur * 0.56);
+      const pitch = 0.88 * (meta.isReturn ? 0.93 : 1.0);
+      const durScale = 1.24;
+      const bodyGain = 1.32 * (meta.isEarlyRetract ? 0.65 : 1.0);
+      const gapScale = 1.18;
+      noiseBurst(hit, 0.006 * durScale, 3400 * pitch, 2200 * pitch, 3.2, 0.24);
+      modalPing(hit, 980 * pitch, 520 * pitch, 0.018 * durScale, 0.18 * bodyGain, "sine");
+      modalPing(hit, 250 * pitch, 165 * pitch, 0.028 * durScale, 0.2 * bodyGain, "triangle");
       if (!meta.isEarlyRetract) {
-        noiseBurst(hit + 0.014, 0.007, 2850 * scale, 0, 4.0, 0.14);
-        modalPing(hit + 0.014, 1420 * scale, 1180 * scale, 0.014, 0.06);
+        const settle = hit + 0.011 * gapScale;
+        noiseBurst(settle, 0.007 * durScale, 1650 * pitch, 1150 * pitch, 3.8, 0.16);
+        modalPing(settle, 1320 * pitch, 980 * pitch, 0.013 * durScale, 0.07);
       }
     }
 

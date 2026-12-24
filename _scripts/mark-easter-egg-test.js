@@ -158,7 +158,7 @@ test("watchmaker dial unlocks and rotates once on hover, holds open, spins with 
   assert.equal(spinCtrl.snapshot().phase, "spin");
   assert.equal(spinCtrl.snapshot().velocity, M.LOCK_SPIN.clickImpulse);
   let lastRes;
-  for (let t = 408; t <= 1900; t += 8) {
+  for (let t = 408; t <= 2800; t += 8) {
     simTime = t;
     lastRes = spinCtrl.tick(t);
     // Zero dot collisions throughout momentum spin.
@@ -188,25 +188,61 @@ test("watchmaker dial unlocks and rotates once on hover, holds open, spins with 
   multiCtrl.ratchet(440);
   assert.ok(multiCtrl.snapshot().velocity > M.LOCK_SPIN.clickImpulse * 2);
   assert.ok(multiCtrl.snapshot().velocity <= M.LOCK_SPIN.maxVelocity);
-  stepTo(multiCtrl, 448, 2400);
+  stepTo(multiCtrl, 448, 3400);
   assert.equal(multiCtrl.snapshot().phase, "open");
   assert.ok(multiCtrl.snapshot().detent > spinCtrl.snapshot().detent, "rapid clicks should spin further");
 
-  // 4. Off-hover mid-spin settles into the NEAREST integer slot and locks in.
+  // 4. Off-hover mid-spin ALWAYS settles FORWARD into the next integer slot (never spins backwards) and locks in.
   const leaveSpin = M.createLockController();
   leaveSpin.enter(0);
   stepTo(leaveSpin, 8, 360);
   leaveSpin.ratchet(400);
-  stepTo(leaveSpin, 408, 520);
+  stepTo(leaveSpin, 408, 460);
   const midAngle = leaveSpin.snapshot().angle;
-  const expectedSlot = Math.round(midAngle);
-  assert.equal(leaveSpin.leave(528), true);
+  const expectedSlot = Math.ceil(midAngle - 1e-3);
+  assert.equal(leaveSpin.leave(468), true);
   assert.equal(leaveSpin.snapshot().phase, "settle");
-  const lockedRes = stepTo(leaveSpin, 536, 900);
+  let prevAng = midAngle;
+  let lockedRes;
+  for (let t = 476; t <= 900; t += 8) {
+    lockedRes = leaveSpin.tick(t);
+    const snap = leaveSpin.snapshot();
+    if (snap.phase !== "idle") {
+      assert.ok(snap.angle >= prevAng - 1e-9, `dial must never spin backwards (${prevAng} -> ${snap.angle})`);
+      prevAng = snap.angle;
+    }
+  }
   assert.equal(lockedRes.running, false);
   assert.equal(leaveSpin.snapshot().phase, "idle");
   assert.equal(leaveSpin.snapshot().pop, 0);
   assert.equal(leaveSpin.snapshot().detent, expectedSlot % 2 === 0 ? 0 : expectedSlot);
+
+  // 4b. Coast-down from 1, 2, 3, and 5 clicks NEVER moves angle backwards at any tick.
+  for (const clicks of [1, 2, 3, 5]) {
+    const mono = M.createLockController();
+    mono.enter(0);
+    let lastA = 0;
+    for (let t = 8; t <= 360; t += 8) {
+      mono.tick(t);
+      assert.ok(mono.snapshot().angle >= lastA - 1e-9);
+      lastA = mono.snapshot().angle;
+    }
+    for (let k = 0; k < clicks; k++) {
+      const ct = 400 + k * 60;
+      mono.ratchet(ct);
+      for (let t = ct + 8; t < ct + 60; t += 8) {
+        mono.tick(t);
+        assert.ok(mono.snapshot().angle >= lastA - 1e-9);
+        lastA = mono.snapshot().angle;
+      }
+    }
+    for (let t = 400 + clicks * 60; t <= 3200; t += 8) {
+      const r = mono.tick(t);
+      assert.ok(mono.snapshot().angle >= lastA - 1e-9, `coast-down moved backwards on ${clicks} clicks`);
+      lastA = mono.snapshot().angle;
+      if (!r.running) break;
+    }
+  }
 
   // 5. Off-hover from open at odd detent locks in place; next hover+leave returns cleanly to rest.
   assert.equal(c.leave(400), true);
