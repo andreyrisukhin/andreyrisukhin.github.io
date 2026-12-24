@@ -49,6 +49,30 @@
     return out;
   }
 
+  function marksEqual(a, b) {
+    const ca = sanitizeMarks(a);
+    const cb = sanitizeMarks(b);
+    const ka = Object.keys(ca);
+    const kb = Object.keys(cb);
+    if (ka.length !== kb.length) return false;
+    for (const k of ka) {
+      if (ca[k] !== cb[k]) return false;
+    }
+    return true;
+  }
+
+  function resolveInitialMarks(storedRaw, defaultMarks) {
+    const defaults = sanitizeMarks(defaultMarks);
+    if (storedRaw === null || storedRaw === undefined) return { ...defaults };
+    try {
+      const parsed = typeof storedRaw === "string" ? JSON.parse(storedRaw) : storedRaw;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ...defaults };
+      return sanitizeMarks(parsed);
+    } catch (_) {
+      return { ...defaults };
+    }
+  }
+
   function serializeExport(marks, meta = {}) {
     const clean = sanitizeMarks(marks);
     const ordered = {};
@@ -256,6 +280,8 @@
     parseMark,
     formatMark,
     sanitizeMarks,
+    marksEqual,
+    resolveInitialMarks,
     serializeExport,
     indexGraphicalNotes,
     findAdjacentNote,
@@ -274,21 +300,36 @@
   const toggleBtn = document.getElementById("osmd-fingering-toggle");
   const storageKey = () => STORAGE_PREFIX + location.pathname;
 
-  function loadMarks() {
+  function loadDefaultMarks() {
+    const el = document.getElementById("sheet-default-fingerings");
+    if (!el || !el.textContent) return {};
     try {
-      const raw = localStorage.getItem(storageKey());
-      if (!raw) return {};
-      return sanitizeMarks(JSON.parse(raw));
+      return sanitizeMarks(JSON.parse(el.textContent));
     } catch (_) {
       return {};
     }
   }
 
-  function saveMarks(marks) {
+  function loadMarks(defaultMarks) {
+    try {
+      return resolveInitialMarks(localStorage.getItem(storageKey()), defaultMarks);
+    } catch (_) {
+      return sanitizeMarks(defaultMarks);
+    }
+  }
+
+  function saveMarks(marks, defaultMarks) {
     try {
       const clean = sanitizeMarks(marks);
-      if (Object.keys(clean).length) localStorage.setItem(storageKey(), JSON.stringify(clean));
-      else localStorage.removeItem(storageKey());
+      const hasDefaults = defaultMarks && Object.keys(defaultMarks).length > 0;
+      if (hasDefaults) {
+        if (marksEqual(clean, defaultMarks)) localStorage.removeItem(storageKey());
+        else localStorage.setItem(storageKey(), JSON.stringify(clean));
+      } else if (Object.keys(clean).length) {
+        localStorage.setItem(storageKey(), JSON.stringify(clean));
+      } else {
+        localStorage.removeItem(storageKey());
+      }
     } catch (_) {}
   }
 
@@ -303,7 +344,10 @@
 
     let disposed = false;
     let rafId = null;
-    let marks = loadMarks();
+    const defaultMarks = loadDefaultMarks();
+    const hasDefaults = Object.keys(defaultMarks).length > 0;
+    const persistMarks = (next) => saveMarks(next, defaultMarks);
+    let marks = loadMarks(defaultMarks);
     let undoSnapshot = null;
     let editMode = false;
     let selectedKey = null;
@@ -469,6 +513,13 @@
     clearAllBtn.className = "music-share-btn";
     clearAllBtn.textContent = "Clear all";
 
+    const resetDefaultsBtn = document.createElement("button");
+    resetDefaultsBtn.type = "button";
+    resetDefaultsBtn.className = "music-share-btn";
+    resetDefaultsBtn.textContent = "Reset defaults";
+    resetDefaultsBtn.title = "Restore this score’s default fingerings";
+    resetDefaultsBtn.hidden = true;
+
     const undoBtn = document.createElement("button");
     undoBtn.type = "button";
     undoBtn.className = "music-share-btn";
@@ -480,7 +531,7 @@
     doneBtn.className = "music-share-btn";
     doneBtn.textContent = "Done";
 
-    ioGroup.append(countEl, exportBtn, importBtn, fileInput, clearAllBtn, undoBtn, doneBtn);
+    ioGroup.append(countEl, exportBtn, importBtn, fileInput, clearAllBtn, resetDefaultsBtn, undoBtn, doneBtn);
 
     const hintEl = document.createElement("p");
     hintEl.className = "sheet-fingering-bar__hint";
@@ -513,6 +564,7 @@
       countEl.textContent = n === 1 ? "1 mark" : `${n} marks`;
       exportBtn.disabled = n === 0;
       clearAllBtn.disabled = n === 0;
+      resetDefaultsBtn.hidden = !hasDefaults || marksEqual(marks, defaultMarks);
       undoBtn.hidden = !undoSnapshot;
 
       const curMark = selectedKey ? parseMark(marks[selectedKey]) : null;
@@ -710,7 +762,7 @@
       undoSnapshot = null;
       marks = { ...marks, [selectedKey]: formatted };
       lastAnnotatedKey = selectedKey;
-      saveMarks(marks);
+      persistMarks(marks);
       if (advance) {
         const nextKey = findAdjacentNote(activeView.noteIndex, selectedKey, "next", (e) => isEntryDimmed(activeView, e));
         if (nextKey) {
@@ -729,7 +781,7 @@
       if (!parsed) return;
       undoSnapshot = null;
       marks = { ...marks, [targetKey]: formatMark({ f: parsed.f, cb: !parsed.cb }) };
-      saveMarks(marks);
+      persistMarks(marks);
       syncToolbarAndBar();
       renderMarks();
     }
@@ -741,7 +793,7 @@
         const next = { ...marks };
         delete next[selectedKey];
         marks = next;
-        saveMarks(marks);
+        persistMarks(marks);
         syncToolbarAndBar();
         renderMarks();
         return true;
@@ -846,7 +898,7 @@
         }
         undoSnapshot = { ...marks };
         marks = { ...marks, ...imported };
-        saveMarks(marks);
+        persistMarks(marks);
         syncToolbarAndBar();
         renderMarks();
         setStatus(`Imported ${count} ${count === 1 ? "fingering" : "fingerings"}.`);
@@ -860,17 +912,27 @@
       if (!count) return;
       undoSnapshot = { ...marks };
       marks = {};
-      saveMarks(marks);
+      persistMarks(marks);
       syncToolbarAndBar();
       renderMarks();
       setStatus(`Cleared ${count} ${count === 1 ? "fingering" : "fingerings"}. Click Undo to restore.`);
+    });
+
+    on(resetDefaultsBtn, "click", () => {
+      if (!hasDefaults || marksEqual(marks, defaultMarks)) return;
+      undoSnapshot = { ...marks };
+      marks = { ...defaultMarks };
+      persistMarks(marks);
+      syncToolbarAndBar();
+      renderMarks();
+      setStatus("Restored default fingerings. Click Undo to revert.");
     });
 
     on(undoBtn, "click", () => {
       if (!undoSnapshot) return;
       marks = { ...undoSnapshot };
       undoSnapshot = null;
-      saveMarks(marks);
+      persistMarks(marks);
       syncToolbarAndBar();
       renderMarks();
       setStatus("Restored fingerings.");

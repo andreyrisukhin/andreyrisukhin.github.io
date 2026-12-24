@@ -178,6 +178,14 @@
     </p>
   </dialog>
 
+  {% unless include.local_file %}
+    {% assign default_fingerings = site.data.music.sheet_fingerings[sheet_slug] %}
+    {% if default_fingerings and default_fingerings.marks %}
+      <script type="application/json" id="sheet-default-fingerings">
+        {{ default_fingerings | jsonify }}
+      </script>
+    {% endif %}
+  {% endunless %}
   <noscript>
     <p>
       {% if include.local_file %}

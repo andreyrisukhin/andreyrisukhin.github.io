@@ -2,9 +2,18 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const { parseMark, formatMark, sanitizeMarks, serializeExport, indexGraphicalNotes, findAdjacentNote, computeMarkPositions } = require(
-  path.join(root, "assets/js/sheet-music/fingerings.js")
-);
+const fs = require("node:fs");
+const {
+  parseMark,
+  formatMark,
+  sanitizeMarks,
+  marksEqual,
+  resolveInitialMarks,
+  serializeExport,
+  indexGraphicalNotes,
+  findAdjacentNote,
+  computeMarkPositions,
+} = require(path.join(root, "assets/js/sheet-music/fingerings.js"));
 
 // 1. Mark parsing and formatting.
 assert.deepEqual(parseMark("4"), { f: "4", cb: false });
@@ -197,5 +206,24 @@ const voiceOnlyIdx = indexGraphicalNotes(
 );
 assert.equal(voiceOnlyIdx.maxStaffId, 2);
 assert.ok(voiceOnlyIdx.byKey.has("m22:s0:n0"));
+
+// 6. Default fingerings resolution, equality, and shipped JSON integrity.
+const sampleDefaults = { "m22:s2:n0": "3", "m34:s2:n3": "2_" };
+assert.equal(marksEqual(sampleDefaults, { "m34:s2:n3": "2_", "m22:s2:n0": "3" }), true);
+assert.equal(marksEqual(sampleDefaults, { "m22:s2:n0": "4", "m34:s2:n3": "2_" }), false);
+assert.deepEqual(resolveInitialMarks(null, sampleDefaults), sampleDefaults, "Absent localStorage uses shipped defaults");
+assert.deepEqual(resolveInitialMarks("{}", sampleDefaults), {}, "Explicit empty localStorage honors Clear all");
+assert.deepEqual(
+  resolveInitialMarks(JSON.stringify({ "m22:s2:n0": "4" }), sampleDefaults),
+  { "m22:s2:n0": "4" },
+  "Saved user marks override defaults"
+);
+assert.deepEqual(resolveInitialMarks("{bad json", sampleDefaults), sampleDefaults, "Corrupt localStorage falls back to defaults");
+
+const shippedBayan = JSON.parse(fs.readFileSync(path.join(root, "_data/music/sheet_fingerings/we-will-all-go-together-bayan.json"), "utf8"));
+const cleanShipped = sanitizeMarks(shippedBayan);
+assert.equal(Object.keys(cleanShipped).length, Object.keys(shippedBayan.marks).length, "All shipped bayan default marks are valid");
+assert.equal(Object.keys(cleanShipped).length, 63);
+assert.equal(cleanShipped["m34:s2:n3"], "2_");
 
 console.log("sheet-fingerings-test: all assertions passed");
