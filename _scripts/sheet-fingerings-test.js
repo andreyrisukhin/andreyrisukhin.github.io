@@ -223,13 +223,13 @@ assert.deepEqual(resolveInitialMarks("{bad json", sampleDefaults), sampleDefault
 const shippedBayan = JSON.parse(fs.readFileSync(path.join(root, "_data/music/sheet_fingerings/we-will-all-go-together-bayan.json"), "utf8"));
 const cleanShipped = sanitizeMarks(shippedBayan);
 assert.equal(Object.keys(cleanShipped).length, Object.keys(shippedBayan.marks).length, "All shipped bayan default marks are valid");
-assert.equal(Object.keys(cleanShipped).length, 61);
+assert.equal(Object.keys(cleanShipped).length, 63);
 assert.equal(cleanShipped["m22:s2:n1"], "4_");
 assert.equal(cleanShipped["m24:s2:n2"], "4_");
+assert.equal(cleanShipped["m24:s2:n3"], "2");
 assert.equal(cleanShipped["m28:s2:n0"], "5_");
 assert.equal(cleanShipped["m32:s2:n2"], "5_");
+assert.equal(cleanShipped["m32:s2:n3"], "2");
 assert.equal(cleanShipped["m34:s2:n3"], "2_");
-assert.equal(cleanShipped["m24:s2:n3"], undefined);
-assert.equal(cleanShipped["m32:s2:n3"], undefined);
 
 console.log("sheet-fingerings-test: all assertions passed");
