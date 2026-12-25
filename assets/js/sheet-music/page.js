@@ -11,6 +11,14 @@
   // staff; keep those visible while keeping lead-sheet <harmony> symbols hidden.
   const keepStaticChordWords = () => localFile || sheetPage.dataset.playbackStradella === "true";
   const scoreHeading = !localFile && sheetPage.dataset.scoreHeading !== "false";
+  const lyricsBtn = document.getElementById("osmd-lyrics-toggle");
+  const LYRICS_STORAGE_KEY = "sheet-lyrics:" + location.pathname;
+  let lyricsHidden = false;
+  if (!localFile) {
+    try {
+      lyricsHidden = localStorage.getItem(LYRICS_STORAGE_KEY) === "0";
+    } catch (_) {}
+  }
 
   if (!window.opensheetmusicdisplay) {
     status.textContent = "The notation renderer failed to load. Reload this page to try again.";
@@ -31,14 +39,18 @@
       drawPartNames: scoreHeading,
       drawPartAbbreviations: scoreHeading,
       drawChordSymbols: localFile,
+      drawLyrics: !lyricsHidden,
       defaultFontFamily: "Nunito Sans",
       autoResize: false,
       // The site's light-theme accent: the score paper stays light in both themes.
       // Callers scroll the cursor themselves.
       cursorsOptions: [{ type: 0, color: "#80533F", alpha: 0.35, follow: false }],
     });
-    // OSMD reads RenderChordSymbols while building the graphic sheet during load().
-    if (instance.EngravingRules) instance.EngravingRules.RenderChordSymbols = localFile;
+    // OSMD reads RenderChordSymbols and RenderLyrics while building the graphic sheet during load().
+    if (instance.EngravingRules) {
+      instance.EngravingRules.RenderChordSymbols = localFile;
+      instance.EngravingRules.RenderLyrics = !lyricsHidden;
+    }
     return instance;
   };
 
@@ -140,8 +152,22 @@
     chordHideObs.observe(container, { childList: true, subtree: true });
   };
 
+  const syncLyricsButton = (doc) => {
+    if (!lyricsBtn) return;
+    const hasLyrics = Boolean(doc && doc.querySelector("lyric"));
+    lyricsBtn.hidden = !hasLyrics;
+    lyricsBtn.setAttribute("data-pressed", lyricsHidden ? "true" : "false");
+    lyricsBtn.setAttribute("aria-pressed", String(lyricsHidden));
+    lyricsBtn.classList.toggle("is-pressed", lyricsHidden);
+    lyricsBtn.title = lyricsHidden ? "Show lyrics" : "Hide lyrics";
+  };
+
   function showScore() {
-    if (osmd.EngravingRules) osmd.EngravingRules.RenderChordSymbols = localFile;
+    if (osmd.EngravingRules) {
+      osmd.EngravingRules.RenderChordSymbols = localFile;
+      osmd.EngravingRules.RenderLyrics = !lyricsHidden;
+    }
+    syncLyricsButton(window.__sheetMusic?.xml);
     osmd.Zoom = zoom;
     renderPreservingScroll();
     lastWidth = container.clientWidth;
@@ -189,6 +215,8 @@
       replaceButton.hidden = true;
       if (heading) heading.textContent = originalHeading;
       close.hidden = true;
+      lyricsHidden = false;
+      syncLyricsButton(null);
       setControls(false);
       status.textContent = "Choose a MusicXML file to begin.";
     }
@@ -363,6 +391,25 @@
     zoom = fitZoom();
     applyZoom();
   });
+
+  if (lyricsBtn) {
+    lyricsBtn.addEventListener("click", () => {
+      if (!osmd?.Sheet) return;
+      lyricsHidden = !lyricsHidden;
+      if (!localFile) {
+        try {
+          if (lyricsHidden) localStorage.setItem(LYRICS_STORAGE_KEY, "0");
+          else localStorage.removeItem(LYRICS_STORAGE_KEY);
+        } catch (_) {}
+      }
+      if (typeof osmd.setOptions === "function") osmd.setOptions({ drawLyrics: !lyricsHidden });
+      if (osmd.EngravingRules) osmd.EngravingRules.RenderLyrics = !lyricsHidden;
+      window.SheetScore?.restoreWrittenKeys?.(osmd.Sheet);
+      osmd.updateGraphic();
+      syncLyricsButton(window.__sheetMusic?.xml);
+      renderPreservingScroll();
+    });
+  }
 
   const focusBtn = document.getElementById("osmd-focus-toggle");
   if (focusBtn) {
