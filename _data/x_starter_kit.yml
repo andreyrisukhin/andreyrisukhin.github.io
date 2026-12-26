@@ -1,0 +1,121 @@
+# Curated X starter kit for friends onboarding to a high-signal feed.
+# Every account below is drawn from @AndreyRisuka's follows.
+# Edit this file to add, remove, or recategorize accounts.
+
+tips:
+  - Follow 15 to 20 accounts from one or two lenses before scrolling For You.
+  - Like or bookmark posts you want more of. The recommender weights bookmarks and replies heavily.
+  - Tap “Not interested in this post” and mute noisy keywords aggressively during the first week.
+  - Switch between Following (chronological) and For You once the feed settles.
+
+categories:
+  - id: builders
+    title: AI adoption & builders
+    summary: Engineers and founders sharing concrete workflows, evals, and lessons from shipping with AI.
+    accounts:
+      - name: Mitchell Hashimoto
+        handle: mitchellh
+        role: Ghostty
+        why: Concrete engineering notes on using coding agents on real systems code, without hype.
+      - name: Boris Cherny
+        handle: bcherny
+        role: Claude Code
+        why: Practical coding-agent workflows and product lessons from building agentic dev tools.
+      - name: Andrej Karpathy
+        handle: karpathy
+        role: Eureka Labs
+        why: Clear explanations connecting frontier model capabilities to how people actually work with them.
+      - name: Nathan Lambert
+        handle: natolambert
+        role: Interconnects, Ai2
+        why: Grounded reporting on open models, post-training, and where capability actually stands.
+      - name: Dex Horthy
+        handle: dexhorthy
+        role: HumanLayer
+        why: Hands-on notes on context engineering and what breaks when teams ship with agents.
+      - name: Gergely Orosz
+        handle: GergelyOrosz
+        role: Pragmatic Engineer
+        why: Evidence-backed looks at how real engineering orgs adopt AI tools.
+      - name: Charlie Marsh
+        handle: charliermarsh
+        role: Astral
+        why: Fast Python developer tooling (ruff, uv) and pragmatic open-source engineering.
+      - name: Eno Reyes
+        handle: EnoReyes
+        role: Factory
+        why: Field notes on agent-native software development and engineering teams adopting AI.
+
+  - id: scientists
+    title: AI & ML scientists
+    summary: Researchers sharing frontier papers, mechanisms, and clear scientific intuition.
+    accounts:
+      - name: Chris Olah
+        handle: ch402
+        role: Anthropic
+        why: Mechanistic interpretability and careful essays on what neural networks learn inside.
+      - name: Natasha Jaques
+        handle: natashajaques
+        role: UW, DeepMind
+        why: Multi-agent reinforcement learning, social intelligence, and open-ended learning research.
+      - name: Noam Brown
+        handle: polynoamial
+        role: OpenAI
+        why: Reasoning models, search, and test-time compute from a researcher who builds them.
+      - name: Demis Hassabis
+        handle: demishassabis
+        role: Google DeepMind
+        why: AI for scientific discovery, AlphaFold, and long-horizon research bets.
+      - name: Percy Liang
+        handle: percyliang
+        role: Stanford CRFM
+        why: Rigorous benchmarks, evaluations, and empirical framing of foundation models.
+      - name: Tim Dettmers
+        handle: Tim_Dettmers
+        role: CMU, Ai2
+        why: Hardware realities, quantization, and candid views on ML systems.
+      - name: Luca Soldaini
+        handle: soldni
+        role: Ai2
+        why: Open pretraining datasets and the unglamorous data work behind capable models.
+      - name: Grant Sanderson
+        handle: 3blue1brown
+        role: 3Blue1Brown
+        why: Visual mathematics and sharp intuition for linear algebra, calculus, and neural nets.
+
+  - id: craft
+    title: Craft, design & essays
+    summary: Sharp thinkers on durable software, interface craft, science, and clear writing.
+    accounts:
+      - name: Steph Ango
+        handle: kepano
+        role: Obsidian
+        why: Short essays on file-over-app tools, software durability, and clear thinking.
+      - name: Karri Saarinen
+        handle: karrisaarinen
+        role: Linear
+        why: Opinionated product craft, interface polish, and calm engineering culture.
+      - name: Josh Puckett
+        handle: joshpuckett
+        role: Interface design
+        why: Explorations of AI-native UI patterns and crisp visual clarity.
+      - name: George Mack
+        handle: george__mack
+        role: Essays
+        why: High-agency mental models and concise, memorable writing.
+      - name: Oskar Wickström
+        handle: owickstrom
+        role: Software craft
+        why: Thoughtful writing on formal methods, developer tools, and clear technical prose.
+      - name: Jack Clark
+        handle: jackclarkSF
+        role: Import AI
+        why: Weekly tracking of AI progress paired with short speculative fiction.
+      - name: Nat Friedman
+        handle: natfriedman
+        role: Science & craft
+        why: Backing curious projects like the Vesuvius Challenge and fast science grants.
+      - name: Neal Stephenson
+        handle: nealstephenson
+        role: Author
+        why: Speculative fiction, technology history, and long-horizon world-building.

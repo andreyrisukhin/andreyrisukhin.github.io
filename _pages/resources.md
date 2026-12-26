@@ -27,4 +27,7 @@ children:
   - title: street cleaning
     permalink: /street-cleaning/
     thumbnail: /assets/img/navigation/street-cleaning.svg
+  - title: x starter kit
+    permalink: /x/
+    thumbnail: /assets/img/navigation/x-starter-kit.svg
 ---
