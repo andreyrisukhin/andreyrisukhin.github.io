@@ -3,11 +3,15 @@ layout: page
 title: Ranking Arena
 permalink: /ranking-arena/
 description: >-
-  SpringRank vs. PageRank, HodgeRank, Bradley-Terry, and Elo on live directed graphs, built for The 10-Year Remake.
+  Compare directed-graph ranking algorithms on live networks, built for The 10-Year Remake.
 nav: false
 ---
 
 <div class="ra" data-ranking-arena>
+  <p class="ra-intro">
+    Directed wins, citations, and hiring links rarely agree on a clean ladder. Pick an algorithm and a preset below (or click two nodes to add an edge) to see how <strong>SpringRank</strong>, <strong>PageRank</strong>, <strong>HodgeRank</strong>, <strong>Bradley-Terry</strong>, and <strong>Elo</strong> react to citation cartels, cyclic loops, and sparse chains. Jump to <a href="#scaling">200k-node benchmarks</a> or my <a href="#origin-talk">June 2021 UW presentation</a>.
+  </p>
+
   <div class="ra-toolbar" role="region" aria-label="Algorithm and graph preset controls">
     <div class="ra-algos" role="group" aria-label="Ranking algorithm">
       <button type="button" class="ra-btn is-active" data-ra-algo="springrank" aria-pressed="true">SpringRank</button>
@@ -121,7 +125,7 @@ nav: false
 
   <hr class="ra-divider">
 
-  <section class="ra-section">
+  <section class="ra-section" id="scaling">
     <div class="ra-section-head">
       <h2>Scaling to 200k nodes (2M edges)</h2>
     </div>
@@ -211,6 +215,37 @@ nav: false
       </div>
     </details>
 
+  </section>
+
+  <hr class="ra-divider">
+
+  <section class="ra-section" id="origin-talk">
+    <div class="ra-section-head">
+      <h2>Original presentation (June 2021)</h2>
+    </div>
+    <p>
+      This tool revisits my Spring 2021 <a href="https://spa-drp.github.io/past-projects/2021-spring/">UW Statistics &amp; Probability Association Directed Reading Program</a> project with PhD mentor <a href="https://www.aparavenkat.com/">Apara Venkat</a>, where I compared Discrete Logit, PageRank, and SpringRank on inter-university faculty hiring networks.
+    </p>
+    <figure class="ra-video-figure">
+      <video
+        class="ra-video"
+        controls
+        playsinline
+        preload="none"
+        poster="{{ '/assets/img/ranking-arena-2021-talk-poster.jpg' | relative_url }}"
+        width="1920"
+        height="1200"
+      >
+        <source src="{{ '/assets/video/springrank-2021-presentation.mp4' | relative_url }}" type="video/mp4">
+        Your browser does not support embedded MP4 video. <a href="{{ '/assets/video/springrank-2021-presentation.mp4' | relative_url }}">Download the June 2021 presentation (MP4)</a>.
+      </video>
+      <figcaption class="ra-video-caption">
+        Networks &amp; Choice Modeling, recorded June 8, 2021 (12:52). Archive:
+        <a href="https://spa-drp.github.io/writeups/spring2021/andrey_slides.pdf">slides (PDF)</a>,
+        <a href="https://spa-drp.github.io/writeups/spring2021/andrey_writeup.pdf">writeup (PDF)</a>, and
+        <a href="https://github.com/andreyrisukhin/networks-choice-modeling">2021 code on GitHub</a>.
+      </figcaption>
+    </figure>
   </section>
 
   <div class="ra-remake-banner">

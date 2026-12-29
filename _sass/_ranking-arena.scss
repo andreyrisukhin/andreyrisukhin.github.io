@@ -13,6 +13,13 @@
   width: 100%;
 }
 
+.ra-intro {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ra-ink);
+}
+
 .ra-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -322,6 +329,26 @@
   }
 }
 
+.ra-video-figure {
+  margin: 1rem 0 0;
+}
+
+.ra-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--ra-rule);
+  background: #000;
+}
+
+.ra-video-caption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ra-muted);
+}
+
 .ra-remake-banner {
   margin-top: 2rem;
   padding: 1rem 1.15rem;
@@ -335,7 +362,7 @@
 
   p {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     line-height: 1.5;
   }
 }
