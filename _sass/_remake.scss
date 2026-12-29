@@ -1,0 +1,274 @@
+// The 10-Year Remake (/remake/)
+// Flat, square, paper-and-ink curated showcase matching DESIGN.md.
+
+.remake {
+  --rm-rule: var(--global-divider-color);
+  --rm-bg: var(--global-bg-color);
+  --rm-surface: var(--global-card-bg-color);
+  --rm-ink: var(--global-text-color);
+  --rm-muted: var(--global-text-color-light);
+  --rm-accent: var(--global-theme-color);
+  --rm-on-accent: var(--color-on-accent, var(--global-hover-text-color));
+
+  width: 100%;
+}
+
+.remake-hero {
+  border: 1px solid var(--rm-rule);
+  background: var(--rm-surface);
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1.5rem;
+
+  p {
+    margin: 0 0 0.9rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--rm-ink);
+  }
+}
+
+.remake-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.remake-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  @include button-secondary;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rm-accent);
+    outline-offset: 2px;
+  }
+}
+
+.remake-btn--primary {
+  font-weight: 700;
+  @include button-primary;
+}
+
+.remake-btn--disabled {
+  @include button-disabled;
+  pointer-events: none;
+}
+
+.remake-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--rm-rule);
+  background: var(--rm-bg);
+  margin-bottom: 2rem;
+}
+
+.remake-step {
+  padding: 0.9rem 1rem;
+  border-right: 1px solid var(--rm-rule);
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  h2 {
+    margin: 0 0 0.3rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--rm-ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--rm-muted);
+  }
+}
+
+.remake code {
+  font-size: inherit;
+}
+
+.remake-step__num {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rm-accent);
+}
+
+.remake-divider {
+  @include dot-rule;
+  margin: 2rem 0;
+}
+
+.remake-section-head {
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--rm-muted);
+  }
+}
+
+.remake-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.remake-card {
+  border: 1px solid var(--rm-rule);
+  background: var(--rm-surface);
+  padding: 1.1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.remake-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+}
+
+.remake-card__meta {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  color: var(--rm-muted);
+}
+
+.remake-tag {
+  flex-shrink: 0;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--rm-rule);
+  background: var(--rm-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rm-muted);
+}
+
+.remake-contrast {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rm-muted);
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    color: var(--rm-ink);
+  }
+}
+
+.remake-note {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rm-rule);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--rm-muted);
+}
+
+.remake-card__foot {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.remake-empty {
+  border: 1px solid var(--rm-rule);
+  background: var(--rm-surface);
+  padding: 1.15rem 1.25rem;
+
+  p {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--rm-ink);
+  }
+
+  p:last-of-type {
+    margin-bottom: 0.9rem;
+    color: var(--rm-muted);
+    font-size: 0.875rem;
+  }
+}
+
+.remake-rules {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--rm-ink);
+
+  li + li {
+    margin-top: 0.45rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .remake-steps,
+  .remake-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .remake-step {
+    border-right: 0;
+    border-bottom: 1px solid var(--rm-rule);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}

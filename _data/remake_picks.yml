@@ -1,0 +1,41 @@
+# Curated picks for The 10-Year Remake (/remake/).
+# Public submissions live on the Open Wall repo so anyone can submit without manual ops.
+# Promote a standout submission here with: node bin/promote-remake.mjs <issue-number> --note "Why it stands out"
+
+open_wall_url: https://andreyrisukhin.github.io/10-year-remake/
+open_wall_repo: https://github.com/andreyrisukhin/10-year-remake
+submit_url: https://github.com/andreyrisukhin/10-year-remake/issues/new?template=submit-remake.yml
+hashtag: "#10YearRemake"
+
+founding:
+  - title: Ranking Arena (SpringRank vs. PageRank vs. HodgeRank)
+    author: Andrey Risukhin
+    handle: AndreyRisuka
+    author_url: https://x.com/AndreyRisuka
+    original_year: "2018"
+    category: algorithms
+    then: >-
+      A favorite graph-ranking paper (De Bacco et al., 2018) with a slow reference BiCGSTAB script that stalled on heavy-tailed graphs.
+    now: >-
+      An interactive 5-algorithm browser physics lab with live Hodge curl detection, shareable counterexample graphs, and a 45x faster Jacobi-CG solver benchmarked to 200k nodes and 2M edges.
+    demo_url: /ranking-arena/
+    demo_label: Open Ranking Arena
+    status: live
+
+  - title: Turing Instabilities
+    author: Holiday-party co-creator
+    handle: ""
+    author_url: ""
+    original_year: "2016"
+    category: simulation
+    then: >-
+      Classic Alan Turing reaction-diffusion morphogenesis equations sketched in a notebook and tiny offline scripts.
+    now: >-
+      Interactive agent-built morphogenesis lab exploring parameter bifurcations and real-time pattern formation. Co-founded on a couch in SF on Dec 15.
+    demo_url: ""
+    demo_label: Link coming soon
+    status: cooking
+
+# Hand-picked favorites promoted from the public Open Wall.
+# Run `node bin/promote-remake.mjs <issue-number> --note "..."` to append an entry.
+picks: []
