@@ -1367,17 +1367,72 @@
           toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
         }
 
-        // Audio elements for rendered MP3 playback sources
+        // Native <audio> elements for rendered MP3 playback (kept outside createMediaElementSource so iOS Safari plays reliably)
         const wavElements = {
           synth: new Audio(`chaoz-airflow-synth.mp3?${ASSET_VER}`),
           "8bit": new Audio(`chaoz-airflow-8bit.mp3?${ASSET_VER}`),
         };
         Object.values(wavElements).forEach((a) => {
           a.preload = "metadata";
-          a.crossOrigin = "anonymous";
+          a.playsInline = true;
+          a.setAttribute("playsinline", "");
+          a.setAttribute("webkit-playsinline", "");
         });
 
-        // Web Audio Live Multi-Instrument Synthesizer + Shared WAV Overlay Buses
+        // 1-sample silent PCM WAV for iOS 16 and earlier to switch hardware audio session from "ambient" to "playback"
+        const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        let htmlAudioUnlocked = false;
+        let silentAudioEl = null;
+
+        function setPlaybackAudioSession() {
+          // Set navigator.audioSession="playback" (iOS 17+ Safari) AND play a one-time 1-sample silent <audio playsinline>
+          // WAV so Web Audio plays through the hardware mute switch across iOS Safari, Chrome on iOS, and in-app WebViews.
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+              navigator.audioSession.type = "playback";
+            }
+          } catch (_) {}
+          if (htmlAudioUnlocked) return;
+          try {
+            if (!silentAudioEl) {
+              silentAudioEl = document.createElement("audio");
+              silentAudioEl.setAttribute("playsinline", "");
+              silentAudioEl.setAttribute("webkit-playsinline", "");
+              silentAudioEl.preload = "auto";
+              silentAudioEl.src = SILENT_WAV_URI;
+            }
+            const p = silentAudioEl.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                htmlAudioUnlocked = true;
+              }).catch(() => {});
+            } else {
+              htmlAudioUnlocked = true;
+            }
+          } catch (_) {}
+        }
+
+        function primeWebKitBuffer(context) {
+          if (!context || context.state === "running" || context.state === "closed") return;
+          try {
+            const buf = context.createBuffer(1, 1, 22050);
+            const src = context.createBufferSource();
+            src.buffer = buf;
+            src.connect(context.destination);
+            src.start(0);
+          } catch (_) {}
+        }
+
+        function makePannerOrGain(context, panVal) {
+          if (typeof context.createStereoPanner === "function") {
+            const p = context.createStereoPanner();
+            p.pan.value = panVal;
+            return p;
+          }
+          return context.createGain();
+        }
+
+        // Web Audio Live Multi-Instrument Synthesizer
         let ctx = null,
           masterGain = null,
           synthPanner = null,
@@ -1387,13 +1442,12 @@
           delayR = null,
           noiseBuf = null;
         let partGains = {};
-        let wavBuses = {};
 
         function isDualMode() {
-          return audioSource.startsWith("both-");
+          return false;
         }
         function dualReconKind() {
-          return isDualMode() ? audioSource.slice(5) : audioSource;
+          return audioSource;
         }
         function effectiveRate() {
           return speed * (transpose === 1 ? SEMI_RATIO : 1.0);
@@ -1413,111 +1467,86 @@
         }
 
         function applyDualRouting() {
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const dual = isDualMode();
-          const t = dualMix / 100;
-          // Headroom-preserving DJ crossfader: at 50% both are 0.88; dragging toward either fades the other out
-          const origVol = dual ? Math.min(1.0, (1 - t) * 2) * 0.88 : 1.0;
-          const reconVol = dual ? Math.min(1.0, t * 2) * 0.88 : 1.0;
-          const origPan = dual && stereoSplit ? -0.85 : 0.0;
-          const reconPan = dual && stereoSplit ? 0.85 : 0.0;
-
-          if (masterGain && synthPanner) {
-            masterGain.gain.setTargetAtTime(0.72 * reconVol, now, 0.015);
-            synthPanner.pan.setTargetAtTime(reconPan, now, 0.015);
-          }
-          if (wavBuses.orig) {
-            wavBuses.orig.gain.gain.setTargetAtTime(origVol, now, 0.015);
-            wavBuses.orig.panner.pan.setTargetAtTime(origPan, now, 0.015);
-          }
-          ["synth", "8bit"].forEach((k) => {
-            if (wavBuses[k]) {
-              wavBuses[k].gain.gain.setTargetAtTime(reconVol, now, 0.015);
-              wavBuses[k].panner.pan.setTargetAtTime(reconPan, now, 0.015);
-            }
-          });
+          if (!ctx || !masterGain) return;
+          masterGain.gain.setTargetAtTime(0.76, ctx.currentTime, 0.015);
         }
 
         function ensureAudio() {
-          if (ctx) {
-            if (ctx.state === "suspended") ctx.resume();
-            applyDualRouting();
-            return;
+          setPlaybackAudioSession();
+          if (!ctx || ctx.state === "closed") {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            ctx = new AudioCtx();
+            masterComp = ctx.createDynamicsCompressor();
+            masterComp.threshold.value = -10;
+            masterComp.ratio.value = 4;
+            masterComp.connect(ctx.destination);
+
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 0.76;
+            synthPanner = makePannerOrGain(ctx, 0.0);
+            masterGain.connect(synthPanner);
+            synthPanner.connect(masterComp);
+
+            arpFilter = ctx.createBiquadFilter();
+            arpFilter.type = "lowpass";
+            arpFilter.frequency.value = 4000;
+            arpFilter.Q.value = filterQ;
+
+            delayL = ctx.createDelay(1.0);
+            delayR = ctx.createDelay(1.0);
+            delayL.delayTime.value = STEP_SEC * 3;
+            delayR.delayTime.value = STEP_SEC * 4.5;
+            const fbL = ctx.createGain(),
+              fbR = ctx.createGain();
+            fbL.gain.value = 0.24;
+            fbR.gain.value = 0.24;
+            const panL = makePannerOrGain(ctx, -0.65),
+              panR = makePannerOrGain(ctx, 0.65);
+            const dMix = ctx.createGain();
+            dMix.gain.value = 0.2;
+            delayL.connect(fbL);
+            fbL.connect(delayR);
+            delayR.connect(fbR);
+            fbR.connect(delayL);
+            delayL.connect(panL);
+            panL.connect(dMix);
+            delayR.connect(panR);
+            panR.connect(dMix);
+            dMix.connect(masterGain);
+
+            partGains = {};
+            PARTS.filter((p) => p.key !== "full").forEach((p) => {
+              const g = ctx.createGain();
+              g.gain.value = p.vol;
+              if (p.key === "arp") {
+                g.connect(arpFilter);
+                arpFilter.connect(masterGain);
+                arpFilter.connect(delayL);
+              } else if (p.key === "lead") {
+                g.connect(masterGain);
+                g.connect(delayL);
+              } else {
+                g.connect(masterGain);
+              }
+              partGains[p.key] = g;
+            });
+
+            noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.2), ctx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            applyMixerGains();
           }
-          ctx = new (window.AudioContext || window.webkitAudioContext)();
-          masterComp = ctx.createDynamicsCompressor();
-          masterComp.threshold.value = -10;
-          masterComp.ratio.value = 4;
-          masterComp.connect(ctx.destination);
 
-          masterGain = ctx.createGain();
-          masterGain.gain.value = 0.72;
-          synthPanner = ctx.createStereoPanner();
-          synthPanner.pan.value = 0.0;
-          masterGain.connect(synthPanner);
-          synthPanner.connect(masterComp);
-
-          // Wire all WAV elements into shared Web Audio buses for click-free Balance & L/R Stereo Split
-          for (const [key, el] of Object.entries(wavElements)) {
-            const src = ctx.createMediaElementSource(el);
-            const gain = ctx.createGain();
-            const panner = ctx.createStereoPanner();
-            src.connect(gain);
-            gain.connect(panner);
-            panner.connect(masterComp);
-            wavBuses[key] = { src, gain, panner };
+          primeWebKitBuffer(ctx);
+          let resumePromise = null;
+          if (ctx.state !== "running" && ctx.state !== "closed") {
+            try {
+              resumePromise = ctx.resume();
+              if (resumePromise && typeof resumePromise.catch === "function") resumePromise.catch(() => {});
+            } catch (_) {}
           }
-
-          arpFilter = ctx.createBiquadFilter();
-          arpFilter.type = "lowpass";
-          arpFilter.frequency.value = 4000;
-          arpFilter.Q.value = filterQ;
-
-          delayL = ctx.createDelay(1.0);
-          delayR = ctx.createDelay(1.0);
-          delayL.delayTime.value = STEP_SEC * 3;
-          delayR.delayTime.value = STEP_SEC * 4.5;
-          const fbL = ctx.createGain(),
-            fbR = ctx.createGain();
-          fbL.gain.value = 0.24;
-          fbR.gain.value = 0.24;
-          const panL = ctx.createStereoPanner(),
-            panR = ctx.createStereoPanner();
-          panL.pan.value = -0.65;
-          panR.pan.value = 0.65;
-          const dMix = ctx.createGain();
-          dMix.gain.value = 0.2;
-          delayL.connect(fbL);
-          fbL.connect(delayR);
-          delayR.connect(fbR);
-          fbR.connect(delayL);
-          delayL.connect(panL);
-          panL.connect(dMix);
-          delayR.connect(panR);
-          panR.connect(dMix);
-          dMix.connect(masterGain);
-
-          PARTS.filter((p) => p.key !== "full").forEach((p) => {
-            const g = ctx.createGain();
-            g.gain.value = p.vol;
-            if (p.key === "arp") {
-              g.connect(arpFilter);
-              arpFilter.connect(masterGain);
-              arpFilter.connect(delayL);
-            } else if (p.key === "lead") {
-              g.connect(masterGain);
-              g.connect(delayL);
-            } else {
-              g.connect(masterGain);
-            }
-            partGains[p.key] = g;
-          });
-
-          noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate);
-          const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-          applyMixerGains();
+          applyDualRouting();
+          return resumePromise;
         }
 
         function applyMixerGains() {
@@ -1542,7 +1571,8 @@
         }
 
         function triggerLiveEvent(partKey, ev, when) {
-          const [, durSteps, midi, vel, voice] = ev;
+          const [, durSteps, midi, rawVel, voice] = ev;
+          const vel = Math.max(0.02, rawVel || 0.7);
           const durSec = (durSteps * STEP_SEC) / effectiveRate();
           const dest = partGains[partKey] || masterGain;
 
@@ -1714,13 +1744,23 @@
         function auditionNote(partKey, midi, dur16 = 2, bar = 10) {
           if (midi == null) return;
           try {
-            ensureAudio();
-            if (partKey === "arp" && arpFilter) {
-              arpFilter.frequency.setValueAtTime(Math.max(1800, calcAutoLpf(bar)), ctx.currentTime);
-            }
+            const resumeP = ensureAudio();
             const pk = partKey === "full" ? "arp" : partKey;
             const voice = pk === "chords" && bar >= 81 && bar <= 116 ? "piano" : "main";
-            triggerLiveEvent(pk, [0, Math.min(8, Math.max(2, dur16 || 2)), midi, 0.85, voice], ctx.currentTime + 0.01);
+            const fire = () => {
+              if (!ctx || ctx.state === "closed") return;
+              if (pk === "arp" && arpFilter) {
+                arpFilter.frequency.setValueAtTime(Math.max(1800, calcAutoLpf(bar)), ctx.currentTime);
+              }
+              triggerLiveEvent(pk, [0, Math.min(8, Math.max(2, dur16 || 2)), midi, 0.85, voice], ctx.currentTime + 0.01);
+            };
+            if (ctx.state === "running") {
+              fire();
+            } else if (resumeP && typeof resumeP.then === "function") {
+              resumeP.then(fire).catch(() => {});
+            } else {
+              fire();
+            }
           } catch (_) {}
         }
 
@@ -1879,9 +1919,12 @@
           updatePlayheadVisuals(step);
         }
 
+        let playbackSessionId = 0;
+
         function startPlayback() {
           stopPlayback(false);
           isPlaying = true;
+          const mySession = ++playbackSessionId;
           document.getElementById("btn-play").textContent = "Pause";
 
           const lb = getLoopBounds();
@@ -1889,16 +1932,19 @@
             currentStep = lb.start;
           }
 
-          ensureAudio();
           applyWavRates();
-          applyDualRouting();
 
           if (audioSource === "live") {
+            const resumeP = ensureAudio();
             nextStepToSchedule = Math.floor(currentStep);
             nextStepTime = ctx.currentTime + 0.04;
 
-            schedTimer = setInterval(() => {
-              if (!isPlaying) return;
+            const scheduleAhead = () => {
+              if (!isPlaying || mySession !== playbackSessionId) return;
+              if (!ctx || ctx.state !== "running") return;
+              if (nextStepTime < ctx.currentTime - 0.25) {
+                nextStepTime = ctx.currentTime + 0.03;
+              }
               const curStepDur = STEP_SEC / effectiveRate();
               const curLb = getLoopBounds();
               while (nextStepTime < ctx.currentTime + 0.18) {
@@ -1919,127 +1965,84 @@
                 nextStepTime += curStepDur;
                 nextStepToSchedule++;
               }
-            }, 30);
-
-            const tick = () => {
-              if (!isPlaying) return;
-              const aheadSteps = Math.max(0, (nextStepTime - ctx.currentTime) / (STEP_SEC / effectiveRate()));
-              currentStep = Math.max(0, nextStepToSchedule - aheadSteps);
-              updateReadout(currentStep);
-              rafId = requestAnimationFrame(tick);
             };
-            rafId = requestAnimationFrame(tick);
-          } else if (audioSource === "both-live") {
-            // Simultaneous: Original YouTube audio (master clock) + Live Web Audio Synth locked to it!
-            const origEl = wavElements.orig;
-            origEl.currentTime = stepToWavSec(currentStep, "orig");
-            let synthSynced = false;
-            origEl
-              .play()
-              .then(() => {
-                if (!isPlaying) return;
-                const s0 = wavSecToStep(origEl.currentTime, "orig");
-                nextStepToSchedule = Math.floor(s0);
-                nextStepTime = ctx.currentTime + 0.01;
-                synthSynced = true;
-              })
-              .catch(() => {});
 
-            schedTimer = setInterval(() => {
-              if (!isPlaying || !synthSynced || origEl.paused || origEl.readyState < 2) return;
-              const rate = effectiveRate();
-              const curStepDur = STEP_SEC / rate;
-              const curLb = getLoopBounds();
-              const origStep = wavSecToStep(origEl.currentTime, "orig");
+            if (ctx.state === "running") {
+              scheduleAhead();
+            } else if (resumeP && typeof resumeP.then === "function") {
+              resumeP.then(() => {
+                if (!isPlaying || mySession !== playbackSessionId) return;
+                nextStepTime = ctx.currentTime + 0.03;
+                scheduleAhead();
+              });
+            }
 
-              // Loop both clocks together cleanly
-              if (curLb.enabled && origStep >= curLb.end) {
-                origEl.currentTime = stepToWavSec(curLb.start, "orig");
-                nextStepToSchedule = curLb.start;
-                nextStepTime = ctx.currentTime + 0.015;
-              } else {
-                // Soft drift lock: keep synth scheduler within ~25ms of original.wav clock
-                const predictedStep = nextStepToSchedule - (nextStepTime - ctx.currentTime) / curStepDur;
-                if (!origEl.paused && Math.abs(predictedStep - origStep) > 0.35) {
-                  nextStepToSchedule = Math.ceil(origStep);
-                  nextStepTime = ctx.currentTime + Math.max(0.005, (nextStepToSchedule - origStep) * curStepDur);
-                }
-              }
-
-              while (nextStepTime < ctx.currentTime + 0.16) {
-                if (curLb.enabled && nextStepToSchedule >= curLb.end) break;
-                if (nextStepToSchedule >= arr.total_bars * 16) {
-                  stopPlayback(true);
-                  return;
-                }
-                const barFloat = nextStepToSchedule / 16 + 1;
-                arpFilter.frequency.setTargetAtTime(calcAutoLpf(barFloat), nextStepTime, 0.03);
-                arpFilter.Q.setTargetAtTime(filterQ, nextStepTime, 0.03);
-                const list = eventsByStep.get(nextStepToSchedule);
-                if (list) {
-                  for (const [pk, ev] of list) triggerLiveEvent(pk, ev, nextStepTime);
-                }
-                nextStepTime += curStepDur;
-                nextStepToSchedule++;
-              }
-            }, 25);
+            schedTimer = setInterval(scheduleAhead, 30);
 
             const tick = () => {
-              if (!isPlaying) return;
-              currentStep = wavSecToStep(origEl.currentTime, "orig");
-              updateReadout(currentStep);
-              if (origEl.ended) {
-                stopPlayback(true);
-                return;
-              }
-              rafId = requestAnimationFrame(tick);
-            };
-            rafId = requestAnimationFrame(tick);
-          } else if (audioSource === "both-synth" || audioSource === "both-8bit") {
-            // Simultaneous: Original YouTube audio + Rendered Synth WAV or 8-Bit WAV in lockstep!
-            const reconKey = dualReconKind();
-            const origEl = wavElements.orig;
-            const reconEl = wavElements[reconKey];
-            origEl.currentTime = stepToWavSec(currentStep, "orig");
-            reconEl.currentTime = stepToWavSec(currentStep, reconKey);
-            origEl.play().catch(() => {});
-            reconEl.play().catch(() => {});
-
-            const tick = () => {
-              if (!isPlaying) return;
-              currentStep = wavSecToStep(origEl.currentTime, "orig");
-              const curLb = getLoopBounds();
-              if (curLb.enabled && currentStep >= curLb.end) {
-                currentStep = curLb.start;
-                origEl.currentTime = stepToWavSec(currentStep, "orig");
-                reconEl.currentTime = stepToWavSec(currentStep, reconKey);
-              } else if (!origEl.paused && !reconEl.paused) {
-                const reconStep = wavSecToStep(reconEl.currentTime, reconKey);
-                if (Math.abs(reconStep - currentStep) > 0.4) {
-                  reconEl.currentTime = stepToWavSec(currentStep, reconKey);
-                }
-              }
-              updateReadout(currentStep);
-              if (origEl.ended) {
-                stopPlayback(true);
-                return;
+              if (!isPlaying || mySession !== playbackSessionId) return;
+              if (ctx && ctx.state === "running") {
+                const aheadSteps = Math.max(0, (nextStepTime - ctx.currentTime) / (STEP_SEC / effectiveRate()));
+                currentStep = Math.max(0, nextStepToSchedule - aheadSteps);
+                updateReadout(currentStep);
               }
               rafId = requestAnimationFrame(tick);
             };
             rafId = requestAnimationFrame(tick);
           } else {
+            setPlaybackAudioSession();
             const a = wavElements[audioSource];
-            a.currentTime = stepToWavSec(currentStep, audioSource);
-            a.play().catch(() => {});
-            const tick = () => {
-              if (!isPlaying) return;
-              currentStep = wavSecToStep(a.currentTime, audioSource);
-              const curLb = getLoopBounds();
-              if (curLb.enabled && currentStep >= curLb.end) {
-                currentStep = curLb.start;
-                a.currentTime = stepToWavSec(currentStep, audioSource);
+            if (!a) {
+              stopPlayback(false);
+              return;
+            }
+            const targetSec = stepToWavSec(currentStep, audioSource);
+            let pendingSeek = false;
+
+            // On mobile Safari, preload="metadata" is deferred until play(); seeking before readyState >= 1 can throw InvalidStateError.
+            if (a.readyState >= 1) {
+              try {
+                a.currentTime = targetSec;
+              } catch (_) {
+                pendingSeek = targetSec > 0.05;
               }
-              updateReadout(currentStep);
+            } else if (targetSec > 0.05) {
+              pendingSeek = true;
+              const applyDeferredSeek = () => {
+                if (!pendingSeek || !isPlaying || mySession !== playbackSessionId) return;
+                pendingSeek = false;
+                try {
+                  a.currentTime = targetSec;
+                } catch (_) {}
+              };
+              a.addEventListener("loadedmetadata", applyDeferredSeek, { once: true });
+              a.addEventListener("canplay", applyDeferredSeek, { once: true });
+            }
+
+            applyWavRates();
+            const playPromise = a.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                if (isPlaying && mySession === playbackSessionId) {
+                  showToast("Tap Play again to enable audio on this device");
+                  stopPlayback(false);
+                }
+              });
+            }
+
+            const tick = () => {
+              if (!isPlaying || mySession !== playbackSessionId) return;
+              if (!pendingSeek && a.readyState >= 1) {
+                currentStep = wavSecToStep(a.currentTime, audioSource);
+                const curLb = getLoopBounds();
+                if (curLb.enabled && currentStep >= curLb.end) {
+                  currentStep = curLb.start;
+                  try {
+                    a.currentTime = stepToWavSec(currentStep, audioSource);
+                  } catch (_) {}
+                }
+                updateReadout(currentStep);
+              }
               if (a.ended) {
                 stopPlayback(true);
                 return;
@@ -3228,6 +3231,20 @@
             renderSvgOverlay();
           }, 350);
         });
+
+        // Pre-unlock iOS playback audio session on first user touch/click anywhere on the page
+        const unlockOnGesture = () => {
+          setPlaybackAudioSession();
+          if (ctx && ctx.state !== "running" && ctx.state !== "closed") {
+            primeWebKitBuffer(ctx);
+            try {
+              ctx.resume().catch(() => {});
+            } catch (_) {}
+          }
+        };
+        window.addEventListener("touchstart", unlockOnGesture, { passive: true });
+        window.addEventListener("touchend", unlockOnGesture, { passive: true });
+        window.addEventListener("pointerdown", unlockOnGesture, { passive: true });
 
         // Initial state: focus Intro (Bars 1-16) + Part 2: Pluck Arpeggio
         syncABButtons();
